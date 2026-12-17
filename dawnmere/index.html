@@ -383,6 +383,7 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
   </div>
  </section>
  <div id="gameUI" hidden>
+  <canvas id="npcView" hidden aria-hidden="true" style="pointer-events:none"></canvas>
   <button id="navigation" title="Map (M) · Gold arrow points to camp" aria-label="Open map"><span id="campNeedle" hidden>▲</span><span id="bearing">N</span></button>
   <div id="coordinates" hidden></div>
   <div id="hurt" hidden></div>
@@ -475,6 +476,9 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
     <small>Report Bug saves a local JSON file with the game view, nearby objects and logs. Nothing is sent.</small>
     <small id="logStatus" role="status"></small>
    </div>
+   <label class="row" for="npcViewSwitch"><span>NPC behaviour &amp; paths</span>
+    <input id="npcViewSwitch" type="checkbox" role="switch" autocomplete="off">
+   </label>
    <label class="row" for="campSwitch">
     <span>Show return-to-camp button</span>
     <input id="campSwitch" type="checkbox" role="switch">
@@ -5359,6 +5363,7 @@ function drive(w,dt){
    })||
    horses.some(h=>h.parked&&segmentHits(h.bounds,nose.x,nose.z,ahead.x,ahead.z,.8))||
    wagons.some(other=>other!==w&&(other.distance-w.distance+length)%length<9);
+  w.braking=blocked;
   w.speed=mix(w.speed,blocked?0:3.65,1-exp(-dt*(blocked?9:2)));
   w.distance=(w.distance+dt*w.speed)%length;
  }
@@ -5531,7 +5536,8 @@ function pedestrianTraffic(n,dt){
   if(n.detour||n.verge){n.verge=null;rejoin(n)}
   return false;
  }
- if(yieldToCart(n,dt))return true;
+ n.cartBlocked=false;
+ if(yieldToCart(n,dt)){n.cartBlocked=true;return true}
  if(n.detour){walkDetour(n,dt,1.61);return true}
  const goal=pedestrianGoal(n),boxes=trafficNear(n);
  // A stationary guard or shopkeeper may be the obstacle. Look ahead
@@ -5559,6 +5565,7 @@ function pedestrianTraffic(n,dt){
  const blocked=moving&&(n.delay>1.3||boxes.some(o=>crossing(o,p,x,z))||(mount&&near<1.38)||
   (n.role?streets(n.area).walls:solids).some(o=>abs(o.x-p.x)<o.w+o.d+1&&abs(o.z-p.z)<o.w+o.d+1&&segmentHits(o,p.x,p.z,x,z,.30)));
  if(!blocked&&!crowded){n.stalled=0;return false}
+ n.routeReason=incoming?'Mounted rider':passer?'Yielding to '+passer.name:crowded?'Crowding':n.delay>1.3?'No progress':'Obstacle ahead';
  n.stalled=(n.stalled||0)+dt;
  if(n.stalled>(incoming?.09:crowded?.28:.56)){
   n.stalled=0;
@@ -8363,7 +8370,7 @@ function bindKeys(){
 
 // Session memory only. Only bind() installs listeners and enables recording.
 const diagnostics=(()=>{
- const build='66d3761a82dd',limit=2000;
+ const build='d634448d4652',limit=2000;
  let enabled=false,verbose=false,events=[],cursor=0,overwritten=0,started;
  let retries=new WeakMap(),nextSample=0,nextDrop=0,blocked=0,slowest=0;
  const position=p=>p&&({x:p.x,y:p.y,z:p.z});
@@ -8385,7 +8392,7 @@ const diagnostics=(()=>{
    radiusMetres:25,
    actors:npcs.filter(n=>close(n.body.position)).map(n=>({
     name:n.name,role:n.role,job:n.job,position:position(n.body.position),visible:n.body.visible,
-    state:n.state,task:n.task,sleeping:n.sleeping,waiting:n.wait,health:n.vitals?.current,
+    state:n.state,task:n.task,behaviour:npcView.describe(n).action,reason:npcView.describe(n).reason,sleeping:n.sleeping,waiting:n.wait,health:n.vitals?.current,
     goal:n.detour?.[0]||n.path?.[0]||n.route?.[n.index],stalled:n.stalled,yielding:!!n.verge
    })),
    horses:horses.map(h=>({name:horseNames[h.index],position:position(h.model.getWorldPosition(V())),parked:h.parked,ridden:h===mount})).filter(h=>close(h.position)),
@@ -8493,6 +8500,117 @@ const diagnostics=(()=>{
  return {bind,record,failure,status,path,frame,sample,movement};
 })();
 
+// Observe the decisions already made this tick. Never rerun AI to draw a label.
+const npcView=(()=>{
+ const layer=$('npcView'),toggle=$('npcViewSwitch');
+ const tasks={work:'Work',duty:'Guard duty',alarm:'Alarm',sleep:'Night rest',meal:'Lunch',supper:'Supper',evening:'Off duty',shelter:'Rain shelter',watch:'Shift change',serving:'Inn service'};
+ const colors={routine:'#ffdb91',travel:'#83e7ff',social:'#a5edb3',traffic:'#ffab63',danger:'#ff8981',rest:'#cfbaff'};
+ const seconds=t=>Math.ceil(max(0,t))+'s';
+ function describe(n){
+  const task=n.role==='camp'&&n.task==='work'?'Camp routine':tasks[n.task]||n.task||'';
+  const info=(action,reason,tone='routine',path=[])=>({action,reason,tone,path});
+  if(n.carriage){
+   const w=n.carriage;
+   return info(w.braking?'Braking':'Driving',w.braking?'Traffic ahead':w.speed.toFixed(1)+' m/s',w.braking?'traffic':'travel');
+  }
+  if(n.monster){
+   const rule=damageTypes[n.vitals.type];
+   if(n.vitals.downUntil)return info('Defeated','Respawn delay','rest');
+   if(n.recoil)return info('Knockback','Hit by player','danger');
+   if(n.leap>0)return info('Lunging','Player','danger');
+   if(n.windup)return info('Attacking',rule.warning,'danger');
+   if(n.state==='chasing')return info('Engaged',n.provoked?'Provoked by arrow':'Player in territory','danger',n.path);
+   if(n.state==='returning')return info('Returning','Lost target','travel',n.path);
+   return info('Idle','Territory watch','routine',n.path);
+  }
+  if(n.sleeping)return info('Sleeping','Night rest','rest');
+  if(n.seated)return info('Seated',task,'social');
+  if(n.verge)return info(n.detour?'Clearing road':'Waiting off road','Cart · '+n.verge.driver.name,'traffic',n.detour||[]);
+  if(n.cartBlocked)return info('Finding exit','Cart in lane','traffic');
+  if(n.detour||n.stalled>0)return info(n.stalled>0?'Blocked':'Detour',n.routeReason||'Obstacle ahead','traffic',n.detour||[]);
+  if(n.stopTime!==undefined)return info('Visiting '+n.visits.get(n.index),n.stopTime>0?seconds(n.stopTime):'Waiting for opening or dry weather','social');
+  if(n.threat)return info('Responding',n.threat.name,'danger',n.path);
+  if(n.chat?.chat===n&&time<n.chatEnd)return info('Chatting',n.chat.name+' · '+seconds(n.chatEnd-time),'social');
+  if(n.plan){
+   if(atPlan(n))return info(task,n.task==='shelter'?'Waiting for clear skies':n.task==='watch'?seconds(n.handover-time):'At destination','rest');
+   if(!n.path.length)return info('Awaiting route',task,'traffic');
+   if(n.task==='shelter')return info('Seeking shelter','Rain','travel',n.path);
+   return info('Heading to '+task.toLowerCase(),'Daily schedule','travel',n.path);
+  }
+  if(n.wait>0){
+   const role=n.job==='Smith'?'At forge':n.role==='guard'?'On post':n.job==='Innkeeper'?'At inn':n.job==='Hall steward'?'In hall':n.role==='shopkeeper'?'At shop':n.role==='farmer'?'In field':'At base';
+   return info(n.state==='home'?role:'Waiting',(task?task+' · ':'')+seconds(n.wait),'routine');
+  }
+  if(n.route)return info(n.pet?'Wandering':'Travelling','Next waypoint','travel',[n.route[n.index]]);
+  return info(n.state==='returning'?'Returning to base':n.role==='guard'?'Patrolling':'Roaming',task,'travel',n.path);
+ }
+ function bind(){
+  if(environment!=='development')return;
+  toggle.onchange=()=>{
+   layer.hidden=!toggle.checked;
+   if(layer.hidden)layer.width=0;
+   diagnostics.record('npcOverlay',{enabled:toggle.checked});
+  };
+  toggle.checked=true;toggle.onchange();
+ }
+ const v=V();
+ function draw(){
+  if(layer.hidden)return;
+  const w=innerWidth,h=innerHeight,ratio=min(devicePixelRatio,1.5);
+  if(layer.width!==round(w*ratio)||layer.height!==round(h*ratio)){
+   layer.width=round(w*ratio);layer.height=round(h*ratio);
+  }
+  const ctx=layer.getContext('2d');
+  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+  const player=hero.body.position,labels=[];
+  function project(x,y,z){
+   v.set(x,y,z).project(cam);
+   if(v.z< -1||v.z>1)return null;
+   return [(1+v.x)*w/2,(1-v.y)*h/2];
+  }
+  const font=clamp(round(w/112),11,14),height=font*2+17;
+  const nearby=npcs.filter(n=>n.body.visible&&player.distanceToSquared(n.body.position)<18*18);
+  nearby.sort((a,b)=>a.body.position.distanceToSquared(player)-b.body.position.distanceToSquared(player));
+  for(const n of nearby){
+   const p=n.body.position;
+   const lift=n.pet?.54:n.sleeping?.9:n.seated?1.52:n.monster?(n.type==='Cinder spider'?1.1:n===skeleton?2.12:3.1):2.13;
+   const anchor=project(p.x,p.y+lift,p.z);
+   if(!anchor||anchor[0]<0||anchor[0]>w||anchor[1]<0||anchor[1]>h*.89)continue;
+   const state=describe(n),color=colors[state.tone];
+   const title=[n.name||n.type,n.job].filter(Boolean).join(' · ');
+   const detail=[state.action,state.reason].filter(Boolean).join(' · ');
+   ctx.font='600 '+font+'px system-ui';
+   const width=min(w-24,20+Math.ceil(max(ctx.measureText(title).width,ctx.measureText(detail).width)));
+   const x=clamp(anchor[0]-width/2,10,w-width-10);
+   let y=max(65,anchor[1]-height-9);
+   while(labels.some(l=>abs(y-l.y)<height+5&&x<l.x+l.width+5&&x+width+5>l.x))y-=height+5;
+   if(y<60||anchor[1]-y>height*3.5)continue;
+   labels.push({anchor,x,y,width,title,detail,color});
+   ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash([6,5]);
+   let last=project(p.x,p.y+.12,p.z);
+   for(const node of state.path.slice(0,5)){
+    if(!node||!last)break;
+    const [u,z]=node,point=project(u,elevation(u,z)+.12,z);
+    if(!point)break;
+    ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...point);ctx.stroke();
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(...point,3,0,TAU);ctx.fill();
+    last=point;
+   }
+   ctx.setLineDash([]);
+   if(labels.length>=6)break;
+  }
+  for(const {anchor,x,y,width,title,detail,color} of labels){
+   ctx.strokeStyle=color;ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(...anchor);ctx.lineTo(x+width/2,y+height);ctx.stroke();
+   ctx.fillStyle='rgba(6,19,23,.91)';ctx.fillRect(x,y,width,height);
+   ctx.fillStyle=color;ctx.fillRect(x,y,3,height);
+   ctx.fillText(detail,x+10,y+height-7,width-18);
+   ctx.fillStyle='#fffaed';ctx.fillText(title,x+10,y+font+4,width-18);
+  }
+ }
+ return {bind,draw,describe};
+})();
+
 const buildEnvironment = "auto";
 const localLaunch = location.protocol === 'file:' ||
   ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
@@ -8500,7 +8618,7 @@ const environment = localLaunch && buildEnvironment !== 'production' ? 'developm
 
 function bindDeveloperTools(){
  if(environment !== 'development') return;
- diagnostics.bind();
+ diagnostics.bind();npcView.bind();
  $('openDev').hidden = false;
  for(const id of ['campSwitch','coordinateSwitch','teleportSwitch'])$(id).checked=true;
  $('returnCamp').hidden=false;
@@ -8556,7 +8674,7 @@ function resize(){
 }
 function render(){
  reflectWater();
- renderer.render(world,cam)
+ renderer.render(world,cam);npcView.draw();
 }
 let fpsStart=0,framesRendered=0;
 function frame(now){
