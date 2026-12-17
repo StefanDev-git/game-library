@@ -127,6 +127,22 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 .note:hover{background:#eed4930b}
 .note:disabled{cursor:default}
 @media(max-aspect-ratio: 4/5){#vista{background-position:82% 50%}#toast{padding:.8em 2em}#hint{gap:.4em}}
+[data-scene=menu] #returnCamp{display:none}
+#developer .row{cursor:pointer;border-bottom:1px solid #cfa97240}
+#fromDev{margin:.8em auto 0;font-size:1.04em}
+#campSwitch{appearance:none;flex:none;width:3.1em;height:1.65em;font-size:.95em;cursor:pointer;border-radius:1em;border:1px solid #c29f67;background:#081619;position:relative}
+#campSwitch::before{content:'';position:absolute;inset:50% auto auto .22em;transform:translateY(-50%);width:1.12em;height:1.12em;border-radius:50%;background:#cbb995;transition:left .16s}
+#campSwitch:checked{background:#23706a;border-color:#ffdc91}
+#campSwitch:checked::before{left:1.64em;background:#ffe4a0}
+#campSwitch:focus-visible{outline:2px solid #ffe4a0;outline-offset:4px}
+#speedOptions{margin:1.2em 0 0;padding:0;border:0;text-align:left;font:1.09em Georgia,serif}
+#speedOptions legend{padding:0 .18em;color:#ffefcf}
+#speedOptions div{display:flex;gap:.45em;margin-top:.7em}
+#speedOptions label{flex:1;position:relative;cursor:pointer}
+#speedOptions input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#speedOptions span{display:block;text-align:center;padding:.5em 0;color:#e7c487;background:#081619;border:1px solid #94734b;border-radius:4px}
+#speedOptions input:checked+span{background:#216462;border-color:#ffdc91;color:#fff4d5}
+#speedOptions input:focus-visible+span{outline:2px solid #ffe4a0;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -197,6 +213,7 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
   <div id="task" hidden></div>
  </div>
  <nav id="actions" aria-label="Game options">
+  <button class="round" id="returnCamp" title="Return to Highvale Camp" aria-label="Return to Highvale Camp" hidden><svg class="icon"><use href="#tent"/></svg></button>
   <button class="round" id="sound" title="Mute sound (M)" aria-label="Mute sound"><svg class="icon"><use href="#audioOn"/></svg></button>
   <button class="round" id="full" title="Full screen (F)" aria-label="Full screen"><svg class="icon"><use href="#expand"/></svg></button>
   <button class="round" id="pause" title="Pause (Esc)" aria-label="Pause" hidden><svg class="icon"><use href="#pauseArt"/></svg></button>
@@ -219,9 +236,26 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
    <button id="fromHelp" class="bare"><svg class="icon"><use href="#back"/></svg>Back</button>
   </div>
   <div id="quests" hidden></div>
+  <div id="developer" hidden>
+   <label class="row" for="campSwitch">
+    <span>Show return-to-camp button</span>
+    <input id="campSwitch" type="checkbox" role="switch">
+   </label>
+   <fieldset id="speedOptions">
+    <legend>Movement speed</legend>
+    <div>
+     <label><input type="radio" name="moveSpeed" value="1" checked><span>1×</span></label>
+     <label><input type="radio" name="moveSpeed" value="2"><span>2×</span></label>
+     <label><input type="radio" name="moveSpeed" value="4"><span>4×</span></label>
+     <label><input type="radio" name="moveSpeed" value="8"><span>8×</span></label>
+    </div>
+   </fieldset>
+   <button id="fromDev" class="bare"><svg class="icon"><use href="#back"/></svg>Back</button>
+  </div>
   <div id="paused" hidden>
    <button class="primary" id="resume"><svg aria-hidden="true"><use href="#trim"/></svg><span>Resume</span></button>
    <button class="bare" id="pauseHelp">Controls</button>
+   <button class="bare" id="openDev" hidden>Dev</button>
    <button class="bare" id="home">Main menu</button>
   </div>
  </div>
@@ -409,11 +443,11 @@ function makeTextures(){
 function setup(){
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
- world=new T.Scene();world.background=C(0x9bdcff);world.fog=new T.FogExp2(0xacd7f0,.0134);
- cam=new T.PerspectiveCamera(59,1,.045,285);
+ world=new T.Scene();world.background=C(0x9bdcff);world.fog=new T.FogExp2(0xacd7f0,.0089);
+ cam=new T.PerspectiveCamera(59,1,.055,1500);
  world.add(new T.HemisphereLight(0xe5f1ff,0xffd5bb,1.62));
  sun=add(world,new T.DirectionalLight(0xffedc4,2.78),-25,33,-16);
- sun.castShadow=true;
+ sun.castShadow=true;world.add(sun.target);
  const fill=add(world,new T.DirectionalLight(0xfff2d6,.62),12,18,24);
  Object.assign(sun.shadow.camera,{left:-23,right:23,top:23,bottom:-23,near:1,far:83});
  sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0003;sun.shadow.normalBias=.021;
@@ -457,7 +491,7 @@ function sky(){
   gl_FragColor=vec4(sky,1.);
   #include <colorspace_fragment>
  }`});
- let dome=add(world,new T.Mesh(new T.SphereGeometry(224,40,28),skyMat));dome.renderOrder=-10;
+ let dome=add(world,new T.Mesh(new T.SphereGeometry(1350,40,28),skyMat));dome.renderOrder=-10;
  animations.push(t=>{dome.position.copy(cam.position);skyMat.uniforms.clock.value=t});
  for(let i=0;i<8;i++){
   const g=group(world),left=group(g),right=group(g);
@@ -475,9 +509,6 @@ function pathMask(x,z){
  const wobble=.76*noise(x*1.5,z*1.5)+.55*noise(x*.79,z*.79)+.27*noise(x*4.2,z*4.2);
  return smooth(-1.13,.77,min(r-5.3+.68*sin(a*7),trail-1.11+max(0,r-14)*.53)+wobble)
 }
-function elevation(x,z){
- let r=hypot(x,z);return smooth(17,30,r)*(1.7*noise(x*.085,z*.085)+.55*noise(x*.24,z*.24)-.3)+smooth(27,59,r)*(4+5*noise(x*.041,z*.041))
-}
 function terrain(){
  const map=texture(1536,1536,(c,w,h)=>{
   const raw=c.createImageData(w,h),p=raw.data;
@@ -491,9 +522,8 @@ function terrain(){
   for(let i=0;i<44000;i++){c.fillStyle=pick(['#3f2a153a','#c3c27155','#ffdfb658','#39251949']);c.fillRect(rand(0,w),rand(0,h),rand(.5,3),rand(.5,2))}
  });
  const soil=new T.MeshLambertMaterial({map,side:T.DoubleSide});
- const gr=surface(world,soil,152,152,(u,v)=>{
-  let x=180*u-90,z=90-180*v;return [x,elevation(x,z),z]
- },false,(u,v)=>[3*u-1,3*v-1]);
+ soil.vertexColors=true;
+ makeGround(soil);
  const groundTex=texture(512,512,(c,w,h)=>{
   const raw=c.createImageData(w,h),d=raw.data;
   for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=rand(94,159)+rand(-18,19),d[i+3]=255;
@@ -507,6 +537,8 @@ function terrain(){
  soil.onBeforeCompile=s=>{
   s.uniforms.sand={value:groundTex};
   s.fragmentShader='uniform sampler2D sand;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  float radius=length(vMapUv-.5)*60.;
+  diffuseColor.rgb=mix(texture2D(map,vMapUv).rgb,vColor,smoothstep(14.,23.,radius));
   diffuseColor.rgb*=.22+texture2D(sand,vMapUv*17.).rgb*1.54;`)
  };
 }
@@ -527,13 +559,15 @@ function mountains(){
   }
   const gm=geo(pos,idx,null,col).toNonIndexed();gm.computeVertexNormals();
   const mt=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
-  mt.onBeforeCompile=s=>s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>','float fog=mix(.43,.88,smoothstep(42.,145.,vFogDepth));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fog);');
-  mesh(world,gm,mt,0,0,0,false)
+  mt.onBeforeCompile=s=>s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>','float fog=mix(.43,.88,smoothstep(252.,870.,vFogDepth));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fog);');
+  const range=mesh(world,gm,mt,0,0,0,false);
+  range.scale.setScalar(6);
+  animations.push(()=>range.position.copy(cam.position))
  }
 }
 function castle(){
- let g=group(world,4,0,-58,.08),stone=0xc6b79f,roof=0x304463;
- g.scale.setScalar(.58);for(let i=0;i<26;i++){
+ let g=group(world,19,17,-638,.08),stone=0xc6b79f,roof=0x304463;
+ g.scale.setScalar(5.1);for(let i=0;i<26;i++){
   const a=rand(0,TAU),r=rand(0,11);
   ball(g,pick([0x686967,0x807970,0x767471]),r*cos(a),1,r*sin(a),rand(4,8),rand(7,12),rand(4,7),rough,false)
  }
@@ -555,7 +589,12 @@ function castle(){
   hoop(g,stone,x-2,7.3,0,1.93,.48).scale.z=1.6;
   box(g,stone,x-2,9.54,0,4,.86,1.73,false)
  }
- pack(g,false)
+ pack(g,false);
+ g.traverse(o=>{
+   if(!o.isMesh)return;
+   o.material=o.material.clone();
+   o.material.onBeforeCompile=s=>s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,.61);');
+ })
 }
 function trees(){
  const pines=[],leafy=[];
@@ -564,7 +603,7 @@ function trees(){
   function vertex(x,y,z,c,n){pos.push(x,y,z);colors.push(c.r,c.g,c.b);norm.push(...n)}
   const base=C([0x184432,0x2a5036,0x2e5b42,0x366042][i]);
   for(let j=0;j<10;j++){
-   const h=.14+j*.082,R=(1-h)*rand(.162,.233),n=14;
+   const h=.31+j*.064,R=(1-h)*rand(.19,.254),n=14;
    let start=pos.length/3,shift=rand(0,4);
    for(let k=0;k<=n;k++){
     const a=TAU*k/n+shift,r=R*(k%2?rand(.62,.85):rand(.93,1.2)),y=h+(k%2?.054:rand(-.006,.032));
@@ -579,25 +618,7 @@ function trees(){
   const pg=geo(pos,idx,null,colors,norm);
   pines.push([pg,[]])
  }
- const trunks=group(world);
- for(let i=0;i<542;i++){
-  const a=rand(0,TAU),r=rand(18.9,65),x=r*sin(a),z=-r*cos(a);
-  if(abs(x)<9&&z<0||abs(x+9)<5&&z<-28||r>37&&abs(a-TAU)<.45)continue;
-  const h=rand(4.5,11)*(r>29?.78:1),y=elevation(x,z)-.35;
-  pick(pines)[1].push([x,y,z,h]);
-  rod(trunks,0x513927,x,y+h*.24,z,h*.021,h*.48,h*.011,6,false)
- }
- pack(trunks,false);
- const mt=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
- for(const [pg,trees] of pines){
-  for(const near of [true,false]){
-   const arr=trees.filter(([x,y,z])=>(hypot(x,z)<28)===near);
-   let inst=new T.InstancedMesh(pg,mt,arr.length);world.add(inst);inst.castShadow=near;inst.receiveShadow=near;
-   arr.forEach(([x,y,z,h],i)=>{
-    let m=new T.Matrix4().makeRotationY(rand(0,TAU));m.scale(V(h,h,h)).setPosition(x,y,z);inst.setMatrixAt(i,m)
-   })
-  }
- }
+ plantValley(pines)
 }
 const smallLeaf=new T.IcosahedronGeometry(1,0);
 function oakTree(x,z,scale){
@@ -624,19 +645,12 @@ function oakTree(x,z,scale){
   }
  }
  shadow(g,0,0,3.6,3.6,.6);pack(g);
- if(hypot(x,z)<17.9)solid(g,0,0,.73*scale,.73*scale,5)
+ solid(g,0,0,.73*scale,.73*scale,5)
 }
 function landscape(){
  mountains();castle();trees();
- for(let [x,z,s] of [[-18.6,-9.6,1.15],[17,-3,1.08],[-12,11,1.23],[14,10,1.26],[1,17,1.39],[-10,-18,.92],[16,-15,.99],[-19,3,1.55],[-23,-15,1.39],[-23,13,1.5],[21,12,1.7],[17,18,1.2],[-12,22,1.15]])oakTree(x,z,s);
- const base=group(world);
- for(let i=0;i<390;i++){
-  let a=rand(0,TAU),r=rand(18.4,36),x=cos(a)*r,z=sin(a)*r,s=rand(.41,2.6);
-  if(abs(x)<5&&z<0)continue;
-  ball(base,pick([0x6a7246,0x58683e,0x90904f,0x6d695f,0x928978]),x,elevation(x,z),z,s,s*rand(.57,1.17),s*.86,rough,false)
+ for(let [x,z,s] of [[-18.6,-9.6,1.15],[19,-5,1.08],[-12,11,1.23],[14,10,1.26],[4,19,1.39],[-10,-18,.92],[16,-15,.99],[-19,5,1.55],[-23,-15,1.39],[-23,13,1.5],[21,12,1.7],[17,18,1.2],[-12,22,1.15]])oakTree(x,z,s);
  }
- pack(base,false)
-}
 function meadow(){
  const hasFloor=(x,z)=>{
   const X=x-home.root.position.x,Z=z-home.root.position.z,a=home.root.rotation.y;
@@ -653,7 +667,7 @@ function meadow(){
  }
  for(let i=0;i<29800;i++){
   const x=rand(-23,23),z=rand(-23,23),m=pathMask(x,z),r=hypot(x,z);
-  if(hasFloor(x,z)||r>25||r<2.8||m<rand(.125,.92)||solids.some(o=>within(o,x,z,.14)))continue;
+  if(r>15&&roadDistance(x,z)<2.1||hasFloor(x,z)||r>25||r<2.8||m<rand(.125,.92)||solids.some(o=>within(o,x,z,.14)))continue;
   const h=rand(.07,.31)*m*(.85+.43*noise(x,z)),c=C(pick([0x97ac3c,0x899635,0x708731,0xb3b641,0xbed053,0x95ac41,0x526d27]));
   for(let j=0;j<6;j++)blade(x+rand(-.13,.13),z+rand(-.13,.13),rand(.012,.028),h*rand(.55,1.35),rand(0,TAU),rand(.02,.18),c);
   if(r<17.3&&rand()<.029){
@@ -686,6 +700,252 @@ function meadow(){
  const dust=new T.Points(points,new T.PointsMaterial({color:0xfff1b1,map:assets3.ao,size:.045,transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending}));
  add(world,dust);dust.frustumCulled=false;
  animations.push(t=>{seeds.forEach(([x,y,z,j],i)=>points.attributes.position.setXYZ(i,x+sin(t*.51+j)*1.3,y+.45*cos(t+j),z+sin(t*.6+i)));points.attributes.position.needsUpdate=true})
+}
+
+// One metre per world unit. The extra terrain beyond the playable square
+// keeps the horizon filled even when the camera reaches a corner.
+const mapLimit = 500, tileWidth = 48, cell = 1.5, halfGrid = 480;
+const stride = halfGrid * 2 + 1;
+const heights = new Float32Array(stride * stride);
+const valleyTiles = [], nearbyTrunks = [];
+const waterLevel = -2;
+let lastTile = '', waterTime = {value:0};
+
+function riverX(z) {
+  return 170 + 30*sin(z/70) + 12*sin(z/33);
+}
+function shoreline(x,z) {
+  const river = abs(x-riverX(z)) - 6 - 1.7*cos(z/19);
+  const lake = hypot((x-233)*.83,z-155) - 81 + 4*sin(x/14) + 3*cos(z/11);
+  return min(river,lake);
+}
+function eastRoad(x) {
+  return smooth(24,80,abs(x))*(16*sin(x/59)+6*sin(x/32));
+}
+function northRoad(z) {
+  return 5*smooth(0,12,-z) + smooth(24,90,abs(z))*(23*sin(z/65)+9*sin(z/26));
+}
+function roadDistance(x,z) {
+  const ring = abs(hypot(x*.94,z)-321-23*sin(x/56)-16*cos(z/41));
+  return min(abs(z-eastRoad(x)),abs(x-northRoad(z)),ring);
+}
+function relief(x,z) {
+  const radius = hypot(x,z);
+  if(radius<22)return 0;
+  const north = smooth(125,450,-z);
+  const hills = 8*noise(x/80,z/80)+3*noise(x/37,z/37);
+  const ridge = 1-abs(noise(x/81+21,z/73));
+  const roughness = noise(x/14,z/14)+.32*noise(x/6,z/6);
+  const uplands = north*(17+ridge*ridge*46+8*noise(x/24,z/29));
+  const meadow = 7 + hills + 2.4*sin(x/25)*cos(z/37) + roughness;
+  const height = max(.1,meadow + uplands)*smooth(22,102,radius);
+  const bank = shoreline(x,z);
+  const bed = waterLevel + clamp(bank*.17,-.87,2.1);
+  return mix(bed,height,smooth(2,59+60*north,bank));
+}
+function elevation(x,z) {
+  const u=x/cell+halfGrid,v=z/cell+halfGrid;
+  const i=floor(u),j=floor(v),k=i+j*stride;
+  const a=u-i,b=v-j;
+  // Interpolate on the same diagonal used by the rendered triangles.
+  if(a+b<=1)return heights[k]*(1-a-b)+heights[k+1]*a+heights[k+stride]*b;
+  return heights[k+stride+1]*(a+b-1)+heights[k+1]*(1-b)+heights[k+stride]*(1-a);
+}
+function groundColor(x,z,y) {
+  const patch=noise(x/14,z/14),grain=noise(x/4,z/4);
+  const shade=.96+patch*.19+grain*.092;
+  const color=C(0x95ac4c).lerp(C(0x486736),smooth(52,220,-x)*.76);
+  color.lerp(C(0xd0b452),smooth(.14,.83,patch)*.63);
+  color.lerp(C(0x808179),smooth(24,51,y));
+  color.lerp(C(0xecefe7),smooth(52,64,y+grain*3));
+  color.lerp(C(0xcfb07d),1-smooth(-.6,.01,y));
+  color.lerp(C(0xc59b68),1-smooth(1.05,2.88,roadDistance(x,z)+grain*.5));
+  return color.multiplyScalar(shade);
+}
+function makeWater(){
+  const water = new T.MeshPhongMaterial({
+    color:0x238b99,specular:0xfff7ce,shininess:53,transparent:true,
+    opacity:.8,depthWrite:false,side:T.DoubleSide
+  });
+  water.onBeforeCompile=shader=>{
+    shader.uniforms.seconds=waterTime;
+    shader.fragmentShader='uniform float seconds;\n'+shader.fragmentShader.replace(
+      '#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      
+      vec3 location = cameraPosition - (vec4(vViewPosition,0.0)*viewMatrix).xyz;
+      vec2 p = location.xz;
+      p += vec2(sin(p.y*.82+seconds*.4),cos(p.x*1.6+p.y*.47+seconds*.7))*.56;
+      float wave = sin(3.1*p.x+seconds+sin(2.9*p.y)) + sin(p.y*8.2+seconds*1.5+p.x);
+      float glint = smoothstep(1.57,2.,wave)*.46;
+      diffuseColor.rgb += vec3(.12,.34,.38)*glint;
+      normal = normalize(normal+vec3(.041*wave,0.,.04*sin(7.*p.y+seconds)));
+      `);
+  };
+  const lake=shaped(world,plane,water,208,waterLevel,0,350,1440,1,false);
+  lake.rotation.x=-PI/2;
+}
+function makeGround(material){
+  for(let j=0;j<stride;j++)for(let i=0;i<stride;i++){
+    heights[i+stride*j]=relief((i-halfGrid)*cell,(j-halfGrid)*cell)
+  }
+  const indices=[];
+  for(let j=0;j<32;j++)for(let i=0;i<32;i++){
+    const a=j*33+i;
+    indices.push(a,a+33,a+1,a+1,a+33,a+34);
+  }
+  const sharedIndex=new T.Uint16BufferAttribute(indices,1);
+  for(let j=-15;j<15;j++)for(let i=-15;i<15;i++){
+    const x0=i*tileWidth,z0=j*tileWidth;
+    const pos=[],uv=[],colors=[],normals=[];
+    for(let b=0;b<=32;b++)for(let a=0;a<=32;a++){
+      const x=x0+a*cell,z=z0+b*cell;
+      const k=halfGrid+x/cell+stride*(halfGrid+z/cell),y=heights[k];
+      const normal=V((heights[k-1]??y)-(heights[k+1]??y),2*cell,(heights[k-stride]??y)-(heights[k+stride]??y)).normalize();
+      pos.push(x,y,z);uv.push(x/60+.5,.5-z/60);
+      normals.push(normal.x,normal.y,normal.z);
+      const color=groundColor(x,z,y);
+      colors.push(color.r,color.g,color.b);
+    }
+    const geometry=geo(pos,sharedIndex,uv,colors,normals);
+    const land=mesh(world,geometry,material,0,0,0,false);
+    valleyTiles.push({i,j,x:x0+24,z:z0+24,land,trunks:[],trees:[],stones:[]})
+  }
+  makeWater();
+}
+function instanceSet(tile,geometry,material,items){
+  if(!items.length)return;
+  const batch=new T.InstancedMesh(geometry,material,items.length);
+  const matrix=new T.Matrix4();
+  items.forEach(({x,y,z,angle,w,h,color},i)=>{
+    matrix.makeRotationY(angle).scale(V(w,h,w)).setPosition(x,y,z);
+    batch.setMatrixAt(i,matrix);
+    batch.setColorAt(i,color);
+  });
+  batch.receiveShadow=true;
+  world.add(batch);
+  tile.scenery.push(batch);
+}
+function plantValley(pines){
+  const pineMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  const plain=new T.MeshLambertMaterial();
+  const trunk=new T.CylinderGeometry(.011,.026,.55,6).translate(0,.275,0);
+  const farPine=new T.ConeGeometry(.166,.88,7).translate(0,.56,0);
+  for(const tile of valleyTiles){
+    tile.scenery=[];
+    const density=smooth(-.34,.62,noise(tile.x/93,tile.z/93)+.45*smooth(35,180,-tile.x));
+    for(let i=0;i<85;i++){
+      const x=tile.x+rand(-24,24),z=tile.z+rand(-24,24),y=elevation(x,z);
+      const radius=hypot(x,z);
+      if((abs(x)<10&&z<0&&z>-76)||radius<26||y<-.74||roadDistance(x,z)<3.6)continue;
+      const angle=rand(0,TAU);
+      if(i<10){
+        const w=rand(.26,1.18)*(1+smooth(14,47,y)*1.6);
+        const h=w*rand(.52,1.19);
+        tile.stones.push({x,y:y-.06,z,w,h,angle,color:C(pick([0x999382,0x73776e,0x736e61]))});
+        if(h>.46)tile.trunks.push({x,z,r:w*.76,top:y+h});
+      }else if(y<44&&rand()<density*.85+.055+noise(x/24,z/24)*.29){
+        const h=rand(6.6,14.4),w=h*rand(.78,1.22);
+        tile.trees.push({x,y:y-.34,z,w,h,angle,color:C(0xffffff).multiplyScalar(rand(.78,1.32))});
+        tile.trunks.push({x,z,r:w*.024,top:y+h});
+      }
+    }
+    instanceSet(tile,rough,plain,tile.stones);
+    instanceSet(tile,trunk,plain,tile.trees.map(item=>({...item,color:C(0x59402b)})));
+    tile.nearStart=tile.scenery.length;
+    instanceSet(tile,pick(pines)[0],pineMat,tile.trees);
+    instanceSet(tile,farPine,plain,tile.trees.map(item=>({...item,color:C(0x285438)})));
+  }
+  refreshValley(V(0,0,0));
+}
+function grassPatch(tile){
+  const saved=seed;
+  seed=(tile.i+18)*31337+(tile.j+19)*6571;
+  const vertices=[],colors=[],normals=[];
+  for(let i=0;i<5200;i++){
+    const x=tile.x+rand(-24,24),z=tile.z+rand(-24,24),y=elevation(x,z);
+    if(y<-.88||y>46||hypot(x,z)<23||roadDistance(x,z)<2.33||noise(x/6,z/6)<-.48)continue;
+    const h=rand(.105,.4),grass=C(pick([0xaabd43,0x83a135,0xc0ba51,0x6a892f]));
+    for(let blade=0;blade<4;blade++){
+      const a=rand(0,TAU),dx=cos(a),dz=sin(a);
+      vertices.push(x-.033*dx,y-.044,z-.033*dz,x+.033*dx,y-.044,z+.033*dz,x+.17*dz,y+h*rand(.55,1.14),z-.17*dx);
+      for(const f of [.49,.49,1.24]){
+        colors.push(grass.r*f,grass.g*f,grass.b*f);
+        normals.push(.2*dx,.96,.2*dz);
+      }
+    }
+    if(i%20===0){
+      const flower=C(pick([0xffdb4c,0xffeee1,0x9670ed]));
+      vertices.push(x-.06,y+h,z,x+.06,y+h,z,x,y+h+.064,z+.08);
+      for(let j=0;j<3;j++){colors.push(flower.r,flower.g,flower.b);normals.push(0,1,0)}
+    }
+  }
+  seed=saved;
+  return mesh(world,geo(vertices,null,null,colors,normals),wildGrass,0,0,0,false)
+}
+const wildGrass=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+function refreshValley(p){
+  const key=floor(p.x/6)+','+floor(p.z/6);
+  if(lastTile===key)return;
+  lastTile=key;
+  nearbyTrunks.length=0;
+  for(const tile of valleyTiles){
+    const distance=hypot(tile.x-p.x,tile.z-p.z);
+    tile.land.visible=distance<272;
+    const close=distance<106;
+    tile.scenery.forEach((batch,i)=>{
+      batch.visible=distance<246&&(i<tile.nearStart||(i===tile.nearStart)===close);
+      batch.castShadow=close&&batch.visible;
+    });
+    if(distance<56)nearbyTrunks.push(...tile.trunks);
+    if(distance<63&&!tile.grass)tile.grass=grassPatch(tile);
+    if(distance>75&&tile.grass){
+      tile.grass.removeFromParent();tile.grass.geometry.dispose();tile.grass=null
+    }
+  }
+}
+function travel(p){
+  refreshValley(p);
+  waterTime.value=time;
+  const radius=hypot(p.x,p.z);
+  const area=room?'Your Tent':radius<20?'Highvale Camp':shoreline(p.x,p.z)<8?
+    (hypot(p.x-233,p.z-155)<109?'Silverwater Lake':'Silverwater River'):
+    p.z< -164?'Northern Heights':p.x< -95?'Whispering Woods':'Highvale Meadows';
+  const label=$('area').lastElementChild;
+  if(label.textContent!==area)label.textContent=area;
+  sun.target.position.copy(p);
+  sun.position.copy(p).add(V(-25,33,-16));
+  if(max(abs(p.x),abs(p.z))>=499.98){
+    if(!travel.atEdge)displayMessage('Edge of the valley','',1.8);
+    travel.atEdge=true;
+  }else travel.atEdge=false;
+}
+
+function gateSign(x,z,angle,destination){
+  const gate=group(world,x,0,z,angle+PI);
+  const post=tim(0x875531);
+  for(const side of [-1,1]){
+    const offset=side*2.39;
+    box(gate,post,offset,1.63,0,.2,3.26,.2);
+    box(gate,iron,offset,.28,0,.22,.21,.22);
+    rod(gate,brass,offset,3.35,0,.19,.32,.018,6);
+    lamp(gate,offset,2.1,.24,1.23);
+    beam(gate,post,[offset,2.27,0],[side*1.69,3.01,0],.13,.14,4);
+    solid(gate,offset,0,.2,.2,3.26);
+  }
+  box(gate,post,0,3.08,0,5.48,.21,.23);
+  box(gate,tim(0x42281b),0,2.87,0,3.22,.55,.18);
+  for(const side of [-1,1]){
+    const lettering=texture(1024,160,(ctx,w,h)=>{
+      ctx.fillStyle='#32221a';ctx.fillRect(0,0,w,h);
+      ctx.strokeStyle='#d5a659';ctx.lineWidth=5;ctx.strokeRect(8,8,w-16,h-16);
+      ctx.fillStyle='#ffecb6';ctx.font='600 74px Cinzel, Georgia, serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(side>0?destination:'Highvale Camp',w/2,h/2+4,w-62);
+    },false);
+    const sign=shaped(gate,plane,new T.MeshBasicMaterial({map:lettering}),0,2.87,side*.13,3.16,.5,1,false);
+    if(side<0)sign.rotation.y=PI;
+  }
+  pack(gate)
 }
 
 const starMat=()=>new T.MeshLambertMaterial({map:assets3.star,side:T.DoubleSide});
@@ -1124,10 +1384,18 @@ function camp(){
   animations.push(()=>{stand.visible=flag.visible=hypot(cam.position.x-x,cam.position.z-z)>1.16});
   pack(stand);solid(stand,0,0,.21,.21,4,false)
  }
+ const gates = new Map([[0,'Highvale Meadows'],[11,'Silverwater River'],[20,'Northern Heights'],[33,'Whispering Woods']]);
  for(let j=0;j<44;j++){
   let a=TAU*j/44,b=TAU*(j+1)/44;
   const p=t=>[17.45*sin(t),17.45*cos(t)],[x,z]=p(a),[u,v]=p(b);
+  if(gates.has(j)){
+   gateSign(x,z,a,gates.get(j));
+   continue
+  }
   rod(stuff,tim(wood),x,.633,z,.134,1.26,.107,7);rod(stuff,tim(oak),x,1.387,z,.108,.26,.009,7);
+  if(gates.has((j+1)%44))continue;
+  const rail=group(world,(x+u)/2,0,(z+v)/2,(a+b)/2);
+  solid(rail,0,0,hypot(x-u,z-v),.14,1.05,false);
   for(let h of [.48,.91])beam(stuff,tim(wood),[x,h,z],[u,h+rand(-.06,.06),v],.132,.135,4)
  }
  pack(stuff)
@@ -1301,8 +1569,9 @@ function character(kind,x,z,angle){
  }
  animate(0,0,0,0);return {body,animate,kind}
 }
+const campSpawn = {x:-.96, z:9.85, facing:PI};
 function population(){
- hero=character(0,-.96,9.85,PI);
+ hero=character(0,campSpawn.x,campSpawn.z,campSpawn.facing);
  const paths=[
   ['Orin','Warlock',.929,[[-4.12,-1.34],[-3.61,-2.16],[-2.63,-4.47],[.54,-4.97],[3.75,-3.23],[4.02,-.86],[2.67,1.16],[.61,3.54],[-2.49,3.26],[-4.34,2.77]]],
   ['Bryn','Knight',1.18,[[2.71,1.68],[1.07,3.41],[-3.23,3.44],[-5.34,5.63],[-3.43,7.63],[.11,7.35],[3.62,5.74],[4.43,4.14]]],
@@ -1345,6 +1614,7 @@ function updateCrowd(dt){
  }
 }
 
+let playerSpeedMultiplier = 1;
 let yaw=0,pitch=.136,zoom=4.58,distanceNow=4.58,focus=null,drag=null,toastEnd=0,hintEnd=0;
 const done=new Set(),met=new Set();let quest=-1;
 const quests=[
@@ -1367,7 +1637,15 @@ function advance(o,dx,dz){
    if(u<v){const d=lx>0?u:-u;x+=d*b.c;z-=d*b.s}
    else{const d=lz>0?v:-v;x+=d*b.s;z+=d*b.c}
   }
-  const r=hypot(x,z);if(r>16.92){x*=16.92/r;z*=16.92/r}
+  for(const trunk of nearbyTrunks){
+   const dx=x-trunk.x,dz=z-trunk.z,r=hypot(dx,dz);
+   if(r>0&&r<trunk.r+.31){
+    x=trunk.x+dx*(trunk.r+.31)/r;
+    z=trunk.z+dz*(trunk.r+.31)/r;
+   }
+  }
+  x=clamp(x,-mapLimit,mapLimit);
+  z=clamp(z,-mapLimit,mapLimit);
  }
  p.set(x,p.y,z);return hypot(x-ox,z-oz)
 }
@@ -1455,7 +1733,7 @@ function follow(dt,reset=false){
  const p=hero.body.position,local=home.root.worldToLocal(p.clone());
  const entrance=abs(local.x)<1.86&&abs(local.z-home.B)<1.81;
  const insideMix=room?1-smooth(home.B-1.5,home.B,local.z):0;
- const target=V(p.x,mix(1.729,1.57,insideMix),p.z),angle=clamp(pitch,-.143,room||entrance?.257:1.079);
+ const target=V(p.x,elevation(p.x,p.z)+mix(1.729,1.57,insideMix),p.z),angle=clamp(pitch,-.143,room||entrance?.257:1.079);
  const fov=59+insideMix*7;
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  let want=mix(zoom,min(3.32,zoom),insideMix);
@@ -1471,18 +1749,28 @@ function follow(dt,reset=false){
   const lo=max(min(t1,t2),min(t3,t4)),hi=min(max(t1,t2),max(t3,t4));
   if(lo>0&&lo<hi&&lo<want+.24&&target.y+lo*ray.y<b.h+.23)want=min(want,lo-.215)
  }
- if(abs(locRay.z)>.0001){
+ if(hypot(local.x,local.z)<14&&abs(locRay.z)>.0001){
   const t=(home.B-local.z)/locRay.z;
   if(t>0&&t<want+.24&&abs(local.x+locRay.x*t)<home.A+.18&&target.y+t*ray.y>2.42)want=min(want,t-.24)
  }
  if(room||entrance)want=min(want,(2.415-target.y)/max(.001,ray.y));
+ for(const trunk of nearbyTrunks){
+  const dx=trunk.x-p.x,dz=trunk.z-p.z;
+  const t=(dx*ray.x+dz*ray.z)/(ray.x*ray.x+ray.z*ray.z);
+  if(t>0&&t<want+trunk.r&&target.y+t*ray.y<trunk.top+.2&&hypot(dx-t*ray.x,dz-t*ray.z)<trunk.r+.16)
+   want=min(want,t-trunk.r-.19);
+ }
+ for(let t=.25;t<want;t+=.25){
+  const floorY=max(waterLevel,elevation(p.x+t*ray.x,p.z+t*ray.z));
+  if(floorY+.24>target.y+t*ray.y){want=t-.24;break}
+ }
  want=max(.115,want);
  distanceNow=reset?want:min(want,mix(distanceNow,want,1-exp(-dt*5.7)));
  hero.body.visible=distanceNow>1.17;
  cam.position.copy(target).addScaledVector(ray,distanceNow);
  cam.lookAt(target.addScaledVector(side,distanceNow));cam.updateMatrixWorld();
  const label=$('enter'),door=home.root.localToWorld(V(0,3.54,home.B+.12)).project(cam);
- const show=!room&&door.z<1&&door.z>0&&abs(door.x)<.876&&door.y<.76&&door.y>-.51&&local.z>home.B+1&&hypot(local.x,local.z-home.B)>3.52;
+ const show=!room&&hypot(p.x,p.z)<22&&door.z<1&&door.z>0&&abs(door.x)<.876&&door.y<.76&&door.y>-.51&&local.z>home.B+1&&hypot(local.x,local.z-home.B)>3.52;
  label.hidden=!show;
  if(show){label.style.left=(50+50*door.x)+'%';label.style.top=(50-50*door.y)+'%'}
 }
@@ -1496,7 +1784,12 @@ function tick(dt){
  if(x||z){
   const speed=(room?1.94:2.61)*(k('ShiftLeft','ShiftRight')?(room?1.49:1.98):1);
   const a=atan2(x,z)+yaw;
-  dist=advance(hero.body,sin(a)*dt*speed,cos(a)*dt*speed);
+  // Keep each collision check shorter than the player radius, even at 8×.
+  const distance = speed * dt * playerSpeedMultiplier;
+  const steps = Math.ceil(distance / .25);
+  const dx = sin(a) * distance / steps;
+  const dz = cos(a) * distance / steps;
+  for(let i=0; i<steps; i++) dist += advance(hero.body,dx,dz);
   turn(hero.body,sin(a),cos(a),dt)
  }
  const local=home.root.worldToLocal(p.clone()),inside=abs(local.x)<home.A&&abs(local.z)<home.B;
@@ -1505,8 +1798,9 @@ function tick(dt){
   $('area').lastElementChild.textContent=inside?'Your Tent':'Highvale Camp';
   stage.dataset.scene=inside?'inside':'outside';sound.pluck('door')
  }
- hero.body.position.y=mix(p.y,room?.083:0,1-exp(-dt*15));
- hero.animate(time,dt,dist,dist/dt);updateCrowd(dt);
+ hero.body.position.y=room?mix(p.y,.083,1-exp(-dt*15)):elevation(p.x,p.z);
+ travel(p);
+ hero.animate(time,dt,min(dist,6*dt),dist/dt);updateCrowd(dt);
  openChest.rotation.x=mix(openChest.rotation.x,openChest.userData.open?-1.27:0,1-exp(-dt*8));
  follow(dt);updateAction();
  for(let f of animations)f(time,dt);
@@ -1585,6 +1879,41 @@ const sound=(()=>{
  return {init,pluck,update,toggle,step,silence}
 })();
 
+const buildEnvironment = "auto";
+const localLaunch = location.protocol === 'file:' ||
+  ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const environment = localLaunch && buildEnvironment !== 'production' ? 'development' : 'production';
+
+function bindDeveloperTools(){
+ if(environment !== 'development') return;
+ $('openDev').hidden = false;
+ $('openDev').onclick = () => showPanel('developer','Developer tools');
+ $('fromDev').onclick = closeDialog;
+ $('speedOptions').onchange = event => {
+  playerSpeedMultiplier = Number(event.target.value);
+ };
+ $('campSwitch').onchange = () => {
+  $('returnCamp').hidden = !$('campSwitch').checked;
+ };
+ $('returnCamp').onclick = () => {
+  if(!active() || !$('campSwitch').checked) return;
+  $('returnCamp').blur();
+  clearInput();
+  hero.body.position.set(campSpawn.x,0,campSpawn.z);
+  hero.body.rotation.y = campSpawn.facing;
+  yaw = 0;
+  pitch = .136;
+  zoom = 4.58;
+  room = false;
+  stage.dataset.scene = 'outside';
+  travel(hero.body.position);
+  follow(0,true);
+  updateAction();
+  sound.pluck('door');
+  displayMessage('Highvale Camp','',1.6);
+ };
+}
+
 let prev=0,lastPanel='',quality=1,avg=.017,lastResize=0;
 function resize(){
  if(!renderer)return;
@@ -1617,14 +1946,14 @@ function clearInput(){keys.clear();drag=null}
 function showPanel(view,title){
  clearInput();paused=true;lastPanel=view;
  $('heading').textContent=title;
- for(const id of ['how','paused','quests'])$(id).hidden=id!==view;
+ for(const id of ['how','paused','quests','developer'])$(id).hidden=id!==view;
  if(!panel.open)panel.showModal();
  (view==='paused'?$('resume'):view==='how'?$('fromHelp'):$('closePanel')).focus({preventScroll:true});
  sound.update()
 }
 function pause(){if(active())showPanel('paused','Paused')}
 function closeDialog(){
- if(lastPanel==='how'&&mode==='play'){showPanel('paused','Paused');return}
+ if((lastPanel==='how'||lastPanel==='developer')&&mode==='play'){showPanel('paused','Paused');return}
  panel.close();paused=false;lastPanel='';prev=performance.now();document.activeElement?.blur()
 }
 function goHome(){
@@ -1661,6 +1990,7 @@ function fullscreenChanged(){
  resize()
 }
 function bind(){
+ bindDeveloperTools();
  for(let i=0;i<38;i++){
   const el=document.createElement('b');
   el.style.cssText='left:'+rand(1,95)+'%;top:'+rand(52,111)+'%;animation-delay:-'+rand(0,12)+'s;animation-duration:'+rand(5,11)+'s';$('sparks').append(el)
