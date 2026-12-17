@@ -2703,9 +2703,10 @@ function population(){
  })
 }
 function updateCrowd(dt){
+ sensePlayer(dt);
  for(const a of npcs){
   if(a.monster||a.carriage)continue;
-  if((a.role||a.traveler)&&yieldToCart(a,dt))continue;
+  if((a.role||a.traveler)&&pedestrianTraffic(a,dt))continue;
   if(a.role){updateResident(a,dt);continue}
   const p=a.body.position,[x,z]=a.route[a.index],d=hypot(x-p.x,z-p.z),near=p.distanceTo(hero.body.position)<(a.pet?1.7:1.25);
   if(a.line){
@@ -2830,12 +2831,12 @@ function streets(area){
  const size=4*area.r+1,count=size*size;
  const index=(x,z)=>round((x-area.x+area.r)*2)+size*round((z-area.z+area.r)*2);
  const coords=i=>[area.x-area.r+(i%size)*.5,area.z-area.r+floor(i/size)*.5];
- const walls=solids.filter(b=>abs(b.x-area.x)<area.r+9&&abs(b.z-area.z)<area.r+9);
+ const walls=solids.filter(b=>abs(b.x-area.x)<area.r+max(9,b.w+b.d)&&abs(b.z-area.z)<area.r+max(9,b.w+b.d));
  if(area.obstacles)walls.push(...area.obstacles);
  const blocked=new Uint8Array(count);
  for(let i=0;i<count;i++){
   const [x,z]=coords(i);
-  blocked[i]=i<size||i>=count-size||i%size===0||i%size===size-1||walls.some(b=>within(b,x,z,.37));
+  blocked[i]=i<size||i>=count-size||i%size===0||i%size===size-1||walls.some(b=>within(b,x,z,.37))||area.local&&elevation(x,z)<=waterLevel;
  }
  function path(start,end){
   const clear=(a,b)=>!walls.some(w=>segmentHits(w,...a,...b,.31));
@@ -2853,7 +2854,7 @@ function streets(area){
   for(let i=0;i<q.length&&prev[last]<0;i++){
    const j=q[i];
    for(const next of [j+1,j-1,j+size,j-size]){
-    if(blocked[next]||prev[next]!==-1)continue;
+    if(blocked[next]||prev[next]!==-1||area.local&&!clear(coords(j),coords(next)))continue;
     prev[next]=j;q.push(next);
    }
   }
@@ -2867,7 +2868,7 @@ function streets(area){
   }
   return route.reverse();
  }
- return area.grid={path};
+ return area.grid={path,walls};
 }
 const shifts={
  camp:{stay:[7,16],stops:[3,6]},
@@ -4902,34 +4903,205 @@ function drive(w,dt){
   limb.upper.rotation.x=-.96;limb.lower.rotation.x=-.62;
  }
 }
-// Take a short step to the verge, then rejoin the original pedestrian route.
-function yieldToCart(n,dt){
- const p=n.body.position;
- if(!n.verge){
-  if(!n.body.visible||tradeDistance(p.x,p.z)>2.3)return false;
-  for(const w of wagons){
-   const b=w.bounds,dx=p.x-b.x,dz=p.z-b.z;
-   const across=dx*b.c-dz*b.s,along=dx*b.s+dz*b.c;
-   if(abs(across)>1.65||along< -4||along>6.5)continue;
-   for(const side of across>0?[1,-1]:[-1,1]){
-    const shift=side*1.94-across,x=p.x+b.c*shift,z=p.z-b.s*shift;
-    if(solids.some(o=>segmentHits(o,p.x,p.z,x,z,.34))||nearbyTrunks.some(t=>hypot(x-t.x,z-t.z)<t.r+.34))continue;
-    n.verge={w,x,z,start:p.clone()};break;
-   }
-   if(n.verge)break;
-  }
+
+// Local, temporary routes leave the district's permanent street grid intact.
+// Track actual player movement, including strafing and mounted travel.
+const lastFootfall=V(),playerMotion=V();
+function sensePlayer(dt){
+ const p=hero.body.position;
+ playerMotion.subVectors(p,lastFootfall);
+ if(playerMotion.lengthSq()>4)playerMotion.set(0,0,0);
+ else playerMotion.multiplyScalar(1/max(.001,dt)).clampLength(0,7);
+ lastFootfall.copy(p);
+}
+function pedestrianGoal(n){
+ return n.role?n.path[0]:n.route[n.index];
+}
+function walkingBox(p,r){return {x:p.x,z:p.z,w:r,d:r,c:1,s:0}}
+function trafficNear(n){
+ const p=n.body.position,boxes=[];
+ const player=hero.body.position;
+ if(abs(player.y-p.y)<2.1)boxes.push(mount?horseBounds(player.x,player.z,hero.body.rotation.y):walkingBox(player,.39));
+ for(const a of npcs){
+  const q=a.body.position;
+  if(a===n||a.carriage||abs(q.y-p.y)>2||abs(q.x-p.x)>8||abs(q.z-p.z)>8)continue;
+  boxes.push(walkingBox(q,a.pet?.17:.32));
+  const end=a.detour?.at(-1);
+  if(end)boxes.push(walkingBox({x:end[0],z:end[1]},.35));
  }
- if(!n.verge)return false;
- const {w,x,z,start}=n.verge;
- const passed=hypot(w.bounds.x-start.x,w.bounds.z-start.z)>8||!w.root.visible;
- const dx=(passed?start.x:x)-p.x,dz=(passed?start.z:z)-p.z,d=hypot(dx,dz),step=min(d,1.85*dt);
- if(d>.001){
-  p.x+=dx*step/d;p.z+=dz*step/d;p.y=elevation(p.x,p.z);
-  turn(n.body,dx,dz,dt);
+ for(const h of horses)if(h.parked)boxes.push(h.bounds);
+ for(const w of wagons)boxes.push(w.bounds);
+ for(const t of nearbyTrunks)if(abs(t.x-p.x)<7&&abs(t.z-p.z)<7)boxes.push(walkingBox(t,t.r));
+ return boxes;
+}
+// Permit an actor already touching an obstacle to move away from it.
+function crossing(o,p,x,z){
+ if(!within(o,p.x,p.z,.31))return segmentHits(o,p.x,p.z,x,z,.31);
+ const u=(p.x-o.x)*o.c-(p.z-o.z)*o.s,v=(p.x-o.x)*o.s+(p.z-o.z)*o.c;
+ const dx=x-p.x,dz=z-p.z;
+ return o.w-abs(u)<o.d-abs(v)?u*(dx*o.c-dz*o.s)<0:v*(dx*o.s+dz*o.c)<0;
+}
+function safeStep(p,x,z){
+ const y=elevation(x,z);
+ return y>waterLevel&&abs(y-p.y)<.45+.48*hypot(x-p.x,z-p.z);
+}
+// First try an unobstructed walk. Only build a small half-metre grid for
+// tight corners, e.g. a pedestrian in a gate with walls on both sides.
+function localPath(n,choices,boxes){
+ const p=n.body.position,start=[p.x,p.z];
+ const walls=solids.filter(o=>abs(o.x-p.x)<8+o.w+o.d&&abs(o.z-p.z)<8+o.w+o.d);
+ const obstacles=boxes.filter(o=>!within(o,p.x,p.z,.31));
+ const candidates=choices.filter(([x,z])=>safeStep(p,x,z)&&
+  !boxes.some(o=>within(o,x,z,.39))&&!walls.some(o=>within(o,x,z,.34)));
+ for(const [x,z] of candidates){
+  if(!boxes.some(o=>crossing(o,p,x,z))&&!walls.some(o=>segmentHits(o,p.x,p.z,x,z,.31)))return [[x,z]];
+ }
+ if(!candidates.length)return;
+ const grid=streets({x:p.x,z:p.z,r:6,obstacles,local:true});
+ for(const end of candidates){
+  const path=grid.path(start,end);
+  if(path.length&&path.every(([x,z],i)=>{
+   const [u,v]=i?path[i-1]:start;
+   return safeStep(p,x,z)&&!boxes.some(o=>crossing(o,{x:u,z:v},x,z));
+  }))return path;
+ }
+}
+function rejoin(n){
+ n.detour=null;n.stalled=0;
+ if(!n.role)return;
+ const p=n.body.position,end=n.path.at(-1)||n.resume;
+ n.resume=null;
+ if(!end)return;
+ n.path=streets(n.area).path([p.x,p.z],end);
+ // Give the passer time to clear a doorway before reclaiming a post.
+ n.wait=n.resumeDelay||0;n.resumeDelay=0;
+ if(n.state==='home')n.state='returning';
+}
+function beginDetour(n,path){
+ if(n.role&&!n.path.length&&!n.resume){
+  const p=n.body.position;
+  n.resume=n.state==='home'?n.base:[p.x,p.z];
+ }
+ n.detour=path;n.stalled=0;n.watch=null;
+}
+function walkDetour(n,dt,speed){
+ const p=n.body.position,[x,z]=n.detour[0],dx=x-p.x,dz=z-p.z,d=hypot(dx,dz);
+ const step=min(speed*dt,d),k=step/(d||1),u=p.x+dx*k,v=p.z+dz*k;
+ if(trafficNear(n).some(o=>crossing(o,p,u,v))||!safeStep(p,u,v)){
+  n.stalled+=dt;
+  if(n.stalled>.62){n.detour=null;n.stalled=0;if(!n.verge)rejoin(n)}
+  n.animate(time,dt,0,0);return;
+ }
+ n.stalled=0;
+ if(d>.001)turn(n.body,dx,dz,dt);
+ p.set(u,elevation(u,v),v);
+ if(d<=step+.001){
+  n.detour.shift();
+  if(!n.detour.length){n.detour=null;if(!n.verge)rejoin(n)}
  }
  n.animate(time,dt,step,step/dt);
- if(passed&&d<=step+.001)n.verge=null;
- return true;
+}
+// Sample the actual curved trade road, including the rear of the wagon.
+function cartLane(w,p){
+ const b=w.bounds;
+ if(abs(b.x-p.x)>13||abs(b.z-p.z)>13)return;
+ const length=tradeRoute.getLength();
+ let best;
+ for(let i=-2;i<=11;i++){
+  const q=tradeRoute.getPointAt(((w.distance+i+length)%length)/length);
+  const d=(p.x-q.x)**2+(p.z-q.z)**2;
+  if(!best||d<best.d)best={q,d,i};
+ }
+ const dir=tradeRoute.getTangentAt(((w.distance+best.i+length)%length)/length);
+ return {...best,dir};
+}
+function yieldToCart(n,dt){
+ const p=n.body.position;
+ if(n.verge){
+  const lane=cartLane(n.verge,p);
+  if(!lane||lane.d>30){
+   n.verge=null;rejoin(n);return false;
+  }
+  if(n.detour){walkDetour(n,dt,2.1);return true}
+  if(lane.d>1.75**2){n.animate(time,dt,0,0);return true}
+ }
+ for(const w of wagons){
+  const lane=cartLane(w,p);
+  if(!lane||lane.d>1.83**2)continue;
+  const {q,dir}=lane;
+  const side=(p.x-q.x)*dir.z-(p.z-q.z)*dir.x>0?1:-1;
+  if(!(n.retry>0)){
+   const choices=[];
+   for(const ahead of [0,1.3,2.6,-1.3,4,-2.6])for(const offset of [2.28,3.04])for(const sign of [side,-side]){
+    const x=q.x+dir.x*ahead+dir.z*offset*sign,z=q.z+dir.z*ahead-dir.x*offset*sign;
+    if(tradeDistance(x,z)>1.95&&hypot(x-p.x,z-p.z)<5.4)choices.push([x,z]);
+   }
+   const path=localPath(n,choices,trafficNear(n));
+   if(path){n.verge=w;beginDetour(n,path);walkDetour(n,dt,2.1);return true}
+   n.retry=.36;
+  }
+  n.retry=max(0,n.retry-dt);
+  n.animate(time,dt,0,0);return true;
+ }
+ return false;
+}
+function pedestrianTraffic(n,dt){
+ const p=n.body.position,player=hero.body.position;
+ n.body.visible=p.distanceTo(player)<(n.role?73:86);
+ if(!n.body.visible){
+  if(n.detour||n.verge){n.verge=null;rejoin(n)}
+  return false;
+ }
+ if(yieldToCart(n,dt))return true;
+ if(n.detour){walkDetour(n,dt,1.61);return true}
+ const goal=pedestrianGoal(n),boxes=trafficNear(n);
+ // A stationary guard or shopkeeper may be the obstacle. Look ahead
+ // along the approaching actor's actual route rather than their facing.
+ const near=p.distanceTo(player);
+ const incoming=near<3.6&&playerMotion.lengthSq()>.1&&
+  segmentHits(walkingBox(p,.32),player.x,player.z,player.x+playerMotion.x*.81,player.z+playerMotion.z*.81,mount?.78:.4);
+ const passer=(!goal||n.wait>0)&&npcs.find(other=>{
+  if(other===n||other.carriage||other.monster||other.wait>0||other.verge||other.detour||other.body.position.distanceTo(p)>1.65)return false;
+  const to=pedestrianGoal(other),q=other.body.position;
+  return to&&segmentHits(walkingBox(p,.32),q.x,q.z,...to,.33);
+ });
+ const moving=goal&&n.wait<=0;
+ const source=passer?passer.body.position:player;
+ let dx=moving?goal[0]-p.x:source.x-p.x,dz=moving?goal[1]-p.z:source.z-p.z;
+ if(abs(dx)+abs(dz)<.001&&!moving){dx=sin(n.angle||0);dz=cos(n.angle||0)}
+ const d=hypot(dx,dz)||.001,ux=dx/d,uz=dz/d;
+ const x=p.x+ux*min(d,.53),z=p.z+uz*min(d,.53);
+ const crowded=incoming||passer||near<(mount?1.49:.81)||boxes.some(o=>within(o,p.x,p.z,.19));
+ // Measure progress toward the same waypoint, not just animation speed.
+ if(moving&&n.watch===goal){
+  if(d<n.remaining-.08){n.remaining=d;n.delay=0}
+  else n.delay+=dt;
+ }else{n.watch=moving?goal:null;n.remaining=d;n.delay=0}
+ const blocked=moving&&(n.delay>1.3||boxes.some(o=>crossing(o,p,x,z))||near<1.38||
+  (n.role?streets(n.area).walls:solids).some(o=>abs(o.x-p.x)<o.w+o.d+1&&abs(o.z-p.z)<o.w+o.d+1&&segmentHits(o,p.x,p.z,x,z,.30)));
+ if(!blocked&&!crowded){n.stalled=0;return false}
+ n.stalled=(n.stalled||0)+dt;
+ if(n.stalled>(incoming?.09:crowded?.28:.56)){
+  n.stalled=0;
+  const choices=[];
+  if(moving&&d>.8&&!crowded)choices.push([p.x+ux*min(d,3.4),p.z+uz*min(d,3.4)]);
+  for(const ahead of (crowded?[-.85,0,1.1]:[1.2,0,-.8]))for(const width of [1.16,2.12])for(const k of [1,-1]){
+   const u=p.x+ux*ahead+uz*width*k,v=p.z+uz*ahead-ux*width*k;
+   if(incoming&&segmentHits(walkingBox({x:u,z:v},.42),player.x,player.z,player.x+playerMotion.x,player.z+playerMotion.z,mount?.83:.44))continue;
+   if(hypot(u-player.x,v-player.z)>1.48)choices.push([u,v]);
+  }
+  const path=localPath(n,choices,boxes);
+  if(path){
+   if(!moving)n.resumeDelay=1.65;
+   beginDetour(n,path);
+  }
+  else if(moving){
+   if(n.role)rejoin(n);
+   else n.index=(n.index+1)%n.route.length;
+  }
+ }
+ if(near<1.38)turn(n.body,player.x-p.x,player.z-p.z,dt);
+ n.animate(time,dt,0,0);return true;
 }
 
 // Local +Z points from the hall through the gate, northeast on the map.
