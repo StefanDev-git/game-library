@@ -326,6 +326,97 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 #gameUI.devMoving :is(#ride,#callHorse,#strike,#use,#kitTools,#hint,#enter,#blockState){display:none}
 
 #inspectPoint{position:absolute;width:18px;height:18px;border:2px solid #78ffe4;border-radius:50%;box-shadow:0 0 0 1px #092825,inset 0 0 0 1px #092825;transform:translate(-50%,-50%);pointer-events:none}
+
+#menuLinks{gap:1.55em}
+#panel:has(#graphics:not([hidden])){width:min(94vw,51em);font-size:clamp(13px,min(1.48vw,2.1vh),22px)}
+#panel:has(#graphics:not([hidden])) .herald{display:none}
+#panel:has(#graphics:not([hidden])) h2{font-size:1.68em;margin:.4em 1em .85em}
+#graphicsPresets{display:flex;gap:.45em}
+#graphicsPresets button{font-size:.98em;letter-spacing:.045em;flex:1;padding:.8em .2em;background:#0d2527;border:1px solid #ab925e;color:#ffe4ae}
+#graphicsPresets button:hover{background:#284e46}
+#graphicsPresets button[aria-pressed=true]{background:linear-gradient(#f8de9e,#c29a58);color:#182322}
+#graphicsStatus{color:#ebc980;font:1em Georgia,serif;margin:1em auto 1.15em;font-variant-numeric:tabular-nums}
+.graphicsColumns{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+#graphics fieldset{margin:0;min-width:0;padding:0 1em .32em;border:1px solid #a68b547a;background:#06161955}
+#graphics legend{color:#ffdc95;text-align:left;letter-spacing:.07em;padding:0 .45em}
+#graphics .row{font-size:1em;padding:.6em 0;gap:.45em;min-height:3.58em}
+#graphics .row:first-of-type{border:0}
+#graphics select{font:inherit;color:#ffe7bd;background:#122e2b;border:1px solid #aa9159aa;padding:.32em;min-width:7em}
+#graphics input{accent-color:#e0bb74;cursor:pointer}
+#graphics input[type=checkbox]{width:1.42em;height:1.42em}
+#gfx-scale{width:37%}
+#gfxScale{color:#ffda8b;font-variant-numeric:tabular-nums}
+#graphics p{font:1em/1.45 Georgia,serif;color:#d7d4be;margin:.88em auto}
+#graphics .mixActions{display:flex;justify-content:space-between}
+#graphics .bare{font-size:1em}
+@media(max-width:680px){
+ .graphicsColumns{grid-template-columns:1fr}
+ #panel:has(#graphics:not([hidden])) .sheet{padding:1em .72em}
+ #panel:has(#graphics:not([hidden])) h2{font-size:1.32em}
+ #graphicsPresets button{font-size:.84em}
+ #graphics .row{min-height:2.9em;padding:.38em 0}
+ #menuLinks{gap:1em}
+}
+
+/* A bound parchment spread. Only the pages scroll on small displays. */
+#panel:has(#journal:not([hidden])){
+ width:min(94vw,59em);font-size:clamp(13px,min(1.38vw,2.1vh),22px);
+ border:1px solid #bc9159;border-radius:.54em;padding:.35em;
+ background:repeating-linear-gradient(45deg,#291a1390 0 1px,transparent 1px 5px),#593521;
+ box-shadow:0 1.4em 4em #000a,inset 0 0 0 3px #312116
+}
+#panel:has(#journal:not([hidden])) .sheet{padding:.86em 1.1em 1.25em;border-radius:.3em}
+#panel:has(#journal:not([hidden])) .herald{display:none}
+#panel:has(#journal:not([hidden])) h2{background:none;-webkit-text-fill-color:currentColor;color:#ffe2a3;font-size:1.55em;letter-spacing:.14em;margin:0 auto .65em;text-shadow:0 2px 3px #190e08}
+#journal{display:grid;grid-template-columns:1fr 1fr;color:#392517;text-align:left;background:#e7d5a5;border-radius:.4em;box-shadow:0 2px #917140,0 4px #d2ba84,0 6px #806034,0 9px 10px #24170c}
+#journal>section{position:relative;padding:2.1em 2.45em;min-width:0;min-height:31em;
+ background:linear-gradient(90deg,transparent 87%,#75411720 96%,#48260b61),radial-gradient(ellipse,#f6ebc8,#ead7a6 66%,#c9ac71);box-shadow:inset 0 0 1.4em #7241144a;border-radius:.35em .76em .3em .35em}
+#journal>section:before{content:'';position:absolute;inset:.72em;pointer-events:none;border:1px solid #8e602c67;outline:1px solid #86602b47;outline-offset:3px}
+#journal #questPage{display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(90deg,#45241164,#78461e1f 5%,transparent 14%),radial-gradient(ellipse,#f6ebc8,#ead7a6 66%,#c9ac71);border-radius:.76em .35em .35em .3em}
+#journal h3{margin:.35em 0;font-size:1.48em;font-weight:650;line-height:1.25}
+#journal small,#journal h4,#questList span{color:#804222;font-weight:700;font-size:.81em;letter-spacing:.1em;text-transform:uppercase}
+#journalTotal,#questPage em{font:italic 1.03em Georgia,serif;color:#71482b}
+#questList{margin-top:1.4em;border-top:1px solid #9365307d}
+#questList button{width:100%;display:block;text-align:left;padding:1em .9em;border-bottom:1px solid #9365307d;font-size:1em}
+#questList strong{display:block;font:600 1.14em var(--display);margin-top:.25em}
+#questList [aria-pressed=true]{background:linear-gradient(90deg,#a86a283c,transparent);box-shadow:inset .22em 0 #93471f}
+#questList button:hover{background:#83502023}
+#questList [data-state=Completed] span,#questPage .fulfilled,#questPage footer{color:#23534a}
+#questList [data-state=Tracked] span{color:#8e3017}
+#journal :focus-visible{outline:2px solid #5b2f16;outline-offset:-3px}
+#questPage svg{width:8em;height:5.7em;margin:.4em 0 0;color:#754325}
+#questPage p,#questPage ul{font:1.08em/1.48 Georgia,serif;text-align:left;width:100%;margin:1em 0}
+#questPage h4{text-align:left;width:100%;border-block:1px solid #91643477;padding:.5em 0;margin:0}
+#questPage ul{list-style:none;padding:0;margin:.65em 0 1.25em}
+#trackQuest,#questPage footer{margin-top:auto;font-size:.9em;font-weight:700}
+#trackQuest{padding:.75em 1.65em;color:#ffedc5;background:linear-gradient(#264e48,#142e2a);border:1px solid #503c23;box-shadow:inset 0 0 0 2px #21423c,inset 0 0 0 3px #bd9e64}
+#trackQuest:hover{filter:brightness(1.25)}
+#kitTools #openJournal svg{width:68%;fill:none;stroke:#e6c286;stroke-width:1.45}
+@media(max-width:680px){
+ #journal{display:block}
+ #journal>section{min-height:0;padding:1.5em}
+ #questList{margin-top:.7em}
+ #questList button{padding:.6em}
+ #questList span{float:right}
+ #questList strong{font-size:1em;margin:0}
+ #questPage svg{height:4em}
+ #panel:has(#journal:not([hidden])) .sheet{padding:.72em}
+ #kitTools{gap:.4em;font-size:10px}
+}
+
+/* Opening sequence */
+#cinema,#introFade{position:absolute;inset:0}
+#cinema{background:linear-gradient(transparent 62%,#02090440 90%);border-block:6vh solid black}
+#introFade{background:black;opacity:1;pointer-events:none}
+#introPlace{position:absolute;left:6%;bottom:8%;color:#fff3ce;font:600 clamp(18px,2.6vw,48px) var(--display);letter-spacing:.11em;text-shadow:0 2px 6px #000,0 1px 18px #131409}
+#introPlace:not(:empty):before{content:'';display:block;width:4em;height:2px;background:#ffe19b;box-shadow:0 1px 3px #241709;margin-bottom:.35em}
+#skipIntro,#watchIntro{position:absolute;padding:.7em 1em;color:#ffebbf;font-size:clamp(12px,1vw,18px);letter-spacing:.04em}
+#skipIntro{right:1vw;bottom:-6vh;height:6vh;min-height:26px}
+#skipIntro kbd{font:1em Georgia,serif;border:1px solid #dcbf7c88;border-radius:3px;padding:.1em .35em}
+#watchIntro{bottom:4%;left:3%;background:#081816a8;border:1px solid #dcbf7c77;border-radius:3px}
+#skipIntro:hover,#watchIntro:hover{color:white;background:#2c4239}
+[data-scene=intro] #actions{display:none}
+[data-scene=intro] #veil{background:#000;transition:none}
 </style>
 </head>
 <body>
@@ -369,6 +460,7 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></symbol>
  <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4V9H4M20 9H15V4M15 20V15H20M4 15H9V20"/></symbol>
  <symbol id="pauseArt" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="3.5" stroke-linecap="butt"/></symbol>
+ <symbol id="display" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10M4 14l5-6 4 5 2-2 4 3"/></symbol>
  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4V19Q7 17.5 12 20Q17 17.5 22 19V4Q16 3 12 6V20M5 8Q7 7.5 9 8.5M15 8.5Q17 7.5 19 8M5 12Q7 11.5 9 12.5M15 12.5Q17 11.5 19 12"/></symbol>
  <symbol id="tent" viewBox="0 0 24 24"><path d="M3 20L13.5 3M10.5 3L21 20M1 20H23M8 20L12 12 16 20"/></symbol>
  <symbol id="back" viewBox="0 0 24 24"><path d="M10 5 3 12 10 19M3 12H21"/></symbol>
@@ -387,9 +479,15 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
   <button class="primary" id="start" disabled><svg aria-hidden="true"><use href="#trim"/></svg><span>Start</span></button>
   <div id="menuLinks">
   <button class="bare" id="showControls"><svg class="icon"><use href="#book"/></svg>Controls</button>
-  <button class="bare" id="showOptions"><svg class="icon"><use href="#audioOn"/></svg>Options</button>
+  <button class="bare" id="showOptions"><svg class="icon"><use href="#audioOn"/></svg>Sound</button>
+  <button class="bare" id="showGraphics"><svg class="icon"><use href="#display"/></svg>Graphics</button>
   </div>
  </section>
+ <button id="watchIntro" hidden>▶ &nbsp; Start with intro</button>
+ <div id="cinema" hidden>
+  <div id="introPlace"></div><div id="introFade"></div>
+  <button id="skipIntro">Skip intro &nbsp; <kbd>Esc</kbd></button>
+ </div>
  <div id="gameUI" hidden>
   <canvas id="npcView" hidden aria-hidden="true" style="pointer-events:none"></canvas>
   <button id="navigation" title="Map (M) · Gold arrow points to camp" aria-label="Open map"><span id="campNeedle" hidden>▲</span><span id="bearing">N</span></button>
@@ -404,6 +502,7 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
   <div id="kitTools">
    <button id="swapWeapon" title="Swap weapons (Z)" aria-label="Swap weapons"><span id="spareArt"></span><kbd>Z</kbd></button>
    <button id="quickDrink" title="Drink potion (Q)"><span id="flask"></span><b id="dose"></b><kbd>Q</kbd></button>
+   <button id="openJournal" title="Quest journal (J)" aria-label="Quest journal"><svg class="icon"><use href="#book"/></svg><kbd data-action="KeyJ">J</kbd></button>
    <button id="openInventory" aria-label="Inventory (I)" title="Inventory (I)"><span id="bagArt"></span><kbd>I</kbd></button>
   </div>
   <div id="targetHealth" hidden><span></span><progress max="1" aria-label="Target health"></progress></div>
@@ -454,6 +553,26 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
    </div>
    <div class="kitFoot">I · Close &nbsp; ◆ &nbsp; Q · Drink &nbsp; ◆ &nbsp; X · Strike</div>
   </div>
+  <div id="graphics" hidden>
+   <div id="graphicsPresets" role="group" aria-label="Quality presets"></div>
+   <div id="graphicsStatus" role="status"></div>
+   <div class="graphicsColumns">
+    <fieldset><legend>Performance</legend>
+     <label class="row">Frame limit<select id="gfx-cap"></select></label>
+     <label class="row">Render scale<output id="gfxScale" for="gfx-scale"></output><input id="gfx-scale" type="range" min="60" max="120" step="10"></label>
+     <label class="row">Adaptive resolution<input type="checkbox" id="gfx-adaptive" role="switch"></label>
+     <label class="row">Show FPS<input type="checkbox" id="gfx-fps" role="switch"></label>
+    </fieldset>
+    <fieldset><legend>World detail</legend>
+     <label class="row">Sun shadows<select id="gfx-shadows"></select></label>
+     <label class="row">Water reflections<select id="gfx-reflections"></select></label>
+     <label class="row">View distance<select id="gfx-distance"></select></label>
+     <label class="row">Ground cover<select id="gfx-foliage"></select></label>
+    </fieldset>
+   </div>
+   <p>Adaptive resolution lowers the render scale during demanding scenes. Changes take effect immediately and save on this device.</p>
+   <div class="mixActions"><button class="bare" id="fromGraphics"><svg class="icon"><use href="#back"/></svg>Back</button><button class="bare" id="resetGraphics">Reset graphics</button></div>
+  </div>
   <div id="options" hidden>
    <div id="mixLevels"></div>
    <div class="mixActions">
@@ -474,6 +593,10 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
    <p>Red arrow · You <span hidden id="pinHint"> · Select a ring to teleport</span> &nbsp; ◆ &nbsp; <span id="mapKey">M</span> or Esc · Close</p>
   </div>
   <div id="quests" hidden></div>
+  <div id="journal" hidden>
+   <section><small>Highvale Camp</small><h3>Favours</h3><div id="journalTotal"></div><div id="questList" aria-label="All quests"></div></section>
+   <section id="questPage" aria-live="polite"></section>
+  </div>
   <div id="developer" hidden>
    <div id="diagnosticTools">
     <button id="bugReport">Report Bug</button>
@@ -528,7 +651,8 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
   </div>
   <div id="paused" hidden>
    <button class="primary" id="resume"><svg aria-hidden="true"><use href="#trim"/></svg><span>Resume</span></button>
-   <button class="bare" id="pauseOptions">Options</button>
+   <button class="bare" id="pauseGraphics">Graphics &amp; performance</button>
+   <button class="bare" id="pauseOptions">Sound options</button>
    <button class="bare" id="pauseHelp">Controls</button>
    <button class="bare" id="openDev" hidden>Dev</button>
    <button class="bare" id="home">Main menu</button>
@@ -1122,10 +1246,25 @@ function mountains(){
   }
   const gm=geo(pos,idx,null,col).toNonIndexed();gm.computeVertexNormals();
   const mt=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
-  mt.onBeforeCompile=s=>s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>','float fog=mix(.43,.88,smoothstep(252.,870.,vFogDepth));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fog);');
+  // Aerial views can see below the distant mountain rings. Extend their
+  // lowest vertices and blend those slopes into the terrain haze.
+  const aerial={value:0};
+  mt.onBeforeCompile=s=>{
+   s.uniforms.aerial=aerial;
+   const header='uniform float aerial; varying float ridgeHeight;\n';
+   s.vertexShader=header+s.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n ridgeHeight=position.y; transformed.y-=aerial*max(0.,-position.y-2.)*20.;');
+   s.fragmentShader=header+s.fragmentShader.replace('#include <fog_fragment>',
+    'float fog=mix(.43,.88,smoothstep(252.,870.,vFogDepth)); fog=mix(fog,1.,aerial*(1.-smoothstep(-2.,8.,ridgeHeight))); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fog);');
+  };
   const range=mesh(world,gm,mt,0,0,0,false);
   range.scale.setScalar(6);
-  animations.push(()=>range.position.copy(cam.position))
+  animations.push(()=>{
+   range.position.copy(cam.position);
+   // Lower the distant backdrop below the visible terrain on aerial passes.
+   aerial.value=mode==='intro'?1:0;
+   range.position.y-=aerial.value*max(0,cam.position.y*1.35);
+  })
  }
 }
 function castle(){
@@ -1357,9 +1496,10 @@ function makeWater(){
  lake.rotation.x=-PI/2;
  let stamp=-10;
  reflectWater=()=>{
+  if(!graphics.settings.reflections){strength.value=0;stamp=-10;return}
   strength.value=1-smooth(36,65,shoreline(cam.position.x,cam.position.z));
   if(!strength.value){stamp=-10;return}
-  if(frameN-stamp<4)return;
+  if(frameN-stamp<graphics.settings.reflections)return;
   stamp=frameN;
   mirror.copy(cam);
   mirror.position.y=2*waterLevel-cam.position.y;
@@ -1643,19 +1783,20 @@ function refreshValley(p){
   lastTile=key;
   campRoot.visible=campDistance(p.x,p.z)<165;
   for(const s of sites)if(s.root)s.root.visible=hypot(s.x-p.x,s.z-p.z)<190;
+  const {distance:view,foliage}=graphics.settings;
   nearbyTrunks.length=0;
   for(const tile of valleyTiles){
     const distance=hypot(tile.x-p.x,tile.z-p.z);
-    tile.land.visible=distance<272;
+    tile.land.visible=distance<view;
     const close=distance<92;
     tile.scenery.forEach(batch=>{
       const lod=batch.userData.lod;
-      batch.visible=distance<246&&(!lod||lod===(close?1:2));
+      batch.visible=distance<view-26&&(!lod||lod===(close?1:2));
       batch.castShadow=close&&batch.visible;
     });
     if(distance<56)nearbyTrunks.push(...tile.trunks);
-    if(distance<63&&!tile.grass)tile.grass=grassPatch(tile);
-    if(distance>75&&tile.grass){
+    if(distance<foliage&&!tile.grass)tile.grass=grassPatch(tile);
+    if(distance>foliage+12&&tile.grass){
       tile.grass.removeFromParent();tile.grass.geometry.dispose();tile.grass=null
     }
   }
@@ -2258,7 +2399,7 @@ function board(){
  const diamond=box(token,bright,0,0,0,.239,.239,.05);diamond.rotation.z=.785;
  const back=box(token,0x81491a,0,0,-.015,.284,.284,.047);back.rotation.z=.785;
  box(token,0x583016,0,.032,.03,.031,.12,.012);ball(token,dark,0,-.065,.033,.019);
- animations.push(t=>{token.position.y=3.12+.071*sin(t*2.1);token.quaternion.copy(cam.quaternion);token.visible=!room&&done.size<3})
+ animations.push(t=>{token.position.y=3.12+.071*sin(t*2.1);token.quaternion.copy(cam.quaternion);token.visible=!room&&done.size<quests.length})
 }
 function campfire(){
  const g=group(campRoot);
@@ -6610,23 +6751,11 @@ function taskPanel(){
  if(quest>=0)t.innerHTML='<b>'+quests[quest][0]+'</b>'+['Greet the horses · '+met.size+' / 3','Open your chest','Find Orin in purple'][quest]
 }
 function finish(index){
- if(index!==quest)return false;
- done.add(index);quest=-1;
- sound.pluck('start');taskPanel();displayMessage('Quest complete',quests[index][0]+(done.size===3?'  ·  All three favors fulfilled':''),4);
+ if(!accepted.delete(index))return false;
+ done.add(index);
+ if(quest===index)quest=-1;
+ sound.pluck('start');taskPanel();displayMessage('Quest complete',quests[index][0]+(done.size===quests.length?'  ·  All favours fulfilled':''),4);
  return true
-}
-function readBoard(journal=false){
- const el=$('quests');el.replaceChildren();
- quests.forEach(([title,text,by],i)=>{
-  let b=document.createElement('button');b.className='note';b.disabled=done.has(i)||journal&&quest!==i;
-  b.innerHTML='<span>'+(done.has(i)?'Complete':quest===i?'Tracking':journal?'At the board':quest<0?'Accept':'Track instead')+'</span><strong>'+title+'</strong><small>'+text+'</small>— '+by;
-  b.onclick=()=>{
-   quest=i;closeDialog();taskPanel();sound.pluck('menu');displayMessage('Now tracking',title)
-  };
-  el.append(b)
- });
- const close=document.createElement('button');close.className='bare';close.textContent='Return to camp';close.onclick=closeDialog;el.append(close);
- showPanel('quests',journal?'Quest journal':'Quest board')
 }
 function chestAction(){
  openChest.userData.open=!openChest.userData.open;
@@ -6671,10 +6800,11 @@ function gameClock(){
 function wakeLabel(){return 'Wake up · '+gameClock()+' · 5×'}
 function meal(){displayMessage('Bread, cheese and apples','You take a break for a bite to eat.')}
 function greetHorse(i){
- if(quest===0){met.add(i);taskPanel();if(met.size===3&&finish(0))return}
+ if(accepted.has(0)){met.add(i);taskPanel();if(met.size===3&&finish(0))return}
  displayMessage(['Rowan','Pearl','Flint'][i],['The chestnut leans into your hand.','Pearl flicks her ears and sniffs your sleeve.','Flint greets you with a soft whinny.'][i])
 }
 function talk(n){
+ if(n.role==='camp'&&n.name==='Orin'&&finish(2))return;
  if(canTrade(n)){openShop(n);return}
  if(n.threat){displayMessage(n.name,'Stay behind me. Something is coming.',3);return}
  if(n.kin&&['meal','shelter','evening'].includes(n.task)){
@@ -6682,7 +6812,6 @@ function talk(n){
  }
  if(n.chat&&time<n.chatEnd&&n.chat.chat===n){displayMessage(n.name,'I was just catching up with '+n.chat.name+'.',3);return}
  if(n.line){displayMessage(n.name+' · '+n.job,n.line,4);return}
- if(n.kind===1&&finish(2))return;
  displayMessage(n.name+'  ·  '+n.job,[
   '“That compass on your cloak? It points to the first star of winter.”',
   '“Look for the gold diamond. There’s always work on the board.”',
@@ -6871,6 +7000,76 @@ function tick(dt){
  if(mount)mount.model.visible=hero.body.visible;
  for(let f of animations)f(time,dt);
  sound.update()
+}
+
+// Acceptance and HUD tracking are separate. A favour stays active until fulfilled.
+const accepted=new Set();
+function questState(i){
+ return done.has(i)?'Completed':quest===i?'Tracked':accepted.has(i)?'Active':'Available';
+}
+function trackQuest(i){
+ if(i>=0&&!accepted.has(i))return;
+ quest=i;taskPanel();sound.pluck('menu');
+}
+function readBoard(){
+ const el=$('quests');el.replaceChildren();
+ quests.forEach(([title,text,by],i)=>{
+  const b=document.createElement('button');b.className='note';b.disabled=done.has(i);
+  b.innerHTML='<span>'+(done.has(i)?'Completed':quest===i?'Tracked':accepted.has(i)?'Track':'Accept')+'</span><strong>'+title+'</strong><small>'+text+'</small>— '+by;
+  b.onclick=()=>{
+   accepted.add(i);trackQuest(i);closeDialog();displayMessage('Now tracking',title);
+  };
+  el.append(b);
+ });
+ const close=document.createElement('button');close.className='bare';close.textContent='Return to camp';close.onclick=closeDialog;el.append(close);
+ showPanel('quests','Quest board');
+}
+
+const journalEntries=[
+ {place:'The stables',note:'Tova has asked me to meet the three horses at Highvale. I should greet each one before I set out.',
+  objectives:()=>horseNames.map((name,i)=>['Greet '+name,met.has(i)]),
+  art:'<path d="M37 18 Q24 49 40 65 Q60 85 80 65 Q96 49 83 18 L72 21 Q84 52 68 60 Q60 65 52 60 Q36 52 48 21 Z M34 17 L49 21 M71 21 L86 17"/><path stroke-width="4" stroke-dasharray="1 9" d="M39 32 Q31 70 60 70 Q89 70 81 32"/><path d="M60 14 L63 25 L72 28 L63 31 L60 42 L57 31 L48 28 L57 25 Z"/>'},
+ {place:'Your tent',note:'Venn left a keepsake among my supplies. I’ll find the chest inside my tent, beneath the teal compass banner.',
+  objectives:()=>[['Open your supply chest',done.has(1)]],
+  art:'<path d="M22 39 Q20 25 33 23 L84 15 Q98 15 98 31 L98 61 L44 74 L22 64 Z M22 39 L44 47 L98 36 M44 74 V47 Q44 29 28 26 M54 27 L56 70 M85 20 L86 64 M22 58 L44 67 L97 55 M64 41 L75 39 L75 51 L64 53Z"/><circle cx="69" cy="46" r="2"/>'},
+ {place:'Highvale Camp',note:'Orin, the warlock in purple, wanders between the tents and the fire. I should speak to him while he’s awake.',
+  objectives:()=>[['Speak to Orin',done.has(2)]],
+  art:'<path d="M29 70 L91 56 L95 62 L32 77 Z M30 56 L92 71 L88 77 L26 62 Z M47 56 Q27 48 44 26 Q43 39 52 35 Q65 21 55 9 Q78 19 72 39 L81 29 Q90 47 72 56 Q77 45 63 36 Q66 47 56 50 L51 43 Z M33 28 L30 22 M82 15 L86 10 M95 38 L99 35"/>'}
+];
+function openJournal(){
+ if(!active())return;
+ const list=$('questList'),page=$('questPage');
+ $('journalTotal').textContent=done.size+' of '+quests.length+' completed';
+ function select(i,focus=false){
+  const [title,,by]=quests[i],entry=journalEntries[i];
+  list.replaceChildren();
+  quests.forEach(([name],index)=>{
+   const state=questState(index),button=document.createElement('button');
+   button.dataset.state=state;
+   button.setAttribute('aria-pressed',String(index===i));
+   button.innerHTML='<span>'+(state==='Completed'?'✓ ':state==='Tracked'?'◆ ':'')+state+'</span><strong>'+name+'</strong>';
+   button.onclick=()=>select(index,true);
+   list.append(button);
+  });
+  const illustration='<svg aria-hidden="true" viewBox="0 0 120 86" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">'+entry.art+'</svg>';
+  const tasks=entry.objectives();
+  page.innerHTML='<small>'+entry.place+'</small>'+illustration+'<h3>'+title+'</h3><em>From '+by+'</em><p>'+entry.note+'</p><h4>Objectives · '+tasks.filter(t=>t[1]).length+' / '+tasks.length+'</h4><ul>'+
+   tasks.map(([name,complete])=>'<li class="'+(complete?'fulfilled':'')+'">'+(complete?'✓':'□')+' &nbsp;'+name+'</li>').join('')+'</ul>';
+  if(accepted.has(i)){
+   const button=document.createElement('button');button.id='trackQuest';
+   button.textContent=quest===i?'Stop tracking':'Track quest';
+   button.onclick=()=>{trackQuest(quest===i?-1:i);select(i);$('trackQuest').focus({preventScroll:true})};
+   page.append(button);
+  }else{
+   const status=document.createElement('footer');
+   status.textContent=done.has(i)?'✓  Favour fulfilled':'Accept at the camp quest board';
+   page.append(status);
+  }
+  if(focus)list.children[i].focus({preventScroll:true});
+ }
+ select(quest>=0?quest:accepted.values().next().value??0);
+ showPanel('journal','Quest journal');
+ panel.scrollTop=0;
 }
 
 // A wearable has exactly one location. Potions move between slots as stacks.
@@ -8165,6 +8364,17 @@ const sound=(()=>{
   gain.gain.exponentialRampToValueAtTime(.00001,time+len);
   o.connect(gain);gain.connect(channels[channel]);o.start(time);o.stop(time+len+.05)
  }
+ function phrase(i){
+  if(!ac||muted)return;
+  const root=[146.83,110,130.81,98,110,146.83][i];
+  const now=ac.currentTime;
+  tone('chimes',now,root,root,3.8,.047);
+  for(const [j,ratio] of [2,3,4,i===4?4.5:5,3].entries()){
+   const at=now+j*.35,hz=root*ratio;
+   tone('chimes',at,hz,hz,2.1,.022);
+   tone('chimes',at,hz*2.003,hz*2,.94,.006);
+  }
+ }
  function pluck(type){
   if(!ac||muted)return;
   const notes=type==='start'?[220,329.63,440,554.37,659.26]:type==='door'?[329.63,493.88]:[659.26,987.77];
@@ -8213,8 +8423,8 @@ const sound=(()=>{
  }
  function update(){
   if(!ac||muted)return;
-  const t=ac.currentTime,quiet=!active();
-  const p=hero?.body.position||{x:0,z:0};
+  const t=ac.currentTime,intro=mode==='intro',quiet=!active()&&!intro;
+  const p=intro?cam.position:hero?.body.position||{x:0,z:0};
   const falls=1-smooth(5,42,hypot(p.x-fallsX,p.z-fallsZ));
   const bank=1-smooth(0,19,shoreline(p.x,p.z));
   rainfall.setTargetAtTime(quiet?0:climate.rain*(climate.underCover?.023:.069),t,.23);
@@ -8302,7 +8512,7 @@ const sound=(()=>{
   };
  }
  function silence(){if(ac)ac.suspend().catch(()=>{})}
- return {bindOptions,init,thunder,clash,impact,swing,meow,pluck,update,toggle,step,silence}
+ return {bindOptions,phrase,init,thunder,clash,impact,swing,meow,pluck,update,toggle,step,silence}
 })();
 
 // The original codes are stable action IDs. Physical keys can change.
@@ -8339,8 +8549,8 @@ function drawKeys(){
   const row=document.createElement('div');row.append(actions[id],button);list.append(row);
  }
  for(const k of document.querySelectorAll('kbd[data-action]'))k.textContent=keyLabel(k.dataset.action);
- for(const id of ['openInventory','quickDrink','swapWeapon','navigation','sound','full']){
-  const b=$(id),code=({openInventory:'KeyI',quickDrink:'KeyQ',swapWeapon:'KeyZ',navigation:'KeyM',sound:'KeyV',full:'KeyF'})[id];
+ for(const id of ['openJournal','openInventory','quickDrink','swapWeapon','navigation','sound','full']){
+  const b=$(id),code=({openJournal:'KeyJ',openInventory:'KeyI',quickDrink:'KeyQ',swapWeapon:'KeyZ',navigation:'KeyM',sound:'KeyV',full:'KeyF'})[id];
   b.title=b.title.replace(/\([^)]*\)/,'('+keyLabel(code)+')');
   if(id==='openInventory')b.setAttribute('aria-label',b.title);
  }
@@ -8392,7 +8602,7 @@ function bindKeys(){
 
 // Session memory only. Only bind() installs listeners and enables recording.
 const diagnostics=(()=>{
- const build='63256d2df0ed',limit=2000;
+ const build='347a2b652597',limit=2000;
  let enabled=false,verbose=false,events=[],cursor=0,overwritten=0,started;
  let retries=new WeakMap(),nextSample=0,nextDrop=0,blocked=0,slowest=0;
  const position=p=>p&&({x:p.x,y:p.y,z:p.z});
@@ -8436,7 +8646,7 @@ const diagnostics=(()=>{
    worldTools.withView(()=>{snapshot.nearby=nearby(worldTools.viewpoint)});
    snapshot.worldTools={freeCamera:worldTools.free,flying:worldTools.moving&&!worldTools.free,inspection:worldTools.describe()};
    snapshot.inventory={crowns,worn:{...worn},pack:backpack.slice(),counts:{...counts},potions:{...potions},grams:loadGrams(),carryLimit};
-   snapshot.render={width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
+   snapshot.render={settings:{...graphics.settings},width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
   }
   return snapshot;
  }
@@ -8829,7 +9039,225 @@ const worldTools=(()=>{
   if(panel.textContent!==text)panel.textContent=text;
   panel.hidden=!text;
  }
- return {bind,draw,move,camera,pickAt,describe,withView,get moving(){return !!mode},get viewpoint(){return mode==='freeCamera'?eye:hero.body.position},get free(){return mode==='freeCamera'},get inspecting(){return inspect},stop(){if(mode)change('')}};
+ return {bind,draw,move,camera,pickAt,describe,withView,get moving(){return !!mode},get viewpoint(){return stage.dataset.scene==='intro'?cam.position:mode==='freeCamera'?eye:hero.body.position},get free(){return mode==='freeCamera'},get inspecting(){return inspect},stop(){if(mode)change('')}};
+})();
+
+// Resolution scales the capped WebGL drawing buffer, never the HUD.
+const graphics=(()=>{
+ const key='dawnmere.graphics.v1';
+ const presets={
+  Performance:{scale:80,adaptive:true,cap:60,shadows:0,reflections:0,distance:208,foliage:34},
+  Balanced:{scale:100,adaptive:true,cap:60,shadows:2048,reflections:4,distance:272,foliage:63},
+  Quality:{scale:120,adaptive:false,cap:60,shadows:2048,reflections:2,distance:340,foliage:82}
+ };
+ const defaults={...presets.Balanced,fps:true},settings={...defaults};
+ const options={
+  cap:[[30,'30 FPS'],[60,'60 FPS'],[0,'Display rate']],
+  shadows:[[0,'Off'],[1024,'Medium'],[2048,'High']],
+  reflections:[[0,'Sky only'],[8,'Low'],[4,'Medium'],[2,'High']],
+  distance:[[208,'Near'],[272,'Standard'],[340,'Far']],
+  foliage:[[34,'Reduced'],[63,'Standard'],[82,'Extended']]
+ };
+ try{
+  const saved=JSON.parse(localStorage.getItem(key));
+  for(const name in defaults){
+   const value=saved?.[name];
+   if(options[name]?options[name].some(([n])=>n===value):
+    name==='scale'?Number.isInteger(value)&&value>=60&&value<=120&&value%10===0:typeof value==='boolean')settings[name]=value;
+  }
+ }catch{}
+ function pixelRatio(){
+  return min(devicePixelRatio,1.66,sqrt(2350000/(innerWidth*innerHeight)))*settings.scale/100*quality;
+ }
+ let due=0;
+ function ready(now){
+  if(!settings.cap)return true;
+  if(now<due-1)return false;
+  const period=1000/settings.cap;
+  due=(now-due>period*.5?now:due)+period;
+  return true;
+ }
+ function shadows(){
+  const size=settings.shadows;
+  sun.castShadow=renderer.shadowMap.enabled=!!size;
+  if(sun.shadow.mapSize.x!==size){
+   sun.shadow.map?.dispose();sun.shadow.map=null;
+   sun.shadow.mapSize.set(size||1024,size||1024);
+  }
+ }
+ function update(){
+  const selected=Object.keys(presets).find(p=>Object.entries(presets[p]).every(([k,v])=>v===settings[k]));
+  for(const b of $('graphicsPresets').children)b.setAttribute('aria-pressed',String(b.textContent===selected));
+  for(const name in defaults){
+   const input=$('gfx-'+name);
+   if(input.type==='checkbox')input.checked=settings[name];
+   else input.value=settings[name];
+  }
+  $('gfxScale').textContent=settings.scale+'%';
+  $('fps').hidden=!settings.fps;
+  const ratio=pixelRatio();
+  $('graphicsStatus').textContent=(selected||'Custom')+'   ·   '+floor(innerWidth*ratio)+' × '+floor(innerHeight*ratio)+' px'+(settings.adaptive?'   ·   Adaptive':'');
+ }
+ function apply(changes){
+  Object.assign(settings,changes);
+  if('scale' in changes||'adaptive' in changes||'cap' in changes){
+   quality=1;avg=.017;lastResize=time;due=0;
+  }
+  if(renderer){
+   shadows();resize();
+   if('distance' in changes||'foliage' in changes){
+    lastTile='';refreshValley(worldTools.viewpoint);
+   }
+   if(mode==='play')render();
+  }
+  update();
+  try{localStorage.setItem(key,JSON.stringify(settings))}
+  catch{$('graphicsStatus').textContent+=' · Session only'}
+ }
+ function bind(){
+  for(const [name,values] of Object.entries(options)){
+   for(const [value,title] of values)$('gfx-'+name).add(new Option(title,value));
+  }
+  for(const name in defaults){
+   const input=$('gfx-'+name);
+   input.onchange=()=>apply({[name]:input.type==='checkbox'?input.checked:Number(input.value)});
+  }
+  $('gfx-scale').oninput=e=>$('gfxScale').textContent=e.target.value+'%';
+  for(const [name,values] of Object.entries(presets)){
+   const button=document.createElement('button');button.textContent=name;
+   button.onclick=()=>apply(values);$('graphicsPresets').append(button);
+  }
+  $('resetGraphics').onclick=()=>apply(defaults);
+  $('fromGraphics').onclick=closeDialog;
+  $('showGraphics').onclick=$('pauseGraphics').onclick=()=>{
+   update();showPanel('graphics','Graphics & performance');panel.scrollTop=0;
+  };
+  update();
+  addEventListener('resize',()=>{if(lastPanel==='graphics')update()});
+ }
+ return {settings,bind,ready,shadows,pixelRatio};
+})();
+
+// The camera tours the real valley. Animation time is independent of play time.
+const opening=(()=>{
+ const key='dawnmere.opening.seen.v1';
+ let seen=false,shots,elapsed=0,last=0,index=-1,exiting=false;
+ try{seen=localStorage.getItem(key)==='yes'}catch{}
+ function bind(){
+  $('skipIntro').onclick=skip;
+  $('watchIntro').hidden=!seen;
+  $('watchIntro').onclick=()=>start(true);
+ }
+ function sequence(){
+  const path=points=>new T.CatmullRomCurve3(points.map(p=>V(...p)));
+  const shot=(name,seconds,fov,points,look)=>({name,seconds,fov,path:path(points),look:path(look)});
+  const {x,z}=campSpawn,h=elevation(x,z);
+  return [
+   shot('Northern Heights',4.6,55,
+    [[-60,69,-359],[-44,68,-343],[-28,66,-326],[-12,54,-309],[5,46,-288]],
+    [[-12,54,-310],[7,49,-287],[35,34,-246],[57,27,-216]]),
+   shot('Whispering Woods',4.2,58,
+    [[-300,26,-144],[-280,23,-141],[-259,21,-144],[-237,20,-154]],
+    [[-266,12,-135],[-245,13,-144],[-213,10,-166]]),
+   shot('Silverwater Lake',4.8,56,
+    [[204,7,194],[211,2,171],[232,.7,145],[253,3.8,117],[264,9,92]],
+    [[224,0,131],[255,1,104],[281,5,71],[276,5,49]]),
+   shot('Highvale Meadows',4.4,53,
+    [[16,32,234],[17,31,220],[20,27,206],[26,17,192]],
+    [[34,13,181],[38,13,171],[42,14,170]]),
+   shot('Alderwick',7.9,65,
+    [[46,3.3,16],[59,2.7,16],[66,2.65,16.3],[76,3.15,18.9],[85,3.4,18],[94,2.85,16.9],[101,2.6,16.2],[109,3.45,14.7],[118,6.6,13.3]],
+    [[62,2.65,16],[71,2.8,17.4],[83,3,18.3],[96,3,16],[102,2.85,15.2],[112,3.1,14.3],[126,5.1,13.8],[140,8,16]]),
+   shot('',4.8,40,
+    [[x-2.27,h+1.23,z-4.14],[x-1.08,h+1.37,z-2.96],[x-.36,h+1.64,z-1.68],[x+.035,h+1.72,z-1.04]],
+    [[x,h+1.13,z],[x,h+1.4,z],[x,h+1.59,z],[x,h+1.635,z]])
+  ];
+ }
+ function begin(){
+  shots=sequence();elapsed=last=0;index=-1;exiting=false;
+  clearInput();mode='intro';stage.dataset.scene='intro';
+  $('mainMenu').hidden=$('watchIntro').hidden=true;
+  $('cinema').hidden=false;$('loading').textContent='';
+  $('veil').classList.remove('cover');
+  requestAnimationFrame(advanceShot);
+ }
+ // Use a few residents as extras without changing their normal routes.
+ const walkers=[];
+ function market(t,dt){
+  if(!walkers.length){
+   for(const [name,x,z,endX,endZ] of [
+    ['Ada',90,17.5,98,18],['Hale',102,15,94,15],
+    ['Perrin',84,19.5,76,20],['Wren',110,16.9,104,17.2]
+   ]){
+    const n=npcs.find(a=>a.name===name);
+    if(n)walkers.push({n,x,z,dx:endX-x,dz:endZ-z,home:n.body.position.clone(),angle:n.body.rotation.y});
+   }
+  }
+  for(const {n,x,z,dx,dz} of walkers){
+   const u=t/7.9,speed=hypot(dx,dz)/7.9;
+   n.body.position.set(x+u*dx,sites[0].y,z+u*dz);
+   n.body.rotation.y=atan2(dx,dz);
+   n.animate(elapsed,dt,speed*dt,speed);
+  }
+ }
+ function restoreResidents(){
+  for(const {n,home,angle} of walkers){
+   n.body.position.copy(home);n.body.rotation.y=angle;n.animate(0,1,0,0);
+  }
+  walkers.length=0;
+ }
+ function draw(shot,i,t,dt){
+  const u=t/shot.seconds,portrait=i===shots.length-1;
+  // Decelerate into the final portrait. Other shots travel at an even pace.
+  const fraction=portrait?1-(1-u)**2:u;
+  cam.position.copy(shot.path.getPointAt(fraction));
+  cam.lookAt(shot.look.getPointAt(fraction));
+  cam.fov=shot.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  refreshValley(cam.position);
+  sun.target.position.copy(cam.position);
+  sun.position.copy(cam.position).addScaledVector(climate.direction,45);
+  waterTime.value=elapsed;climate.wind+=dt;
+  hero.animate(elapsed,dt,0,0);
+  if(portrait){
+   hero.rig.head.rotation.y*=1-smooth(.2,.8,u);
+   hero.rig.head.rotation.x-=.055*smooth(.2,.8,u);
+  }
+  for(const n of npcs)if(n.role&&!walkers.some(w=>w.n===n)&&n.body.position.distanceToSquared(cam.position)<45*45)n.animate(elapsed,dt,0,0);
+  if(shot.name==='Alderwick')market(t,dt);
+  for(const animate of animations)animate(elapsed,0);
+  frameN++;reflectWater();renderer.render(world,cam);sound.update();
+  const length=portrait?1.05:.33;
+  $('introFade').style.opacity=String(1-min(smooth(0,i===0?.85:.34,t),smooth(0,length,shot.seconds-t)));
+  $('introPlace').style.opacity=String(smooth(.35,1,t)*(1-smooth(2.8,3.9,t)));
+ }
+ function advanceShot(now){
+  if(mode!=='intro'||exiting)return;
+  if(document.hidden){last=0;requestAnimationFrame(advanceShot);return}
+  if(!graphics.ready(now)){requestAnimationFrame(advanceShot);return}
+  const dt=last?min(.125,(now-last)/1000):0;
+  last=now;elapsed+=dt;
+  let t=elapsed,i=0;
+  while(i<shots.length&&t>=shots[i].seconds)t-=shots[i++].seconds;
+  if(i===shots.length){finish();return}
+  try{
+   if(i!==index){
+    index=i;$('introPlace').textContent=shots[i].name;
+    sound.phrase(i);
+   }
+   draw(shots[i],i,t,dt);requestAnimationFrame(advanceShot);
+  }catch(e){diagnostics.failure(e,'opening');finish()}
+ }
+ function finish(){
+  if(exiting)return;
+  exiting=true;restoreResidents();
+  $('cinema').hidden=true;$('veil').classList.add('cover');
+  seen=true;
+  try{localStorage.setItem(key,'yes')}catch{}
+  // Hold a black frame while restoring the normal camera and camp tiles.
+  setTimeout(enterPlay,390);
+ }
+ function skip(){if(mode==='intro')finish()}
+ return {bind,begin,skip,get seen(){return seen}};
 })();
 
 const buildEnvironment = "auto";
@@ -8891,7 +9319,7 @@ let prev=0,lastPanel='',quality=1,avg=.017,lastResize=0;
 function resize(){
  if(!renderer)return;
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
- const pixel=min(devicePixelRatio,1.66,sqrt(2350000/(innerWidth*innerHeight)))*quality;
+ const pixel=graphics.pixelRatio();
  renderer.setPixelRatio(pixel);renderer.setSize(innerWidth,innerHeight,false)
 }
 function render(){
@@ -8903,7 +9331,7 @@ let fpsStart=0,framesRendered=0;
 function frame(now){
  if(mode!=='play')return;
  if(active()){
-  if(now-prev<13.2){requestAnimationFrame(frame);return}
+  if(!graphics.ready(now)){requestAnimationFrame(frame);return}
   let dt=clamp((now-prev)/1000,.001,.085);
   if(now-prev>125)dt=.025;
   diagnostics.frame(now-prev);tick(dt);render();
@@ -8915,9 +9343,10 @@ function frame(now){
    framesRendered=0;fpsStart=now;
   }
   avg=avg*.969+dt*.031;
-  if(frameN>120&&time-lastResize>7){
-   if(avg>.032&&quality>.7){quality=max(.69,quality-.15);resize();lastResize=time}
-   else if(avg<.018&&quality<1){quality=min(1,quality+.1);resize();lastResize=time}
+  if(graphics.settings.adaptive&&frameN>120&&time-lastResize>7){
+   const target=graphics.settings.cap===30?1/30:1/60;
+   if(avg>target*1.85&&quality>.7){quality=max(.69,quality-.15);resize();lastResize=time}
+   else if(avg<target*1.1&&quality<1){quality=min(1,quality+.1);resize();lastResize=time}
   }
  }
  prev=now;requestAnimationFrame(frame)
@@ -8929,7 +9358,7 @@ function clearInput(){cancelDraw();keys.clear();drag=null}
 function showPanel(view,title){
  clearInput();paused=true;lastPanel=view;fpsStart=framesRendered=0;
  $('heading').textContent=title;
- for(const id of ['how','options','paused','quests','developer','atlas','inventory','exchange'])$(id).hidden=id!==view;
+ for(const id of ['how','options','graphics','paused','quests','journal','developer','atlas','inventory','exchange'])$(id).hidden=id!==view;
  if(!panel.open)panel.showModal();
  (view==='paused'?$('resume'):view==='how'?$('fromHelp'):$('closePanel')).focus({preventScroll:true});
  sound.update()
@@ -8937,7 +9366,7 @@ function showPanel(view,title){
 function pause(){if(active())showPanel('paused','Paused')}
 function closeDialog(){
  cancelBinding();
- if((['how','options','developer'].includes(lastPanel))&&mode==='play'){showPanel('paused','Paused');return}
+ if((['how','options','graphics','developer'].includes(lastPanel))&&mode==='play'){showPanel('paused','Paused');return}
  panel.close();paused=false;lastPanel='';prev=performance.now();document.activeElement?.blur()
 }
 function goHome(){
@@ -8945,19 +9374,37 @@ function goHome(){
  closeDialog();mode='menu';clearInput();sound.update();stage.dataset.scene='menu';$('mainMenu').hidden=false;
  $('gameUI').hidden=$('pause').hidden=true;$('start').querySelector('span').textContent='Continue'
 }
-function start(){
+function enterPlay(){
+ const fromIntro=mode==='intro';
+ mode='loading';clearInput();document.activeElement?.blur();
+ if(fromIntro){
+  stage.dataset.scene='outside';
+  cam.fov=59;cam.updateProjectionMatrix();frameN=0;
+  travel(hero.body.position);updateClimate(time,0);
+ }
+ resize();follow(0,true);updateAction();
+ if(fromIntro){
+  hero.animate(time,0,0,0);
+  for(const animate of animations)animate(time,0);
+ }
+ stage.dataset.scene=room?'inside':'outside';$('mainMenu').hidden=true;$('gameUI').hidden=$('pause').hidden=false;
+ render();
+ requestAnimationFrame(()=>{
+  mode='play';prev=performance.now();$('veil').classList.remove('cover');requestAnimationFrame(frame)
+ })
+}
+function start(replay=false){
  if(mode!=='menu'||panel.open)return;
  mode='loading';document.activeElement?.blur();sound.init();sound.pluck('start');
  $('loading').textContent='Highvale Camp';$('veil').classList.add('cover');
  setTimeout(()=>{
   try{
-   if(!world){setup();hintEnd=10}
-   resize();follow(0,true);updateAction();
-   stage.dataset.scene=room?'inside':'outside';$('mainMenu').hidden=true;$('gameUI').hidden=$('pause').hidden=false;
-   render();
-   requestAnimationFrame(()=>{
-    mode='play';prev=performance.now();$('veil').classList.remove('cover');requestAnimationFrame(frame)
-   })
+   if(!world){
+    setup();graphics.shadows();hintEnd=10;resize();
+    if(replay||!opening.seen){opening.begin();return}
+   }
+   $('watchIntro').hidden=true;
+   enterPlay();
   }catch(e){diagnostics.failure(e,'startup');console.error(e);$('loading').textContent='Unable to load 3D. Try Chrome or Safari with WebGL enabled.'}
  },352)
 }
@@ -8975,7 +9422,7 @@ function fullscreenChanged(){
  resize()
 }
 function bind(){
- bindDeveloperTools();
+ graphics.bind();opening.bind();bindDeveloperTools();
  sound.bindOptions();
  bindInventory();bindKeys();
  for(let i=0;i<38;i++){
@@ -8985,11 +9432,16 @@ function bind(){
  addEventListener('resize',()=>{resize();if(paused&&mode==='play')render()});
  document.addEventListener('fullscreenchange',fullscreenChanged);document.addEventListener('webkitfullscreenchange',fullscreenChanged);
  const openOptions=()=>showPanel('options','Sound options');
- const buttons={showOptions:openOptions,pauseOptions:openOptions,fromOptions:closeDialog,navigation:openMap,ride:changeMount,callHorse,start,showControls:()=>showPanel('how','Controls'),pauseHelp:()=>showPanel('how','Controls'),full:toggleFull,sound:sound.toggle,pause,resume:closeDialog,home:goHome,fromHelp:closeDialog,closePanel:closeDialog,use:interactNow};
+ const buttons={openJournal,showOptions:openOptions,pauseOptions:openOptions,fromOptions:closeDialog,navigation:openMap,ride:changeMount,callHorse,start,showControls:()=>showPanel('how','Controls'),pauseHelp:()=>showPanel('how','Controls'),full:toggleFull,sound:sound.toggle,pause,resume:closeDialog,home:goHome,fromHelp:closeDialog,closePanel:closeDialog,use:interactNow};
  for(const [id,f] of Object.entries(buttons))$(id).onclick=()=>{$(id).blur();f()};
  panel.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});
  panel.addEventListener('click',e=>{if(e.target===panel)closeDialog()});
  document.addEventListener('keydown',e=>{
+  if(mode==='intro'){
+   if(['Escape','Space','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)opening.skip()}
+   if(!e.repeat&&actionOf(e.code)==='KeyV')sound.toggle();
+   return;
+  }
   if(listening){captureBinding(e);return}
   if(e.ctrlKey||e.altKey||e.metaKey||mode==='loading')return;
   const k=e.code==='Escape'?'Escape':actionOf(e.code);
@@ -8998,7 +9450,7 @@ function bind(){
   if(!panel.open&&mode==='play')e.preventDefault();
   if(k==='Escape'){e.preventDefault();if(e.repeat)return;if(panel.open)closeDialog();else pause();return}
   if(e.repeat)return;
-  if(panel.open){if((k==='KeyI'&&lastPanel==='inventory')||(k==='KeyJ'&&lastPanel==='quests')||(k==='KeyM'&&lastPanel==='atlas'))closeDialog();return}
+  if(panel.open){if((k==='KeyI'&&lastPanel==='inventory')||(k==='KeyJ'&&['quests','journal'].includes(lastPanel))||(k==='KeyM'&&lastPanel==='atlas'))closeDialog();return}
   if(k==='KeyV'){sound.toggle();return}
   if(k==='KeyF'){toggleFull();return}
   if(mode==='menu')return;
@@ -9015,7 +9467,7 @@ function bind(){
   if(k==='KeyC'){callHorse();return}
   if(k==='KeyH'){changeMount();return}
   if(k==='Space'){e.preventDefault();jump();return}
-  if(k==='KeyJ'){readBoard(true);return}
+  if(k==='KeyJ'){openJournal();return}
   if(k==='KeyE'){interactNow();return}
   if(k==='KeyR'&&!resting?.sleeping){yaw=hero.body.rotation.y-PI;pitch=.136;zoom=4.58;return}
   if(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftRight','ShiftLeft'].includes(k)){
