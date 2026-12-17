@@ -214,6 +214,8 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 .kitBody{display:grid;grid-template-columns:1.68fr 1fr;gap:1.5em;margin:1.1em 0}
 #inventory h3{margin:0;color:#ffe5af;font-weight:600;letter-spacing:.072em}
 .kitGrid h3{display:flex;align-items:center;gap:.8em;font-size:1em;margin:0 0 .6em}
+.kitClock{order:1;display:inline-flex;align-items:center;gap:.38em;font:600 1.12em Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.kitClock svg{width:1.04em;height:1.04em;color:#e3ba71}
 .kitGrid h3:after{content:'';height:1px;background:linear-gradient(90deg,#c7a67088,transparent);flex:1}
 .kitGrid small{font:1em Georgia,serif;color:#ddc291}
 #worn,#packGrid{display:grid;gap:.36em}
@@ -376,7 +378,7 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
    <div class="kitStats"><span id="statLife"></span><span id="statEnergy"></span><span id="statArmor"></span><span id="statPower"></span></div>
    <div class="kitBody">
     <div class="kitGrid">
-     <h3>Equipped</h3><div id="worn"></div>
+     <h3>Equipped<span class="kitClock" title="In-game time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 5v7l5 3"/></svg><time id="inventoryClock"></time></span></h3><div id="worn"></div>
      <h3>Backpack <small id="capacity"></small></h3><div id="packGrid"></div>
     </div>
     <div id="inspectItem">
@@ -431,7 +433,7 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
     <input id="coordinateSwitch" type="checkbox" role="switch" autocomplete="off">
    </label>
    <label class="row">Time of day<select id="dayOverride" autocomplete="off">
-    <option value="auto">Automatic</option><option value="6">Dawn</option><option value="12">Noon</option><option value="18">Sunset</option><option value="0">Midnight</option>
+    <option value="auto">Automatic</option><option value="6">Dawn</option><option value="8">Opening · 08:00</option><option value="12">Noon</option><option value="17">Homeward · 17:00</option><option value="18">Sunset</option><option value="19">Supper · 19:00</option><option value="22">Night watch · 22:00</option><option value="0">Midnight</option>
    </select></label>
    <label class="row">Weather<select id="weatherOverride" autocomplete="off">
     <option value="auto">Automatic</option><option value="clear">Clear</option><option value="rain">Rain</option><option value="storm">Thunderstorm</option><option value="mist">Mist</option>
@@ -2238,7 +2240,7 @@ function campfire(){
   let b=group(campRoot,x,0,z,a);
   for(let s of [-1,1])beam(b,tim(dark),[.749*s,.161,-.339],[.749*s,.161,.339],.165);
   box(b,tim(oak),0,.419,0,2.27,.217,.437);
-  interact(b,0,0,1.75,"Sit on bench",()=>beginRest(b,false)).furniture=true;
+  publicSeat(b);interact(b,0,0,1.75,"Sit on bench",()=>beginRest(b,false)).furniture=true;
   shadow(b,0,0,3.44,1.39,.59);solid(b,0,0,2.27,.467,.54,false);pack(b)
  }
 }
@@ -2585,6 +2587,7 @@ function character(kind,x,z,angle,role,dyed,name="",job=""){
  if(kind===1){
   const staff=group(parts[1].lower,0,-.33,.092);
   rod(staff,tim(0x73371c),0,.167,0,.032,1.68,.041);
+  parts[1].lower.userData.tool=staff;
   hoop(staff,gold,0,1.047,0,.123,.029);
   ball(staff,new T.MeshBasicMaterial({color:0x90f7ff}),0,1.054,0,.072,.118,.072,rough);
   glow(staff,0,1.048,0,0x47dcff,.59,.79);pack(staff);
@@ -2595,7 +2598,7 @@ function character(kind,x,z,angle,role,dyed,name="",job=""){
   const spear=group(parts[1].lower,0,-.32,.08);
   rod(spear,tim(oak),0,.41,0,.026,2.02,.024,7);
   rod(spear,metal(0xb9c6d0),0,1.57,0,.088,.34,.003,5);
-  pack(spear);
+  parts[1].lower.userData.tool=spear;pack(spear);
   animations.push(()=>spear.rotation.x=-(parts[1].upper.rotation.x+parts[1].lower.rotation.x+chest.rotation.x));
  }
  if(role==='farmer'){
@@ -2604,7 +2607,13 @@ function character(kind,x,z,angle,role,dyed,name="",job=""){
   box(hoe,iron,0,-.64,.077,.21,.038,.19);
   pack(hoe);
  }
- const rig={base,chest,parts,head};
+ const rig={base,chest,parts,head,cape,sh,tool:hoe||parts[1].lower.userData.tool};
+ if(job==='Smith'){
+  const hammer=group(parts[1].lower,0,-.32,.08);
+  rod(hammer,tim(oak),0,0,.13,.025,.5).rotation.x=PI/2;
+  box(hammer,iron,0,0,.37,.11,.235,.12);
+  pack(hammer);rig.hammer=hammer;
+ }
  if(!kind)makeGear(gear,wearable,rig,tailor);
  let step=0,pace=0;
  function animate(t,dt,dist,speed,working=false){
@@ -2625,6 +2634,15 @@ function character(kind,x,z,angle,role,dyed,name="",job=""){
   base.position.y=.909+.005*sin(t*2.93)+pace*(-.036+.021*cos(step*2)+running*.047);
   chest.rotation.x=.031+pace*(.06+.139*running)+.01*sin(t*2.39);
   chest.rotation.y=-.115*cos(step)*pace;
+  if(role){
+   base.rotation.z=.034*sin(step)*pace;
+   head.rotation.z=-base.rotation.z*.67;
+   for(const limb of parts){
+    const lift=max(0,limb.s*cos(step));
+    limb.foot.rotation.x+=.12*pace*lift;
+    limb.upper.rotation.z+=limb.s*.095*running*pace;
+   }
+  }
   head.rotation.y=.136*sin(t*.71+kind)*(1-pace)-chest.rotation.y*.7;
   head.rotation.x=-.025+.042*sin(t*1.07)-chest.rotation.x*.55;
   if(!kind){
@@ -2703,11 +2721,14 @@ function population(){
  })
 }
 function updateCrowd(dt){
+ openTrades();
  sensePlayer(dt);
  for(const a of npcs){
   if(a.monster||a.carriage)continue;
-  if((a.role||a.traveler)&&pedestrianTraffic(a,dt))continue;
-  if(a.role){updateResident(a,dt);continue}
+  if(a.role)prepareResident(a);
+  if(a.visits&&!a.verge&&!a.detour&&visitorStop(a,dt))continue;
+  if((a.role||a.traveler)&&!a.sleeping&&!a.seated&&pedestrianTraffic(a,dt))continue;
+  if(a.role){updateResident(a,dt);dailyPose(a,dt);continue}
   const p=a.body.position,[x,z]=a.route[a.index],d=hypot(x-p.x,z-p.z),near=p.distanceTo(hero.body.position)<(a.pet?1.7:1.25);
   if(a.line){
    a.body.visible=p.distanceTo(hero.body.position)<86;
@@ -2733,7 +2754,7 @@ function updateCrowd(dt){
     v=advance(a.body,-dx*shift,-dz*shift)/dt
    }
   }
-  else if(d<.145||a.blocked>1.75){a.index=(a.index+1)%a.route.length;a.blocked=0;a.wait=rand(.31,2.48)}
+  else if(d<.145||a.blocked>1.75){a.index=(a.index+1)%a.route.length;a.blocked=0;a.wait=a.visits?0:rand(.31,2.48)}
   else if(a.wait<=0){
    let vx=(x-p.x)/d,vz=(z-p.z)/d;
    for(const other of npcs)if(a!==other){
@@ -2888,7 +2909,7 @@ function resident(npc,name,job,role,base,patrol,speed,angle=0,line=''){
 function updateResident(a,dt){
  const p=a.body.position,player=hero.body.position,dist=p.distanceTo(player);
  a.body.visible=dist<73;
- if(a.area===crown&&dist>100)return;
+ if(a.area===crown&&dist>100&&!a.plan)return;
  const shift=a.shift||shifts[a.role];
  let moved=0;
  if(dist<1.38&&a.body.visible){
@@ -2928,7 +2949,7 @@ function updateResident(a,dt){
    }
   }
  }
- if(a.body.visible)a.animate(time,dt,moved,moved/dt,a.role==='farmer'&&a.state==='home'&&dist>1.38);
+ if(a.body.visible)a.animate(time,dt,moved,moved/dt,a.role==='farmer'&&a.task==='work'&&a.state==='home'&&dist>1.38);
  if(a.body.visible&&a.area===crown&&a.role==='shopkeeper'&&a.state==='home'&&dist>1.38)
   a.rig.parts[1].upper.rotation.x=-.8+.28*sin(time*4);
 }
@@ -2968,6 +2989,285 @@ function residents(){
  }
 }
 
+// Activity destinations are ordinary walkable points in the resident's district.
+const publicSeats=[],trades=[];
+function publicSeat(item){
+ const angle=new T.Euler().setFromQuaternion(item.getWorldQuaternion(new T.Quaternion()),'YXZ').y;
+ publicSeats.push({item,angle,at:point(item,0,.79)});
+}
+function insidePlot(b,u,v){return [b.x+u*b.c+v*b.s,b.z-u*b.s+v*b.c]}
+function choosePlace(a,points,used=[],sleep=false){
+ const grid=streets(a.area);
+ for(const pt of points){
+  if(used.some(q=>hypot(q[0]-pt[0],q[1]-pt[1])<(sleep?1.32:1.04)))continue;
+  if(grid.walls.some(b=>within(b,...pt,.37))||!grid.path(a.base,pt).length)continue;
+  used.push(pt);return pt;
+ }
+}
+function roomPlaces(b){
+ const choices=[];
+ for(const z of [-.89,.58,-1.69,1.58])for(const x of [-.76,.78,0,-1.51,1.52])choices.push(insidePlot(b,x,z));
+ return choices;
+}
+function setHouseholds(){
+ const byName=name=>shelters.find(b=>b.name===name);
+ const homes={Jory:'Rose Cottage',Anwen:'Oak Cottage',Hester:'Reed Cottage',Elswyth:'Clay & Kiln',
+  Linn:'Sunfield Farm',Bran:'Sunfield Farm',Bess:'Clover Dairy',Tomas:'Clover Dairy',Mara:'Orchard Farm',Silas:'Orchard Farm',
+  Hollis:'Pitch House',Fern:'Briar House',Edric:'Cedar Lodge',Vera:'Weaver’s Cottage'};
+ const families=[['Linn','Bran'],['Mara','Silas'],['Bess','Tomas'],['Ada','Jory'],['Hale','Anwen']];
+ const occupied=[],places=[],lunch=[],guards=new Map();
+ for(const a of npcs.filter(n=>n.role)){
+  const {area,base}=a;
+  a.walkSpeed=a.speed;
+  if(a.role==='guard'){
+   const key=area===districts.village?base[0]:area===crown?a.job:area;
+   const partner=guards.get(key);
+   a.post=base;
+   if(partner){a.relief=partner;partner.relief=a;guards.delete(key)}
+   else guards.set(key,a);
+   continue;
+  }
+  const peers=npcs.filter(n=>n.area===area&&n.role!=='guard');
+  a.slot=peers.indexOf(a);
+  a.kin=families.find(pair=>pair.includes(a.name))?.find(name=>name!==a.name);
+  const house=byName(homes[a.name])||shelters.find(b=>within(b,...base));
+  a.house=house?.name;
+  a.bearing=house?atan2(house.s,house.c):a.angle;
+  if((area===districts.farm||area.build===orchard||area.build===dairy)&&house){
+   // Walk to the aisle, then lay the rig on the mattress beside it.
+   a.bed=choosePlace(a,[-1.88,.5].map(z=>insidePlot(house,1.24,z)),occupied,true);
+   a.mattress=!!a.bed;
+  }else if(area===crown){
+   const rooms=[];
+   for(const z of [-8,-5,-2,0])for(const u of [18,13,6,3])for(const k of [-1,1])rooms.push(estatePoint(k*u,z));
+   a.bed=choosePlace(a,rooms,occupied,true);a.bearing=crown.angle;
+  }else if(house){
+   const spots=roomPlaces(house).filter(([x,z])=>!streets(area).walls.some(o=>
+    segmentHits(o,x-.72*house.s,z-.72*house.c,x+.72*house.s,z+.72*house.c,.27)));
+   a.bed=choosePlace(a,spots,occupied,true);
+  }
+  a.bed??=base;
+  if(a.role==='camp')a.bearing=a.angle;
+  const inn=byName(area===districts.village?'The Copper Hart':area===reedhaven?'The Copper Gull':
+   area.build===hamlet?(area.z<0?'The Pine Marten':'The Fox & Rose'):'');
+  if(inn){
+   // Three groups of guests rotate through each inn, keeping its aisle passable.
+   const group=a.slot%3;
+   const reserved=places[group]??=npcs.filter(n=>n.job==='Innkeeper').map(n=>n.base);
+   if(a.job==='Innkeeper')a.supper=base;
+   else a.supper=choosePlace(a,roomPlaces(inn).filter(pt=>hypot(pt[0]-inn.x,pt[1]-inn.z)>.79),reserved);
+  }
+  const seats=publicSeats.filter(b=>hypot(b.at[0]-area.x,b.at[1]-area.z)<area.r&&
+   !b.owner&&!shelterAt({x:b.at[0],z:b.at[1]}));
+  if(seats.length>(area===districts.camp?1:0)&&a.role!=='shopkeeper'){
+   a.seat=seats.find(b=>choosePlace(a,[b.at],lunch));
+   if(a.seat)a.seat.owner=a;
+  }
+  const food=area===districts.village?[[93.7,13.75],[96.3,13.75],[103.7,13.75],[106.3,13.75],[97,19.5],[103,19.5]]:
+   area===reedhaven?[[-5,2],[-5,4],[-5,6]]:area.build===hamlet?[[-4,4],[4,4],[-2,4],[2,4]].map(([x,z])=>[x+area.x,z+area.z]):[];
+  a.lunch=a.seat?.at||choosePlace(a,food,lunch)||a.supper||a.bed;
+  if(area===districts.camp&&!a.seat)a.lunch=a.patrol[0];
+  if(a.role!=='camp'&&!a.mattress){
+   const roll=group(a.body);
+   box(roll,cloth(a.job==='Noble'?0x812d32:0x71503b),0,.072,0,.84,.113,2.01);
+   box(roll,cloth(ivory),0,.16,-.71,.69,.1,.38);pack(roll);
+   roll.visible=false;a.roll=roll;
+  }
+ }
+}
+function dailyIntent(a){
+ const h=climate.hour,night=h>=22||h<6;
+ if(a.role==='guard'){
+  const p=a.body.position;
+  const threat=npcs.find(n=>n.monster&&!n.vitals.downUntil&&p.distanceTo(n.body.position)<13&&
+   !streets(a.area).walls.some(b=>b.h>1.3&&segmentHits(b,p.x,p.z,n.body.position.x,n.body.position.z,0)));
+  a.threat=threat;
+  if(threat){
+   const q=threat.body.position,d=max(0,1-2.2/max(.1,p.distanceTo(q)));
+   return ['alarm',[mix(p.x,q.x,d),mix(p.z,q.z,d)]];
+  }
+  const post=night&&a.relief?a.relief.post:a.post;
+  if(a.base!==post){a.base=post;a.handover=time+12}
+  if(time<a.handover)return ['watch',post];
+  return ['duty'];
+ }
+ if(night||h<8&&a.role==='shopkeeper')return ['sleep',a.bed];
+ if(climate.rain>.28)return ['shelter',a.bed];
+ if(h>=12&&h<13&&a.job!=='Innkeeper')return ['meal',a.lunch];
+ if(h>=19&&a.job==='Innkeeper')return ['serving',a.base];
+ if(h>=19&&floor(h-19)===a.slot%3&&a.supper)return ['supper',a.supper];
+ if(h>=17&&a.role==='farmer'||h>=19&&a.role!=='camp')return ['evening',a.bed];
+ return ['work'];
+}
+function scheduleResident(a){
+ const [task,goal]=dailyIntent(a),p=a.body.position;
+ if(a.verge||a.detour)return;
+ const changed=a.task!==task;
+ if(!changed&&(!goal||a.plan&&hypot(goal[0]-a.plan[0],goal[1]-a.plan[1])<1.6))return;
+ a.task=task;a.plan=goal;a.chat=null;a.sleeping=false;a.seated=false;
+ a.speed=task==='alarm'?3.76:task==='shelter'?3.24:a.walkSpeed;
+ if(!goal&&!a.started){a.started=true;return}
+ a.started=true;
+ const dest=goal||a.base;
+ a.path=streets(a.area).path([p.x,p.z],dest);
+ a.state='returning';a.wait=0;a.stops=0;
+}
+function atPlan(a){
+ const p=a.body.position;
+ return a.plan&&!a.verge&&!a.detour&&!a.path.length&&hypot(p.x-a.plan[0],p.z-a.plan[1])<.17;
+}
+function prepareResident(a){
+ scheduleResident(a);
+ const reached=atPlan(a);
+ a.sleeping=!!reached&&a.task==='sleep';
+ a.seated=!!reached&&a.task==='meal'&&a.seat&&resting?.item!==a.seat.item;
+ if(a.roll)a.roll.visible=a.sleeping;
+ if(a.rig.hammer)a.rig.hammer.visible=a.task==='work'&&a.state==='home'&&!a.detour;
+ const {base,cape,tool,sh}=a.rig;
+ base.rotation.x=0;base.position.x=base.position.z=0;a.rig.chest.rotation.z=0;
+ if(tool)tool.visible=!a.sleeping&&!a.seated&&(a.role!=='farmer'||a.task==='work');
+ if(a.role==='camp')cape.visible=!a.sleeping&&!a.seated;
+ sh.visible=!a.sleeping;
+ if(reached)a.wait=2;
+ else if(a.plan&&!a.path.length&&!a.detour&&!a.verge&&time>=(a.retryPlan||0)){
+  a.retryPlan=time+2;
+  const p=a.body.position;
+  a.path=streets(a.area).path([p.x,p.z],a.plan);a.wait=0;
+ }
+}
+function dailyPose(a,dt){
+ if(!a.body.visible||a.verge||a.detour)return;
+ const {base,parts,chest,head}=a.rig,p=a.body.position;
+ const t=time+(a.slot||0)*1.77;
+ if(a.threat){
+  const q=a.threat.body.position;
+  turn(a.body,q.x-p.x,q.z-p.z,dt);
+  parts[1].upper.rotation.x=-1.05;parts[1].lower.rotation.x=-.37;
+  return;
+ }
+ if(a.path.length){
+  // Lean into a turn without twisting the legs away from the walking direction.
+  const [x,z]=a.path[0],delta=atan2(x-p.x,z-p.z)-a.body.rotation.y;
+  head.rotation.y+=.36*sin(delta);
+  chest.rotation.z=-.09*sin(delta);
+  return;
+ }
+ if(a.sleeping||a.seated){
+  const sleep=a.sleeping,camp=a.role==='camp';
+  a.body.rotation.y=sleep?a.bearing:a.seat.angle;
+  const height=camp?.51:a.mattress?.96:.33;
+  base.position.set(sleep?(camp?-1.31:a.mattress?1.43:0):0,sleep?height+.008*sin(t*1.8):.65,sleep?0:-.775);
+  base.rotation.x=sleep?-PI/2:0;
+  chest.rotation.set(sleep?.02:.12,0,0);
+  head.rotation.x=sleep?.14:.05;
+  for(const arm of parts){
+   arm.thigh.rotation.x=sleep?-.04:-1.38;arm.shin.rotation.x=sleep?.08:1.41;
+   arm.foot.rotation.x=sleep?.24:-.04;arm.upper.rotation.x=sleep?.03:-.47;
+   arm.lower.rotation.x=sleep?-.15:-.88;
+  }
+  return;
+ }
+ if(a.role==='guard')return;
+ if(a.chat&&a.chat.chat===a&&time<a.chatEnd){
+  const q=a.chat.body.position;
+  turn(a.body,q.x-p.x,q.z-p.z,dt);
+  head.rotation.x=.1*sin(time*4);
+  parts[0].upper.rotation.x=-.28-.23*sin(t*3);
+  parts[0].lower.rotation.x=-1.03+.26*sin(t*4);
+  return;
+ }
+ if(a.wait<=0)return;
+ if(a.task==='meal'&&a.area===districts.village)turn(a.body,0,p.z<16?-1:1,dt);
+ if(a.job==='Smith'&&a.task==='work')turn(a.body,1.8,1.6,dt);
+ if(time>(a.nextChat||0)&&(a.task!=='work'||a.role==='civilian')){
+  a.nextChat=time+4;
+  const friend=npcs.find(b=>b!==a&&b.area===a.area&&b.role!=='guard'&&!b.sleeping&&!b.seated&&
+   b.wait>0&&!b.path.length&&!b.detour&&!b.verge&&!(b.chatEnd>time)&&p.distanceTo(b.body.position)<2.7&&
+   !streets(a.area).walls.some(o=>o.h>1.3&&segmentHits(o,p.x,p.z,b.body.position.x,b.body.position.z,.03)));
+  if(friend){
+   a.chat=friend;friend.chat=a;
+   for(const b of [a,friend]){b.chatEnd=time+4;b.nextChat=time+18;b.wait=max(4,b.wait)}
+  }
+ }
+ const work=a.state==='home'&&(a.task==='work'||a.task==='serving');
+ const wave=.5+.5*sin(t*(a.job==='Smith'?4.4:2.5));
+ if(a.task==='meal'||a.task==='supper'){
+  parts[1].upper.rotation.x=-.59;parts[1].lower.rotation.x=-.72-1.42*wave;
+ }else if(work&&a.role==='shopkeeper'){
+  const strike=a.job==='Smith'||a.job==='Sawyer';
+  chest.rotation.x+=wave*(strike?.35:.12);
+  for(const arm of parts){
+   arm.upper.rotation.x=strike&&arm.s>0?-1.95+1.53*wave:-.48-.24*wave;
+   arm.lower.rotation.x=-.68+.34*wave;
+   if(a.job==='Potter'||a.job==='Baker')arm.upper.rotation.z=-arm.s*.19;
+  }
+ }else if(a.role!=='farmer'){
+  chest.rotation.y+=.09*sin(t*.9);head.rotation.y+=.24*sin(t*.72);
+ }
+}
+function dailyWorld(){
+ setHouseholds();
+ const fen=npcs.find(n=>n.name==='Fen');
+ visitingRoute(fen,districts.village,[[[96.2,14.18],'market'],[[92.54,6.83],'inn']]);
+ const route=Array.from({length:25},(_,j)=>[150-j*.8,16]);
+ const guest=character(3,...route[0],-PI/2,'civilian',0x783c31,'Sian','Traveler');
+ guest.body.position.y=elevation(...route[0]);
+ const sian=Object.assign(guest,{name:'Sian',job:'Traveler',line:'A hot meal at the Copper Hart makes the long walk worth it.',route,index:1,wait:0,speed:1.28,traveler:true});
+ visitingRoute(sian,districts.village,[[[104,14.22],'market'],[[91.27,7.12],'inn']]);
+ npcs.push(sian);
+ for(const {door,kind} of trades)door.hours=kind==='inn'?22:19;
+}
+function openTrades(){
+ for(const {door} of trades){
+  const open=climate.hour>=8&&climate.hour<door.hours;
+  if(door.business!==open){door.business=open;door.open=open}
+ }
+}
+
+// Visit the market and inn between stretches of the road. Use street paths
+// inside the gates and only pause at destinations, not at every bend.
+function visitingRoute(n,area,stops){
+ const route=n.route.slice(0,25),returnPath=route.slice(1,-1).reverse();
+ const visits=new Map();
+ for(const [point,activity] of [...stops,[route.at(-1),null]]){
+  const leg=streets(area).path(route.at(-1),point);
+  if(!leg.length)continue;
+  route.push(...leg);
+  if(activity)visits.set(route.length-1,activity);
+ }
+ n.route=route.concat(returnPath);n.visits=visits;
+}
+function visitorStop(a,dt){
+ if(!a.visits)return false;
+ const p=a.body.position,[x,z]=a.route[a.index],visit=a.visits.get(a.index);
+ a.body.visible=p.distanceTo(hero.body.position)<86;
+ if(!visit||hypot(p.x-x,p.z)>.17)return false;
+ if(visit==='market'&&(climate.hour<8||climate.hour>=19||climate.rain>.3)){
+  a.index++;return true;
+ }
+ if(a.stopTime===undefined)a.stopTime=visit==='inn'?18:9;
+ a.stopTime-=dt;
+ if(a.stopTime<=0&&!(visit==='inn'&&(climate.rain>.3||climate.hour<6||climate.hour>=22))){
+  a.stopTime=undefined;a.index++;return true;
+ }
+ a.animate(time,dt,0,0);
+ turn(a.body,0,-1,dt);
+ if(visit==='inn')a.rig.parts[1].lower.rotation.x=-1.24-.83*sin(time*1.7);
+ return true;
+}
+function marketHours(stall,width,z,y){
+ const cover=group(stall,0,y,z);
+ box(cover,tim(0x75472b),0,0,0,width,1.21,.084);
+ for(const k of [-1,1])box(cover,walnut,0,k*.46,.058,width,.1,.09);
+ for(let i=-4;i<=4;i++)box(cover,walnut,i*width/10,0,.048,.024,1.21,.029);
+ pack(cover);
+ animations.push(()=>cover.visible=climate.hour<8||climate.hour>=19);
+}
+function marketMeal(){
+ if(climate.hour<8||climate.hour>=19)displayMessage('Market closed','The stalls open at eight.',3);
+ else meal();
+}
+
 // The footprint, hinges, furniture and stairs share the house's local axes.
 const thresholds=[],dwellings=[];
 function roomBox(b,x,z,w,d,y,h){
@@ -3003,11 +3303,12 @@ function doubleDoor(b,d,width=1.2,open=false){
  spot.door=door;
  animations.push((t,dt)=>{
   if(!b.parent.visible)return;
-  door.passing=!door.open&&npcs.some(n=>n.role&&within(gate,n.body.position.x,n.body.position.z,.94));
+  door.passing=!door.open&&npcs.some(n=>(n.role||n.visits)&&within(gate,n.body.position.x,n.body.position.z,.94));
   const p=hero.body.position;
   const target=door.open||door.passing||door.progress>.7&&within(gate,p.x,p.z,.48)?1:0;
   if(door.progress!==target){door.progress+=clamp(target-door.progress,-dt*2.7,dt*2.7);pose()}
  });
+ return door;
 }
 function localRoom(p){
  return dwellings.find(r=>abs(p.x-r.x)<10&&abs(p.z-r.z)<10&&within(r,p.x,p.z));
@@ -3635,7 +3936,9 @@ function buildingKit(g,s){
    box(b,i%2?sill:limestone,1.386*sin(a),2.83+.58*cos(a),d+.22,.395,.32,.27).rotation.z=-a*.55;
   }
   box(b,walnut,0,2.95,d,2.46,.17,.4);
-  doubleDoor(b,d,1.2,['inn','shop','smith','baker','merchant','potter'].includes(kind));
+  const business=['inn','shop','smith','baker','merchant','potter'].includes(kind);
+  const door=doubleDoor(b,d,1.2,business);
+  if(business)trades.push({door,kind:['The Pine Marten','The Fox & Rose'].includes(name)?'inn':kind});
   if(tiers)fitStoreys(b,shell,tiers,block,kind,wealthy);
   lamp(b,1.63,2.61,d+.5,1.23);
   if(custom){
@@ -3871,7 +4174,8 @@ function city(g){
    ball(stall,c,i*.39,2.41,1.08,.199,.23,.06,rough);
   }
   for(let i=0;i<60;i++)ball(stall,pick([0xde4323,0xe3aa36,0x75943e]),rand(-1.6,1.6),1.04,rand(-.54,.54),.13,.14,.13,rough);
-  interact(stall,0,.9,1.5,'Try the produce',meal);
+  marketHours(stall,3.59,.77,1.53);
+  interact(stall,0,.9,1.5,'Try the produce',marketMeal);
  }
  const well=group(g,0,0,-4);
  for(let i=0;i<16;i++){
@@ -4324,7 +4628,7 @@ function villageSeat(g,x,z,a){
  box(b,tim(oak),0,.45,0,2.12,.15,.54);
  box(b,tim(wood),0,.93,-.235,2.12,.27,.11);
  solid(b,0,0,2.12,.54,1.07,false);
- interact(b,0,.2,1.55,'Sit on bench',()=>beginRest(b,false)).furniture=true;
+ publicSeat(b);interact(b,0,.2,1.55,'Sit on bench',()=>beginRest(b,false)).furniture=true;
 }
 function freightCart(g,x,z,a,moving=false){
  const cart=group(g,x,0,z,a),wheels=[];
@@ -4377,7 +4681,8 @@ function marketBooth(g,x,z,candles){
    }else ball(b,[0xac3821,0xd99024,0x829838][i+1],u,1.19,v,.14,.15,.14,rough);
   }
  }
- if(!candles)interact(b,0,.85,1.26,'Try the fruit',meal);
+ marketHours(b,3.54,.56,1.59);
+ if(!candles)interact(b,0,.85,1.26,'Try the fruit',marketMeal);
 }
 function villageChurch(root,x,z,a){
  const g=group(root,x,0,z,a),[cx,cz]=point(g,0,0),slate=[0x899fcc,"shakes"],trim=0xd7c8aa;
@@ -4525,6 +4830,7 @@ function hamlet(g,s){
  }
  const route=[[-14,-3.6],[-4,-3.7],[4,-3.7],[14,3.6]];
  countryResident(s,pine?'Idris':'Mariel','Guard','guard',[-18,3],[[17,3.5],[7,-3.6],[-12,-3.6]],-PI/2,'Keep the middle of the road clear for the carters.',color);
+ countryResident(s,pine?'Joss':'Elin','Guard','guard',[18,-3],[[-17,-3.5],[-7,3.6],[12,3.6]],PI/2,'I take the other gate after dark.',color);
  countryResident(s,pine?'Hollis':'Fern','Innkeeper','shopkeeper',inn.slice(0,2),route,inn[2],'The next cart goes all the way around the valley.',0x8e4632);
  countryResident(s,pine?'Edric':'Vera',pine?'Sawyer':'Baker','shopkeeper',shop.slice(0,2),route,shop[2],pine?'The pine logs go to Alderwick.':'We bake with apples from Orchard Farm.',0x855322);
  countryResident(s,pine?'Kit':'Elsie','Civilian','civilian',lodge.slice(0,2),route,lodge[2],'The road brings news from the other villages.',0x476761);
@@ -4798,6 +5104,7 @@ function buildReedhaven(g,s){
  countryResident(s,'Hester','Greengrocer','shopkeeper',[-7.1,.52],square,PI/2,'Apples and pears, just in from Orchard Farm.',0x864238);
  countryResident(s,'Piers','Fisher','civilian',[11.9,2.33],square,-PI/2,'The lane past the inn leads down to the lake.',0x425469);
  countryResident(s,'Nia','Mill hand','civilian',[7,-11.8],square,-PI/2,'The granary doors open before sunrise.',0xa67330);
+ countryResident(s,'Rowe','Watchman','guard',[2.45,-17.65],[[0,-5],[-2,6],[1.85,-16.8]],PI,'We change the watch at ten.',0x624b38);
  countryResident(s,'Ansel','Watchman','guard',[-2.45,-17.65],[[0,-5],[-2,6],[1.85,-16.8]],PI,'Welcome to Reedhaven. The market is just through the arch.',0x31534e);
  seed=saved;
 }
@@ -4924,7 +5231,7 @@ function trafficNear(n){
  if(abs(player.y-p.y)<2.1)boxes.push(mount?horseBounds(player.x,player.z,hero.body.rotation.y):walkingBox(player,.39));
  for(const a of npcs){
   const q=a.body.position;
-  if(a===n||a.carriage||abs(q.y-p.y)>2||abs(q.x-p.x)>8||abs(q.z-p.z)>8)continue;
+  if(a===n||a.carriage||a.seated||a.sleeping&&(a.mattress||a.role==='camp')||abs(q.y-p.y)>2||abs(q.x-p.x)>8||abs(q.z-p.z)>8)continue;
   boxes.push(walkingBox(q,a.pet?.17:.32));
   const end=a.detour?.at(-1);
   if(end)boxes.push(walkingBox({x:end[0],z:end[1]},.35));
@@ -4980,7 +5287,7 @@ function rejoin(n){
 function beginDetour(n,path){
  if(n.role&&!n.path.length&&!n.resume){
   const p=n.body.position;
-  n.resume=n.state==='home'?n.base:[p.x,p.z];
+  n.resume=n.plan||(n.state==='home'?n.base:[p.x,p.z]);
  }
  n.detour=path;n.stalled=0;n.watch=null;
 }
@@ -5894,7 +6201,7 @@ function livingWorld(){
  climate.ambient=world.children.find(o=>o.isHemisphereLight);
  climate.fill=world.children.find(o=>o.isDirectionalLight&&o!==sun);
  updateClimate(0,0);
- rainCurtain();insects();wildlife();travelers();tradeTraffic();waterfall();valleyDetails();
+ rainCurtain();insects();wildlife();travelers();tradeTraffic();waterfall();valleyDetails();dailyWorld();
 }
 function animal(kind){
  const deer=kind==='deer',fox=kind==='fox',rabbit=kind==='rabbit';
@@ -6132,6 +6439,7 @@ function chestAction(){
 let resting=null;
 function beginRest(item,sleeping){
  if(resting||mount||swimming||jumping)return;
+ if(publicSeats.some(s=>s.item===item&&s.owner?.seated)){displayMessage('Seat taken','Try another bench.');return}
  clearInput();
  const body=hero.body;
  resting={sleeping,item,position:body.position.clone(),angle:body.rotation.y,yaw,pitch,zoom};
@@ -6157,16 +6465,22 @@ function getUp(){
  resting=null;
  updateAction();follow(0,true);
 }
-function wakeLabel(){
+function gameClock(){
  const minutes=floor(climate.hour*60);
- return 'Wake up · '+String(floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')+' · 5×';
+ return String(floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
 }
+function wakeLabel(){return 'Wake up · '+gameClock()+' · 5×'}
 function meal(){displayMessage('Bread, cheese and apples','You take a break for a bite to eat.')}
 function greetHorse(i){
  if(quest===0){met.add(i);taskPanel();if(met.size===3&&finish(0))return}
  displayMessage(['Rowan','Pearl','Flint'][i],['The chestnut leans into your hand.','Pearl flicks her ears and sniffs your sleeve.','Flint greets you with a soft whinny.'][i])
 }
 function talk(n){
+ if(n.threat){displayMessage(n.name,'Stay behind me. Something is coming.',3);return}
+ if(n.kin&&['meal','shelter','evening'].includes(n.task)){
+  displayMessage(n.name+' · '+n.job,'My sibling '+n.kin+' and I share a home at '+n.house+'.',4);return
+ }
+ if(n.chat&&time<n.chatEnd&&n.chat.chat===n){displayMessage(n.name,'I was just catching up with '+n.chat.name+'.',3);return}
  if(n.line){displayMessage(n.name+' · '+n.job,n.line,4);return}
  if(n.kind===1&&finish(2))return;
  displayMessage(n.name+'  ·  '+n.job,[
@@ -6193,7 +6507,7 @@ function updateAction(){
   best=d;act=a
  }
  if(!room)for(let n of npcs){
-  if(n.monster)continue;
+  if(n.monster||n.sleeping)continue;
   const d=p.distanceTo(n.body.position);
   if(d<2&&n.role&&solids.some(b=>b.h>1.3&&segmentHits(b,p.x,p.z,n.body.position.x,n.body.position.z,0)))continue;
   if(d<min(best*(n.pet?1:.73),n.pet?2.16:1.96)){
@@ -6546,6 +6860,9 @@ function refreshInventory(message=''){
 }
 function openInventory(){
  if(!active())return;
+ const clock=$('inventoryClock');
+ clock.textContent=gameClock();
+ clock.setAttribute('aria-label','In-game time '+clock.textContent);
  refreshInventory();showPanel('inventory','Inventory');
 }
 function bindInventory(){
