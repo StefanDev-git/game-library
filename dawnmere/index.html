@@ -6245,7 +6245,7 @@ function openMap(){
 function drawTeleportPins(){
  const pins=$('mapPins');
  pins.replaceChildren();
- const enabled=environment==='development'&&$('teleportSwitch').checked;
+ const enabled=$('teleportSwitch').checked;
  $('pinHint').hidden=!enabled;
  if(!enabled)return;
  $('pinHint').textContent=' · Select a ring to teleport';
@@ -7826,13 +7826,15 @@ function initCombat(){
 function vulnerable(n){
  return n===hero||!!(n.monster&&damageTypes[n.vitals.type]?.enabled);
 }
-function bindDamageOptions(){
+function bindDamageOptions(disableOverride){
+ // Unchecked production overrides preserve normal monster combat.
+ if(disableOverride)$('damageOptions').querySelector('summary').textContent='Disable monster combat';
  for(const [type,rule] of Object.entries(damageTypes)){
   if(!rule.range)continue;
   const label=document.createElement('label'),input=document.createElement('input');
-  input.type='checkbox';input.checked=!!rule.enabled;input.autocomplete='off';
+  input.type='checkbox';input.checked=disableOverride?!rule.enabled:!!rule.enabled;input.autocomplete='off';
   input.onchange=()=>{
-   rule.enabled=input.checked;
+   rule.enabled=disableOverride?!input.checked:input.checked;
    if(!rule.enabled)for(const n of monsters)if(actorType(n)===type&&!n.vitals.downUntil)retreat(n);
   };
   label.append(input,type);$('damageTypes').append(label);
@@ -8390,7 +8392,7 @@ function bindKeys(){
 
 // Session memory only. Only bind() installs listeners and enables recording.
 const diagnostics=(()=>{
- const build='ffe2f647e5d1',limit=2000;
+ const build='63256d2df0ed',limit=2000;
  let enabled=false,verbose=false,events=[],cursor=0,overwritten=0,started;
  let retries=new WeakMap(),nextSample=0,nextDrop=0,blocked=0,slowest=0;
  const position=p=>p&&({x:p.x,y:p.y,z:p.z});
@@ -8505,8 +8507,7 @@ const diagnostics=(()=>{
   }
  }
  function bind(){
-  if(environment!=='development')return;
-  clear();enabled=$('logSwitch').checked=true;verbose=$('verboseSwitch').checked=false;
+  clear();enabled=$('logSwitch').checked=environment==='development';verbose=$('verboseSwitch').checked=false;
   record('session',{build});
   window.addEventListener('error',e=>failure(e.error||e.message,'window '+e.lineno+':'+e.colno));
   window.addEventListener('unhandledrejection',e=>failure(e.reason,'promise'));
@@ -8566,13 +8567,12 @@ const npcView=(()=>{
   return info(n.state==='returning'?'Returning to base':n.role==='guard'?'Patrolling':'Roaming',task,'travel',n.path);
  }
  function bind(){
-  if(environment!=='development')return;
   toggle.onchange=()=>{
    layer.hidden=!toggle.checked;
    if(layer.hidden)layer.width=0;
    diagnostics.record('npcOverlay',{enabled:toggle.checked});
   };
-  toggle.checked=true;toggle.onchange();
+  toggle.checked=environment==='development';toggle.onchange();
  }
  const v=V();
  function draw(){
@@ -8639,7 +8639,6 @@ const worldTools=(()=>{
  const xyz=p=>[p.x,p.y,p.z].map(v=>v.toFixed(2)).join('  ');
  const held=id=>Number(keys.has(id));
  function bind(){
-  if(environment!=='development')return;
   for(const id of ['freeCamera','flight','collisions','inspectObjects']){
    const input=$(id);input.checked=false;
    input.onchange=()=>{
@@ -8839,13 +8838,13 @@ const localLaunch = location.protocol === 'file:' ||
 const environment = localLaunch && buildEnvironment !== 'production' ? 'development' : 'production';
 
 function bindDeveloperTools(){
- if(environment !== 'development') return;
+ const localDefaults=environment==='development';
  diagnostics.bind();npcView.bind();worldTools.bind();
  $('openDev').hidden = false;
- for(const id of ['campSwitch','coordinateSwitch','teleportSwitch'])$(id).checked=true;
- $('returnCamp').hidden=false;
- $('coordinates').hidden=false;
- bindDamageOptions();
+ for(const id of ['campSwitch','coordinateSwitch','teleportSwitch'])$(id).checked=localDefaults;
+ $('returnCamp').hidden=!localDefaults;
+ $('coordinates').hidden=!localDefaults;
+ bindDamageOptions(!localDefaults);
  $('dayOverride').onchange=e=>climate.fixedHour=e.target.value;
  $('weatherOverride').onchange=e=>climate.weather=e.target.value;
  $('openDev').onclick = () => {diagnostics.status();showPanel('developer','Developer tools');panel.scrollTop=0};
