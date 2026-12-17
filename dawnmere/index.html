@@ -188,9 +188,12 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 #kitTools b{font:bold 1em Georgia,serif;position:absolute;bottom:1px;right:4px;text-shadow:0 1px 3px black}
 #kitTools .empty svg{filter:grayscale(1);opacity:.4}
 #hurt{pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse,transparent 55%,#c529258a)}
-#targetHealth{pointer-events:none;position:absolute;left:50%;top:10%;width:min(14em,44vw);transform:translateX(-50%);text-align:center;background:#100d0bde;font-size:clamp(13px,1.2vw,21px);border:1px solid #ad8c52;padding:.2em .5em}
+#targetHealth{pointer-events:none;position:absolute;left:50%;top:10%;width:min(20em,84vw);transform:translateX(-50%);text-align:center;background:#100d0bde;font-size:clamp(13px,1.2vw,21px);border:1px solid #ad8c52;padding:.2em .5em}
+#gameUI:has(#targetHealth:not([hidden])) #toast{top:18%}
+@media(max-width:780px){#gameUI:has(#targetHealth:not([hidden])) #toast{top:30%}}
 #targetHealth progress{height:5px;margin:.2em 0;accent-color:#cc4333}
 #targetHealth progress::-webkit-progress-value{background:#cb493c}
+#targetHealth.warning{color:#ffcca2;border-color:#ff8355;background:#521c13ed}
 #damageOptions{text-align:left;margin:1.3em 0 .25em}
 #damageOptions summary{cursor:pointer;color:#ffdf9f}
 #damageTypes{font:1.05em Georgia,serif;display:grid;grid-template-columns:repeat(2,1fr);gap:.65em;padding-top:.8em}
@@ -396,7 +399,7 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
    <div class="row"><span>Swim</span><strong>Walk into deep water</strong></div>
    <div class="row"><span>Map / Direction to camp</span><strong>M / Gold arrow</strong></div>
    <div class="row"><span>Inventory / Drink equipped potion</span><strong>I / Q</strong></div>
-   <div class="row"><span>Strike · Spar with Bryn or guards</span><strong>X</strong></div>
+   <div class="row"><span>Strike · Face a nearby monster</span><strong>X</strong></div>
    <div class="row"><span>Quest journal</span><strong>J</strong></div>
    <div class="row"><span>Sound &nbsp; / &nbsp; Full screen</span><strong id="shortcuts">V &nbsp; / &nbsp; F</strong></div>
    <div class="row"><span>Pause or resume</span><strong>Esc</strong></div>
@@ -431,7 +434,7 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
      <label><input type="radio" name="moveSpeed" value="8"><span>8×</span></label>
     </div>
    </fieldset>
-   <details id="damageOptions"><summary>NPC damage by type</summary><div id="damageTypes"></div></details>
+   <details id="damageOptions"><summary>Monster damage</summary><div id="damageTypes"></div></details>
    <button id="fromDev" class="bare"><svg class="icon"><use href="#back"/></svg>Back</button>
   </div>
   <div id="paused" hidden>
@@ -1848,7 +1851,7 @@ function character(kind,x,z,angle,role,dyed){
   [0x414055,0x9da4ac,0xd1936d,0x4b2a1e,0x27232c]
  ][kind],color=dyed||baseColor,leather=0x573122,edge=0x965129,glove=0x43281c,steel=kind===2?0x797e88:0x828997;
  const body=group(world,x,0,z,angle),base=group(body,0,.91,0),chest=group(base),torso=group(chest),head=group(chest,0,.777,.021),parts=[];
- const gear={leather:[],plate:[],helm:[],greaves:[],arms:[],sword:[],axe:[]};
+ const gear={leather:[],plate:[],helm:[],greaves:[],arms:[],sword:[],axe:[],spear:[]};
  function wearable(parent,id){
   if(kind)return parent;
   const g=group(parent);gear[id].push(g);return g;
@@ -2060,13 +2063,7 @@ function population(){
 }
 function updateCrowd(dt){
  for(const a of npcs){
-  if(a.vitals?.downUntil>time)continue;
-  if(a.vitals?.counter&&a.rig){
-   const p=a.body.position,h=hero.body.position;
-   turn(a.body,h.x-p.x,h.z-p.z,dt);
-   a.animate(time,dt,0,0);
-   continue;
-  }
+  if(a.monster)continue;
   if(a.role){updateResident(a,dt);continue}
   const p=a.body.position,[x,z]=a.route[a.index],d=hypot(x-p.x,z-p.z),near=p.distanceTo(hero.body.position)<(a.pet?1.7:1.25);
   if(a.line){
@@ -2192,6 +2189,7 @@ function streets(area){
  const index=(x,z)=>round((x-area.x+area.r)*2)+size*round((z-area.z+area.r)*2);
  const coords=i=>[area.x-area.r+(i%size)*.5,area.z-area.r+floor(i/size)*.5];
  const walls=solids.filter(b=>abs(b.x-area.x)<area.r+9&&abs(b.z-area.z)<area.r+9);
+ if(area.obstacles)walls.push(...area.obstacles);
  const blocked=new Uint8Array(count);
  for(let i=0;i<count;i++){
   const [x,z]=coords(i);
@@ -2982,7 +2980,7 @@ function crossesHorse(box,n,look){
  const p=n.body.position;
  if(hypot(p.x-box.x,p.z-box.z)>look+2.5)return false;
  if(within(box,p.x,p.z,.45))return true;
- const goal=n.role?n.path[0]:n.route?.[n.index];
+ const goal=n.role||n.monster?n.path[0]:n.route?.[n.index];
  if(!goal||n.wait>0)return false;
  const dx=goal[0]-p.x,dz=goal[1]-p.z,k=min(1,look/(hypot(dx,dz)||1));
  return segmentHits(box,p.x,p.z,p.x+dx*k,p.z+dz*k,.45);
@@ -3427,6 +3425,12 @@ function advance(o,dx,dz){
  const p=o.position,ox=p.x,oz=p.z;
  let x=ox+dx,z=oz+dz;
  for(let pass=0;pass<2;pass++){
+  if(o===hero?.body&&skeleton?.state==='chasing'&&!mount&&!jumping){
+   const q=skeleton.body.position,r=hypot(x-q.x,z-q.z);
+   if(r<.68&&r>.001){
+    x=q.x+(x-q.x)*.68/r;z=q.z+(z-q.z)*.68/r;
+   }
+  }
   for(let b of solids){
    if(!within(b,x,z,.327))continue;
    if(o===hero?.body && b.h<1 && p.y>=b.h+b.base && !room)continue;
@@ -3555,7 +3559,7 @@ function updateAction(){
   best=d;act=a
  }
  if(!room)for(let n of npcs){
-  if(n.vitals?.downUntil>time)continue;
+  if(n.monster)continue;
   const d=p.distanceTo(n.body.position);
   if(d<2&&n.role&&solids.some(b=>b.h>1.3&&segmentHits(b,p.x,p.z,n.body.position.x,n.body.position.z,0)))continue;
   if(d<min(best*(n.pet?1:.73),n.pet?2.16:1.96)){
@@ -3576,6 +3580,7 @@ function updateAction(){
 function interactNow(){
  if(focus&&active()){if(!focus.pet&&!focus.furniture)sound.pluck('door');focus.action()}
 }
+let closeCombat=0;
 function follow(dt,reset=false){
  const p=hero.body.position,local=home.root.worldToLocal(p.clone());
  if(resting?.sleeping){
@@ -3587,9 +3592,12 @@ function follow(dt,reset=false){
   cam.updateMatrixWorld();$('enter').hidden=true;
   return;
  }
+ // Lift the view as the gap closes without changing the saved look angle.
+ const lift=opponent&&!mount&&!room&&!shelterAt(p)?1-smooth(1.2,4.2,p.distanceTo(opponent.body.position)):0;
+ closeCombat=reset?lift:mix(closeCombat,lift,1-exp(-dt*6));
  const entrance=abs(local.x)<1.86&&abs(local.z-home.B)<1.81;
  const insideMix=room?1-smooth(home.B-1.5,home.B,local.z):0;
- const target=V(p.x,p.y+mix(resting?1.06:mount?2.54:1.729,1.57,insideMix),p.z),angle=clamp(pitch,-.143,room||entrance?.257:1.079);
+ const target=V(p.x,p.y+mix(resting?1.06:mount?2.54:1.729,1.57,insideMix)-.46*closeCombat,p.z),angle=clamp(pitch+.56*closeCombat,-.143,room||entrance?.257:1.079);
  const fov=59+insideMix*7;
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  let want=mix(zoom+(mount?1.9:0),min(3.32,zoom),insideMix);
@@ -3677,7 +3685,7 @@ function tick(dt){
  travel(p);updateClimate(time,dt);
  hero.animate(time,dt,min(dist,6*dt),dist/dt);updateCrowd(dt);
  openChest.rotation.x=mix(openChest.rotation.x,openChest.userData.open?-1.27:0,1-exp(-dt*8));
- yieldHorses(dt);updateCombat();follow(dt);updateAction();updateNavigation();updateVitals();
+ yieldHorses(dt);updateCombat(dt);follow(dt);updateAction();updateNavigation();updateVitals();
  if(mount)mount.model.visible=hero.body.visible;
  for(let f of animations)f(time,dt);
  sound.update()
@@ -3691,19 +3699,24 @@ const items={
  plate:{slot:'chest',name:'Steel cuirass',armor:20,info:'A fitted breastplate with reinforced ribs.'},
  arms:{slot:'arms',name:'Steel pauldrons',armor:8,info:'Overlapping shoulder plates edged in brass.'},
  greaves:{slot:'legs',name:'Iron greaves',armor:9,info:'Hinged knee plates and iron shin guards.'},
- sword:{slot:'weapon',name:'Arming sword',power:24,delay:.65,info:'A quick, double-edged blade. Press X to strike.'},
- axe:{slot:'weapon',name:'Woodland axe',power:34,delay:1,info:'A heavy swing with a longer recovery. Press X to strike.'},
+ spear:{slot:'weapon',name:'Ash spear',power:18,delay:.9,extension:1.85,info:'A long iron-tipped thrust. Keep your distance and press X to strike.'},
+ sword:{slot:'weapon',name:'Arming sword',power:24,delay:.65,extension:1.08,info:'A quick, double-edged blade. Press X to strike.'},
+ axe:{slot:'weapon',name:'Woodland axe',power:34,delay:1,extension:.77,info:'A heavy swing with a longer recovery. Press X to strike.'},
  red:{slot:'potion',name:'Health potion',info:'Restores all missing health. Refill at the chest in your tent.'},
  green:{slot:'potion',name:'Stamina potion',info:'Fully restores stamina and clears exhaustion. Refill at your tent chest.'}
 };
 const worn={weapon:'sword',head:null,chest:'leather',arms:'arms',legs:'greaves',potion:'red'};
-const backpack=['helm','plate','axe','green',...Array(8).fill(null)];
+const backpack=['helm','plate','axe','green','spear',...Array(7).fill(null)];
 const potions={red:3,green:3};
 function protection(){
  return Object.values(worn).reduce((sum,id)=>sum+(items[id]?.armor||0),0);
 }
+// Reach is measured between actors. Bare-hand contact plus the distance
+// from the grip to the weapon tip gives the maximum strike distance.
+const handReach=.90;
+function reach(item){return handReach+(item?.extension||0)}
 function weaponStats(){
- return items[worn.weapon]||{power:8,delay:.6};
+ return items[worn.weapon]||{power:8,delay:.6,extension:0};
 }
 function moveItem(id){
  const slot=items[id].slot,remove=worn[slot]===id;
@@ -3756,16 +3769,23 @@ function makeGear(gear,wearable,{chest,head,parts}){
  form(plate,steel,[[.13,.231,.177],[.26,.237,.182],[.414,.304,.224],[.498,.276,.202],[.565,.203,.146]],20);
  for(const y of [.144,.197,.26])rod(plate,brass,0,y,0,.245,.016,.245,20).scale.z=.76;
  box(plate,brass,0,.402,.221,.106,.106,.022).rotation.z=PI/4;
- for(const id of ['sword','axe']){
+ for(const id of ['sword','axe','spear']){
   const weapon=wearable(parts[1].lower,id);
   weapon.position.set(0,-.314,.045);
   weapon.rotation.x=1.36;
   weapon.rotation.z=-.2;
-  if(id==='sword'){
+  if(id==='spear'){
+   const tip=items.spear.extension;
+   rod(weapon,tim(0x885735),0,.53,0,.026,2.1,.022,10);
+   rod(weapon,iron,0,-.47,0,.033,.15,.033,8);
+   for(let j=0;j<6;j++)rod(weapon,brass,0,1.36+.037*j,0,.031,.019,.031,8);
+   form(weapon,steel,[[1.54,.031,.031],[1.61,.086,.026],[tip,.001,.001]],4);
+   box(weapon,cloth(0x95302b),0,1.34,.09,.015,.082,.211).rotation.x=.25;
+  }else if(id==='sword'){
    rod(weapon,tim(dark),0,0,0,.024,.31,.024,7);
    ball(weapon,brass,0,-.153,0,.042);
    box(weapon,brass,0,.144,0,.3,.042,.058);
-   form(weapon,steel,[[.164,.058,.017],[.88,.041,.013],[1.08,.001,.001]],4);
+   form(weapon,steel,[[.164,.058,.017],[.88,.041,.013],[items.sword.extension,.001,.001]],4);
   }else{
    rod(weapon,tim(oak),0,.248,0,.029,.955,.033,8);
    box(weapon,iron,0,.663,0,.112,.129,.094);
@@ -3811,6 +3831,9 @@ const itemPaths={
  <path fill="#eaf4ee" d="M40 0L45 11L43 52H40Z" stroke="none"/>
  <rect x="36" y="54" width="8" height="21" fill="url(#hide)"/><path fill="url(#bronze)" d="M22 51L36 54L40 50L44 54L58 51L59 58L43 60H37L21 58Z"/>
  <circle cx="40" cy="76" r="5" fill="url(#bronze)"/><circle cx="40" cy="56" r="3" fill="#376561"/></g>`,
+ spear:`<g transform="rotate(36 40 40)"><path fill="url(#hide)" d="M37 18H43V85H37Z"/>
+ <path fill="url(#steel)" d="M40 -6L49 14L42 21H38L31 14Z"/><path stroke="#fff4d2" d="M40 -3V17"/>
+ <path fill="#ba3831" d="M41 23L61 29L54 32L59 41L41 31Z"/><path stroke="#edb761" stroke-width="3" d="M35 21H45M35 26H45M35 31H45M36 80H44"/></g>`,
  axe:`<g transform="rotate(32 40 40)"><rect x="35" y="7" width="9" height="70" rx="3" fill="url(#hide)"/>
  <path fill="url(#steel)" d="M24 13H46L60 4Q75 18 67 40Q56 38 46 27H24Z"/><path fill="#e9e9dc" d="M56 8L60 4Q75 18 67 40L61 38Q67 21 56 8Z"/>
  <path stroke="#cc984e" stroke-width="3" d="M35 54L44 58M35 60L44 64M35 66L44 70"/></g>`,
@@ -3854,7 +3877,7 @@ function refreshInventory(message=''){
  $('statLife').textContent='Health '+hp.current+' / '+hp.max;
  $('statEnergy').textContent='Stamina '+round(stamina*100)+'%';
  $('statArmor').textContent='Armor '+protection()+'%';
- $('statPower').textContent='Damage '+weaponStats().power;
+ $('statPower').textContent='Damage '+weaponStats().power+' · '+reach(weaponStats()).toFixed(2)+' m';
  if(!Object.values(worn).includes(selectedItem)&&!backpack.includes(selectedItem))
   selectedItem=backpack.find(Boolean)||Object.values(worn).find(Boolean);
  $('worn').replaceChildren(...Object.entries(worn).map(([slot,id],i)=>itemButton(id,slot,i)));
@@ -3865,7 +3888,7 @@ function refreshInventory(message=''){
  $('itemType').textContent=slots[item.slot]+(equipped?' · Equipped':' · Backpack');
  $('itemName').textContent=item.name;
  $('itemInfo').textContent=item.info;
- $('itemEffect').textContent=item.armor?item.armor+'% damage reduction':item.power?item.power+' damage per strike':potions[selectedItem]+(potions[selectedItem]===1?' dose remaining':' doses remaining');
+ $('itemEffect').textContent=item.armor?item.armor+'% damage reduction':item.power?item.power+' damage · '+reach(item).toFixed(2)+' m reach':potions[selectedItem]+(potions[selectedItem]===1?' dose remaining':' doses remaining');
  $('equipItem').textContent=equipped?'Unequip':worn[item.slot]?'Swap':'Equip';
  $('useItem').hidden=item.slot!=='potion';
  $('kitNote').textContent=message;
@@ -3895,23 +3918,185 @@ function bindInventory(){
  $('useItem').onclick=()=>refreshInventory(drink(selectedItem));
 }
 
+// One unarmed guardian at the open end of Frostvein.
+let skeleton;
+const alertRadius=10,homeRadius=20,punchDelay=.46;
+function caveSkeleton(){
+ const cave=sites.find(s=>s.name==='Frostvein');
+ const x=cave.x,z=cave.z+11;
+ const body=group(world,x,elevation(x,z),z);
+ const hips=group(body,0,.91,0),ribcage=group(hips,0,.08,0),head=group(ribcage,0,.705,.099);
+ const bone=0xe6d4ad,shade=0xb9a382,black=0x221b1d;
+ const eyes=new T.MeshBasicMaterial({color:0xff612a});
+ const limbs=[];
+ function shaft(g,from,to,r){
+  beam(g,bone,from,to,r,r*.87,7);
+  for(const p of [from,to])ball(g,shade,...p,r*1.42,r*1.33,r*1.42,rough);
+ }
+ // Pelvis, vertebrae, open ribs and collarbones.
+ for(let i=0;i<10;i++)rod(ribcage,i%2?bone:shade,0,-.076+.073*i,-.058,.061,.064,.053,7);
+ shaft(ribcage,[0,.36,.15],[0,.52,.128],.032);
+ for(const side of [-1,1]){
+  ball(hips,bone,side*.116,.009,0,.107,.116,.103,rough).rotation.z=side*-.42;
+  hoop(hips,shade,side*.077,-.044,.051,.056,.021,1.3);
+  for(let i=0;i<5;i++){
+   const h=.208+.062*i,w=side*(.167+.019*i);
+   cable(ribcage,bone,[[0,h+.062,-.06],[w*.67,h+.049,-.129],[w,h-.014,0],
+    [w*.78,h-.02,.104],[i<2?w*.51:0,h+.044,.151]],.019,5);
+  }
+  shaft(ribcage,[0,.534,.093],[side*.282,.509,0],.033);
+  const thigh=group(hips,side*.129,-.03,0),shin=group(thigh,0,-.419,.01);
+  shaft(thigh,[0,0,0],[0,-.413,.01],.045);
+  shaft(shin,[0,0,0],[0,-.397,0],.036);
+  beam(shin,shade,[side*.063,-.045,0],[side*.032,-.395,0],.017);
+  ball(shin,bone,0,-.404,.049,.071,.044,.133,rough);
+  for(let j=-2;j<=2;j++)ball(shin,bone,j*.026,-.417,.157,.014,.025,.048,rough);
+  const arm=group(ribcage,side*.288,.497,0),fore=group(arm,0,-.317,0);
+  shaft(arm,[0,0,0],[0,-.314,0],.036);
+  for(const s of [-1,1])shaft(fore,[s*.027,0,0],[s*.022,-.286,0],.021);
+  ball(fore,shade,0,-.33,0,.069,.064,.043,rough);
+  for(let j=-2;j<=1;j++){
+   const u=(j+.5)*.032;
+   beam(fore,bone,[u,-.342,.01],[u,-.41,.03],.015,.013,6);
+   beam(fore,bone,[u,-.41,.03],[u,-.423,.072],.013,.011,6);
+  }
+  beam(fore,bone,[-side*.05,-.321,.01],[-side*.076,-.374,.065],.018);
+  for(const g of [shin,thigh,fore,arm])pack(g);
+  limbs.push({side,thigh,shin,arm,fore});
+ }
+ // A torn sash and corroded cuffs distinguish the silhouette in daylight.
+ rod(hips,tim(0x482c23),0,.085,0,.207,.082,.182,12).scale.z=.76;
+ box(hips,brass,0,.09,.157,.093,.069,.023);
+ for(let i=-2;i<=2;i++){
+  const h=.19+.108*cos(i*4);
+  box(hips,cloth(i%2?0x72332b:0x9c3d2c),i*.066,.048-h/2,.132,h*.05+.054,h,.03).rotation.z=.081*i;
+ }
+ ball(head,bone,0,.063,-.012,.173,.166,.169,rocky);
+ ball(head,bone,0,-.028,.051,.148,.116,.128,rocky);
+ for(const s of [-1,1]){
+  ball(head,black,s*.073,.018,.155,.066,.062,.032,rough);
+  ball(head,eyes,s*.074,.011,.186,.021,.017,.011,rough);
+  ball(head,bone,s*.077,.072,.149,.091,.026,.034,rough).rotation.z=.26*s;
+  ball(head,shade,s*.108,-.052,.108,.053,.041,.044,rough);
+ }
+ rod(head,black,0,-.043,.18,.027,.059,.004,5);
+ box(head,black,0,-.118,.116,.181,.074,.061);
+ ball(head,shade,0,-.155,.088,.097,.034,.071,rough);
+ for(let i=-3;i<=3;i++)box(head,bone,i*.024,-.104,.16-.002*i*i,.019,.036+.009*cos(i),.023);
+ for(const g of [head,ribcage,hips])pack(g);
+ shadow(body,0,0,1.08,.88,.72);
+ let step=0;
+ function animate(speed,dt){
+  step+=speed*dt*5.7;
+  const walk=min(1,speed),hit=time-skeleton.vitals.hitAt;
+  const phase=time-skeleton.vitals.swingAt;
+  const pull=smooth(0,.29,phase)*(1-smooth(.29,punchDelay,phase));
+  const thrust=smooth(.28,punchDelay,phase)*(1-smooth(punchDelay,.81,phase));
+  hips.position.y=.914+.031*walk*sin(step*2);
+  ribcage.rotation.x=.114+.04*sin(time*2.7)+.21*thrust-(hit<.28?.25*sin(PI*hit/.28):0);
+  ribcage.rotation.y=skeleton.hand*(pull*.38-thrust*.45);
+  head.rotation.x=-.077+.064*sin(time*2.5);
+  head.rotation.z=.066*sin(time*1.72);
+  for(const {side,arm,fore,thigh,shin} of limbs){
+   const stride=side*sin(step)*walk,active=side===skeleton.hand;
+   thigh.rotation.x=-.16-.58*stride;
+   shin.rotation.x=.3+.65*max(0,stride);
+   arm.rotation.z=side*.16;
+   arm.rotation.x=-.35+.44*stride+(active?.85*pull-1.42*thrust:0);
+   fore.rotation.x=-.72+(active?-.61*pull+.69*thrust:0);
+  }
+ }
+ const lair={x,z,r:23,obstacles:[]};
+ for(const tile of valleyTiles)for(const b of tile.trunks){
+  if(hypot(b.x-x,b.z-z)<35)lair.obstacles.push({x:b.x,z:b.z,w:b.r,d:b.r,s:0,c:1});
+ }
+ return {name:'Frostvein Skeleton',monster:true,body,animate,lair,home:body.position.clone(),
+  state:'idle',hand:1,path:[],patrol:0,repath:0,windup:0};
+}
+function retreat(n){
+ n.state='returning';n.path=[];n.repath=0;n.windup=0;
+ n.vitals.current=n.vitals.max;n.vitals.swingAt=-100;
+ if(opponent===n)opponent=null;
+}
+function updateSkeleton(dt){
+ const n=skeleton,v=n.vitals,p=n.body.position,player=hero.body.position;
+ const distance=p.distanceTo(player),homeDist=player.distanceTo(n.home);
+ if(v.downUntil){
+  if(time<v.downUntil){
+   n.body.rotation.x=-1.52*smooth(0,.48,time-v.hitAt);
+   n.body.visible=time-v.hitAt<1.6;
+   return;
+  }
+  v.downUntil=0;n.body.rotation.x=0;p.copy(n.home);
+  retreat(n);n.state='idle';return;
+ }
+ n.body.visible=distance<80;
+ if(!vulnerable(n)&&n.state==='chasing')retreat(n);
+ if(n.state==='chasing'&&(distance>alertRadius||homeDist>homeRadius))retreat(n);
+ if(n.state==='idle'&&vulnerable(n)&&distance<=alertRadius&&homeDist<=homeRadius&&clearStrike(p,player)){
+  n.state='chasing';n.repath=0;opponent=n;v.ready=time+.32;
+ }
+ if(!n.body.visible&&n.state==='idle')return;
+ let speed=0;
+ const chasing=n.state==='chasing';
+ const goal=chasing?player:n.home;
+ if(n.state==='idle'){
+  const t=time*.43;
+  n.patrol=sin(t)*1.6;
+ }
+ const gx=goal.x+(n.state==='idle'?n.patrol:0),gz=goal.z;
+ const dx=gx-p.x,dz=gz-p.z,d=hypot(dx,dz);
+ if(chasing&&n.windup&&time>=n.windup){
+  n.windup=0;
+  if(inReach(n,handReach)&&dx*sin(n.body.rotation.y)+dz*cos(n.body.rotation.y)>=0){
+   damage(hero,damageTypes.Skeleton.power);
+   if(n.state!=='chasing')return;
+  }
+ }
+ if(chasing&&distance<=handReach&&clearStrike(p,player)){
+  turn(n.body,dx,dz,dt);
+  if(time>=v.ready){
+   n.hand*=-1;v.swingAt=time;n.windup=time+punchDelay;v.ready=time+1.93;
+  }
+ }else if(!n.windup&&d>.08){
+  const area=n.lair;
+  if(time>=n.repath){
+   n.path=streets(area).path([p.x,p.z],[gx,gz]);
+   n.repath=time+.26;
+  }
+  const [x,z]=n.path[0]||[gx,gz],u=x-p.x,w=z-p.z,len=hypot(u,w);
+  if(len>.001){
+   const step=min(len,dt*(chasing?2.16:n.state==='idle'?.75:1.75));
+   turn(n.body,u,w,dt);
+   speed=advance(n.body,u*step/len,w*step/len)/dt;
+   p.y=elevation(p.x,p.z);
+  }
+  if(len<.15)n.path.shift();
+ }else if(n.state==='returning'){
+  n.state='idle';n.repath=0;n.body.rotation.y=0;
+ }
+ n.animate(speed,dt);
+}
+
 // NPCs opt in by type. Unlisted types are protected by default.
 const damageTypes={
- Knight:{max:120,enabled:true,power:21},Guard:{max:110,enabled:true,power:18},
- Warlock:{max:85,power:16},Ranger:{max:95,power:17},Rogue:{max:90,power:15},
+ Skeleton:{max:90,enabled:true,power:5},
+ Knight:{max:120},Guard:{max:110},Warlock:{max:85},Ranger:{max:95},Rogue:{max:90},
  Shopkeeper:{max:75},Farmer:{max:80},Civilian:{max:70},Traveler:{max:85},Cat:{max:30}
 };
 function actorType(n){
+ if(n.monster)return 'Skeleton';
  if(n.pet)return 'Cat';
  if(n.traveler)return 'Traveler';
  if(n.role==='camp')return n.job;
  return n.role?n.role[0].toUpperCase()+n.role.slice(1):n.job;
 }
 function vitals(type,max){
- return {type,max,current:max,downUntil:0,hitAt:-100,swingAt:-100,ready:0,counter:0};
+ return {type,max,current:max,downUntil:0,hitAt:-100,swingAt:-100,ready:0};
 }
-let opponent=null,nextBurn=0;
+let opponent=null,nextBurn=0,playerStrike=null;
 function initCombat(){
+ skeleton=caveSkeleton();npcs.push(skeleton);
  hero.vitals=vitals('Player',100);
  for(const n of npcs){
   const type=actorType(n);
@@ -3920,29 +4105,32 @@ function initCombat(){
  syncGear();updateVitals();
 }
 function vulnerable(n){
- return n===hero||!!damageTypes[n.vitals.type]?.enabled;
+ return n===hero||!!(n.monster&&damageTypes[n.vitals.type]?.enabled);
 }
 function bindDamageOptions(){
  for(const [type,rule] of Object.entries(damageTypes)){
+  if(type!=='Skeleton')continue;
   const label=document.createElement('label'),input=document.createElement('input');
   input.type='checkbox';input.checked=!!rule.enabled;input.autocomplete='off';
   input.onchange=()=>{
    rule.enabled=input.checked;
-   for(const n of npcs)if(n.vitals.type===type&&!rule.enabled){
-    n.vitals=vitals(type,rule.max);
-    if(opponent===n)opponent=null;
-   }
+   if(!rule.enabled&&skeleton&&!skeleton.vitals.downUntil)retreat(skeleton);
   };
   label.append(input,type);$('damageTypes').append(label);
  }
 }
 function clearCombat(){
  opponent=null;nextBurn=time+1;
- for(const n of npcs)n.vitals.counter=0;
+ playerStrike=null;
+ if(skeleton.state==='chasing')retreat(skeleton);
+}
+function clearStrike(a,b){
+ return !solids.some(o=>o.h>1.3&&segmentHits(o,a.x,a.z,b.x,b.z,0))&&
+  !nearbyTrunks.some(t=>t.top>min(a.y,b.y)+.8&&segmentHits({x:t.x,z:t.z,c:1,s:0,w:t.r,d:t.r},a.x,a.z,b.x,b.z,0));
 }
 function inReach(n,radius){
  const a=hero.body.position,b=n.body.position;
- return a.distanceTo(b)<=radius&&!solids.some(o=>o.h>1.3&&segmentHits(o,a.x,a.z,b.x,b.z,0));
+ return a.distanceTo(b)<=radius&&clearStrike(a,b);
 }
 function damage(actor,amount){
  const hp=actor.vitals;
@@ -3957,8 +4145,8 @@ function damage(actor,amount){
    returnToCamp();
    displayMessage('Back at Highvale','You recovered at camp with your gear intact.',3);
   }else{
-   hp.downUntil=time+10;hp.counter=0;
-   displayMessage(actor.name,'Recovering · 10 seconds',2);
+   hp.downUntil=time+30;actor.windup=0;actor.state='defeated';opponent=null;
+   displayMessage('Skeleton defeated','Frostvein is quiet again.',2.5);
   }
  }
  return lost;
@@ -3966,16 +4154,11 @@ function damage(actor,amount){
 function closestTarget(){
  if(resting||mount||swimming||jumping)return null;
  const body=hero.body;
- let target=null,best=Infinity;
- for(const n of npcs){
-  if(!vulnerable(n)||!n.body.visible||n.vitals.downUntil>time||!inReach(n,worn.weapon?2.45:1.55))continue;
-  const dx=n.body.position.x-body.position.x,dz=n.body.position.z-body.position.z;
-  const facing=sin(body.rotation.y)*dx+cos(body.rotation.y)*dz;
-  if(facing<-.08)continue;
-  const score=hypot(dx,dz)-.37*facing;
-  if(score<best){best=score;target=n}
- }
- return target;
+ const n=skeleton;
+ if(!vulnerable(n)||!n.body.visible||n.state!=='chasing'||!inReach(n,reach(weaponStats())))return null;
+ const dx=n.body.position.x-body.position.x,dz=n.body.position.z-body.position.z;
+ const facing=sin(body.rotation.y)*dx+cos(body.rotation.y)*dz;
+ return facing>=.28*hypot(dx,dz)?n:null;
 }
 function attack(){
  if(!active()||time<hero.vitals.ready)return;
@@ -3985,31 +4168,38 @@ function attack(){
  const weapon=weaponStats(),body=hero.body;
  const target=closestTarget();
  hero.vitals.ready=time+weapon.delay;hero.vitals.swingAt=time;
- if(!target){displayMessage('No target in reach','Face a sparring partner and move closer.',1.3);return}
+ if(!target){displayMessage('No monster in reach','Face the skeleton and move closer.',1.3);return}
  const p=target.body.position;
  body.rotation.y=atan2(p.x-body.position.x,p.z-body.position.z);
- const hp=target.vitals;
- damage(target,weapon.power);
- if(hp.current>0&&damageTypes[hp.type].power&&!hp.counter)hp.counter=time+.85;
+ playerStrike={target,weapon,impact:time+.2};
 }
-function poseCombat(n){
- const {rig,vitals:hp}=n;
- if(!rig)return;
- const swing=time-hp.swingAt;
- if(swing>=0&&swing<.47&&!(n===hero&&(resting||swimming||mount))){
-  const k=sin(PI*swing/.47);
-  rig.parts[1].upper.rotation.x=-1.24*k;
-  rig.parts[1].lower.rotation.x=-.19-.24*k;
-  rig.chest.rotation.y+=.58*sin(swing*PI*2/.47);
+function playerSwing(){
+ const {rig,vitals:hp}=hero;
+ const age=time-hp.swingAt;
+ const swing=resting||mount||swimming?0:smooth(0,.2,age)*(1-smooth(.2,.48,age));
+ const spear=worn.weapon==='spear';
+ if(swing){
+  const arm=rig.parts[1];
+  arm.upper.rotation.x=mix(arm.upper.rotation.x,-1.55,swing);
+  arm.lower.rotation.x=mix(arm.lower.rotation.x,-.054,swing);
+  rig.chest.rotation.y-=.32*swing;
+  rig.chest.rotation.x+=.12*swing;
  }
- if(hp.downUntil>time){
-  rig.base.position.y=.47;
-  rig.chest.rotation.x=.66;
-  rig.head.rotation.x=.45;
-  for(const a of rig.parts){a.thigh.rotation.x=0;a.shin.rotation.x=PI/2}
- }else if(time-hp.hitAt<.32)rig.chest.rotation.x-=.22*sin((time-hp.hitAt)*PI/.32);
+ if(time-hp.hitAt<.32)rig.chest.rotation.x-=.22*sin((time-hp.hitAt)*PI/.32);
+ for(const id of ['sword','axe','spear']){
+  const g=hero.gear[id][0];
+  g.visible=worn.weapon===id&&!resting&&!swimming&&!mount;
+  g.rotation.x=mix(spear?.69:1.36,PI-.08,swing);
+  g.rotation.z=mix(-.2,0,swing);
+ }
+ if(playerStrike&&time>=playerStrike.impact){
+  const {target,weapon}=playerStrike;
+  playerStrike=null;
+  // Recheck at contact so a sidestep or a wall can cancel a hit.
+  if(target===closestTarget()&&weapon.power===weaponStats().power)damage(target,weapon.power);
+ }
 }
-function updateCombat(){
+function updateCombat(dt){
  const hp=hero.vitals,p=hero.body.position;
  // Only standing in the coals burns the player. The benches are safe.
  if(!resting&&!jumping&&hypot(p.x,p.z)<1.17&&time>=nextBurn){
@@ -4017,30 +4207,8 @@ function updateCombat(){
   const lost=damage(hero,16);
   if(hp.current<hp.max)displayMessage('Campfire','−'+lost+' health · Step away from the coals.',1);
  }
- for(const n of npcs){
-  const v=n.vitals;
-  if(!vulnerable(n))continue;
-  if(v.downUntil&&time>=v.downUntil){
-   v.current=v.max;v.downUntil=0;
-   if(opponent===n)opponent=null;
-  }
-  if(v.counter&&time>=v.counter){
-   v.counter=0;
-   if(!resting&&!mount&&!room&&inReach(n,2.55)){
-    const pos=n.body.position;
-    n.body.rotation.y=atan2(p.x-pos.x,p.z-pos.z);
-    v.swingAt=time;
-    damage(hero,damageTypes[v.type].power);
-   }
-  }
-  poseCombat(n);
- }
- for(const id of ['sword','axe']){
-  const g=hero.gear[id][0];
-  g.visible=worn.weapon===id&&!resting&&!swimming&&!mount;
-  g.rotation.x=time-hp.swingAt<.47?1.36-.98*sin((time-hp.swingAt)*PI/.47):1.36;
- }
- poseCombat(hero);
+ playerSwing();
+ updateSkeleton(dt);
 }
 function updateVitals(){
  const v=hero.vitals;
@@ -4050,22 +4218,24 @@ function updateVitals(){
  $('hurt').hidden=time-v.hitAt>.35;
  $('endurance').value=stamina;
  const nearby=closestTarget();
+ if(opponent)$('hint').classList.add("fade");
  const strike=$('strike');
  strike.hidden=!nearby;
  if(nearby){
-  const label=(damageTypes[nearby.vitals.type].power?'Spar with ':'Strike ')+nearby.name;
+  const label='Strike '+nearby.name;
   if(strike.lastElementChild.textContent!==label)strike.lastElementChild.textContent=label;
   strike.disabled=time<v.ready;
   $('hint').classList.add('fade');
  }
  const target=$('targetHealth');
- if(opponent&&(time-opponent.vitals.hitAt>10||hero.body.position.distanceTo(opponent.body.position)>14))opponent=null;
+ if(opponent&&opponent.state!=='chasing')opponent=null;
  target.hidden=!opponent;
  if(opponent){
   const hp=opponent.vitals;
-  const label=opponent.name+' · '+hp.current+' / '+hp.max;
+  const label=(opponent.windup?'Punch incoming':opponent.name)+' · '+hp.current+' / '+hp.max;
   if(target.firstElementChild.textContent!==label)target.firstElementChild.textContent=label;
   target.lastElementChild.value=hp.current/hp.max;
+  target.classList.toggle("warning",!!opponent.windup);
  }
 }
 
