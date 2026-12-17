@@ -164,6 +164,104 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 .mixActions{border-top:1px solid #cfa97260;display:flex;justify-content:space-between;margin-top:.4em;padding-top:.7em}
 .mixActions .bare{font-size:1em;letter-spacing:.045em}
 @media(max-width:520px){.levelRow{grid-template-columns:7em minmax(0,1fr) 3em;font-size:1em}}
+
+/* Vital signs and quick slots */
+#vitals{position:absolute;bottom:4%;left:2.6%;width:clamp(155px,17vw,310px);pointer-events:none;filter:drop-shadow(0 2px 3px #100905aa)}
+.hpLine{position:relative;display:flex;align-items:center;gap:.45em;font:600 clamp(13px,1vw,21px) Georgia,serif;background:#170f12df;border:1px solid #d6ae6e;padding:.25em .42em;color:#ffe9bb}
+.hpLine span{color:#ff8266;font-size:1.28em;line-height:1}
+#hpBar,#endurance,#targetHealth progress{appearance:none;-webkit-appearance:none;border:0;background:#201819;display:block;width:100%;height:1.25em;border-radius:1px}
+#hpBar::-webkit-meter-bar{background:#32151c;border:0;border-radius:0;height:100%}
+#hpBar::-webkit-meter-optimum-value{background:linear-gradient(#e96045,#b02b2d 50%,#791d23)}
+#hpBar::-moz-meter-bar{background:#bd3433}
+.hpLine b{position:absolute;left:55%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 3px black}
+#endurance{position:relative;bottom:auto;left:auto;margin-top:3px;height:7px;border:1px solid #423222;accent-color:#70b84e}
+#endurance::-webkit-progress-bar,#targetHealth progress::-webkit-progress-bar{background:#18201c}
+#endurance::-webkit-progress-value{background:linear-gradient(#a7dc67,#52843d)}
+#endurance::-moz-progress-bar{background:#91c359}
+#coordinates{bottom:calc(4% + 4em)}
+#ride,#callHorse{right:2.6%;bottom:calc(4% + 5.3em)}
+#callHorse:has(+ #ride:not([hidden])){display:none}
+#kitTools{position:absolute;right:2.6%;bottom:4%;display:flex;gap:.65em;font-size:clamp(13px,1.12vw,22px)}
+#kitTools button{position:relative;width:3.85em;height:3.85em;font-size:inherit;background:linear-gradient(150deg,#233437ed,#081210ed);border:1px solid #ebc786;border-radius:.28em;color:#fff4d5;box-shadow:0 2px 5px #0e0a05ba,inset 0 0 0 3px #0d1414}
+#kitTools svg{margin:auto;width:80%;height:80%}
+#kitTools kbd{position:absolute;left:-.36em;bottom:-.42em;background:#091915;font:600 .88em Georgia,serif;padding:.13em .31em;border:1px solid #cea96b}
+#kitTools b{font:bold 1em Georgia,serif;position:absolute;bottom:1px;right:4px;text-shadow:0 1px 3px black}
+#kitTools .empty svg{filter:grayscale(1);opacity:.4}
+#hurt{pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse,transparent 55%,#c529258a)}
+#targetHealth{pointer-events:none;position:absolute;left:50%;top:10%;width:min(14em,44vw);transform:translateX(-50%);text-align:center;background:#100d0bde;font-size:clamp(13px,1.2vw,21px);border:1px solid #ad8c52;padding:.2em .5em}
+#targetHealth progress{height:5px;margin:.2em 0;accent-color:#cc4333}
+#targetHealth progress::-webkit-progress-value{background:#cb493c}
+#damageOptions{text-align:left;margin:1.3em 0 .25em}
+#damageOptions summary{cursor:pointer;color:#ffdf9f}
+#damageTypes{font:1.05em Georgia,serif;display:grid;grid-template-columns:repeat(2,1fr);gap:.65em;padding-top:.8em}
+#damageTypes input{accent-color:#d4ad67;vertical-align:middle;margin-right:.55em}
+/* Equipment panel */
+#panel:has(#inventory:not([hidden])){width:min(95vw,62em);font-size:clamp(12px,min(1.38vw,2.1vh),22px);background:radial-gradient(ellipse at 27% 0%,#293f40,#13292b 44%,#091718 88%);box-shadow:0 1.8em 6em #000a,inset 0 0 4em #0807069c}
+#panel:has(#inventory:not([hidden])) .herald{display:none}
+#panel:has(#inventory:not([hidden])) h2{margin:.06em auto .43em;font-size:2em;letter-spacing:.1em}
+.kitStats{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:.5em;color:#ffe7b6;background:#070f10a6;border-block:1px solid #ac925e91;padding:.75em .4em;font:1.04em Georgia,serif;font-variant-numeric:tabular-nums}
+.kitStats span:first-child{color:#ffa799}
+.kitStats span:nth-child(2){color:#b4db8b}
+.kitBody{display:grid;grid-template-columns:1.68fr 1fr;gap:1.5em;margin:1.1em 0}
+#inventory h3{margin:0;color:#ffe5af;font-weight:600;letter-spacing:.072em}
+.kitGrid h3{display:flex;align-items:center;gap:.8em;font-size:1em;margin:0 0 .6em}
+.kitGrid h3:after{content:'';height:1px;background:linear-gradient(90deg,#c7a67088,transparent);flex:1}
+.kitGrid small{font:1em Georgia,serif;color:#ddc291}
+#worn,#packGrid{display:grid;gap:.36em}
+#worn{grid-template-columns:1.1fr 1fr 1fr 1.1fr;grid-template-rows:6.62em 6.62em;margin-bottom:1.2em}
+#packGrid{grid-template-columns:repeat(6,1fr)}
+.cell{display:grid;position:relative;place-items:center;min-width:0;min-height:0;color:#ead6aa;font-size:inherit;border:1px solid #a68b5c;background:radial-gradient(ellipse,#383c35,#151917 76%);box-shadow:inset 0 0 0 2px #100f0dab,inset 0 0 0 3px #a193692b,inset 0 0 1em #000b}
+#packGrid .cell{aspect-ratio:1;width:100%}
+.cell.vacant{background:#090f10b5;border-color:#88714780}
+.cell svg{position:absolute;width:83%;height:83%;filter:drop-shadow(0 .21em .15em #0009)}
+#worn .cell svg{top:3%;height:71%}
+#worn [data-slot=weapon],#worn [data-slot=potion]{grid-row:1/3}
+#worn [data-slot=potion]{grid-column:4}
+#worn [data-slot=weapon] svg{width:93%;height:88%;transform:rotate(-26deg) scale(1.2)}
+#worn [data-slot=potion] svg{height:87%}
+.cell.vacant svg{opacity:.23;filter:grayscale(1)}
+.cell span{position:absolute;bottom:.4em;font-size:.81em;letter-spacing:.074em}
+.cell b{position:absolute;right:.4em;top:.31em;font:600 .94em Georgia,serif;text-shadow:0 1px 3px #000;color:white}
+.cell.chosen,.cell:not(:disabled):hover,#kitTools button:hover{border-color:#ffdc91;box-shadow:inset 0 0 0 2px #dca85580,inset 0 0 1.5em #b7803047,0 0 .54em #dfa24941}
+.cell:disabled{cursor:default}
+#inspectItem{background:radial-gradient(ellipse at 50% 20%,#28433eaa,transparent 52%),#071617b0;border:1px solid #9a814b80;box-shadow:inset 0 0 0 3px #101e1c,inset 0 0 0 4px #a6925933;padding:1.1em;display:flex;flex-direction:column;align-items:center}
+#largeIcon{width:8em;height:8em;display:grid;place-items:center;margin:.3em auto 1em;border-radius:50%;border:1px solid #d8be7d66;outline:1px solid #977c4859;outline-offset:.26em;background:radial-gradient(#9b824438,transparent)}
+#largeIcon svg{width:84%;filter:drop-shadow(0 .25em .35em #0009)}
+#itemType,.kitFoot{font-size:.83em;letter-spacing:.08em;color:#d9bd87}
+#inventory #itemName{font-size:1.35em;margin:.32em 0}
+#inspectItem p,#kitNote{font:1.06em/1.35 Georgia,serif;margin:.3em 0;color:#dfdbca}
+#inspectItem #itemEffect{color:#efc575}
+#kitCommands{margin-top:auto;display:flex;gap:.6em;justify-content:center;align-self:stretch;padding-top:.6em}
+#kitCommands button{flex:1;padding:.62em .2em;font-size:1.02em;color:#ffedc5;border:1px solid #caaa6d;background:linear-gradient(#25504c,#103333);letter-spacing:.05em}
+#kitCommands button:hover{background:#32716a}
+#kitNote{min-height:1.32em;font-size:.94em;margin:.55em 0 0;color:#e5ca93}
+.kitFoot{border-top:1px solid #a78d584f;padding-top:1em}
+@media(max-width:780px){
+ #vitals{bottom:3%;width:31vw}
+ #kitTools{bottom:3%;font-size:11px}
+ #targetHealth{top:21%}
+ #hint,#use{bottom:14%}
+ #coordinates{bottom:23%;font-size:11px}
+ #ride{bottom:25%}
+ .kitBody{gap:.65em;grid-template-columns:1.5fr 1fr}
+ #worn{grid-template-rows:6em 6em}
+ #inspectItem{padding:.75em}
+ #largeIcon{width:6em;height:6em}
+}
+@media(max-width:590px){
+ .kitBody{display:flex;flex-direction:column}
+ #panel:has(#inventory:not([hidden])) .sheet{padding:.8em}
+ #inspectItem{display:grid;grid-template-columns:6em 1fr;column-gap:.8em}
+ #inspectItem>*{grid-column:2}
+ #inspectItem #largeIcon{grid-column:1;grid-row:1/5;width:5em;height:5em}
+ #inspectItem #kitCommands,#inspectItem #kitNote{grid-column:1/-1}
+ #worn{grid-template-rows:5.5em 5.5em}
+ .kitStats{display:grid;grid-template-columns:1fr 1fr}
+}
+#strike{bottom:calc(6% + 3.55em);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(16px,1.3vw,27px);padding:.5em 1em}
+#strike kbd{font-size:.85em;color:#ffdd91}
+#strike:disabled{opacity:.68}
+@media(max-width:780px){#strike{bottom:calc(14% + 3.55em)}}
 </style>
 </head>
 <body>
@@ -231,11 +329,22 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
  <div id="gameUI" hidden>
   <button id="navigation" title="Map (M) · Gold arrow points to camp" aria-label="Open map"><span id="campNeedle" hidden>▲</span><span id="bearing">N</span></button>
   <div id="coordinates" hidden></div>
-  <progress id="endurance" max="1" value="1" aria-label="Stamina" hidden></progress>
+  <div id="hurt" hidden></div>
+  <div id="vitals">
+   <div class="hpLine"><span aria-hidden="true">♥</span><meter id="hpBar" min="0" max="100" value="100" aria-label="Health"></meter><b id="hpText">100 / 100</b></div>
+   <progress id="endurance" max="1" value="1" aria-label="Stamina"></progress>
+  </div>
+  <div id="kitTools">
+   <button id="quickDrink" title="Drink potion (Q)"><span id="flask"></span><b id="dose"></b><kbd>Q</kbd></button>
+   <button id="openInventory" aria-label="Inventory (I)" title="Inventory (I)"><span id="bagArt"></span><kbd>I</kbd></button>
+  </div>
+  <div id="targetHealth" hidden><span></span><progress max="1" aria-label="Target health"></progress></div>
+  <button id="callHorse" class="sign" hidden title="Call your horse in the open countryside"><kbd>C</kbd> Call horse</button>
   <button id="ride" class="sign" hidden><kbd>H</kbd><span id="rideLabel"></span></button>
   <div id="area" role="status"><svg viewBox="-65 -65 130 130"><use href="#rose"/></svg><span>Highvale Camp</span></div>
   <div class="sign" id="enter"><svg class="icon"><use href="#tent"/></svg>Your tent</div>
   <div id="hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Walk <i>◆</i> Drag to look <i>◆</i> <kbd>E</kbd> Interact</div>
+  <button id="strike" hidden class="sign"><kbd>X</kbd><span></span></button>
   <button id="use" hidden class="sign"><kbd>E</kbd><span></span></button>
   <div id="toast" hidden role="status"></div>
   <div id="task" hidden></div>
@@ -253,6 +362,22 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
   <button id="closePanel" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
   <svg class="herald" viewBox="-250 -65 500 130"><use href="#crest"/></svg>
   <h2 id="heading">Controls</h2>
+  <div id="inventory" hidden>
+   <div class="kitStats"><span id="statLife"></span><span id="statEnergy"></span><span id="statArmor"></span><span id="statPower"></span></div>
+   <div class="kitBody">
+    <div class="kitGrid">
+     <h3>Equipped</h3><div id="worn"></div>
+     <h3>Backpack <small id="capacity"></small></h3><div id="packGrid"></div>
+    </div>
+    <div id="inspectItem">
+     <div id="largeIcon"></div><small id="itemType"></small><h3 id="itemName"></h3>
+     <p id="itemEffect"></p><p id="itemInfo"></p>
+     <div id="kitCommands"><button id="equipItem"></button><button id="useItem">Drink</button></div>
+     <div id="kitNote" role="status"></div>
+    </div>
+   </div>
+   <div class="kitFoot">I · Close &nbsp; ◆ &nbsp; Q · Drink &nbsp; ◆ &nbsp; X · Strike</div>
+  </div>
   <div id="options" hidden>
    <div id="mixLevels"></div>
    <div class="mixActions">
@@ -267,8 +392,11 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
    <div class="row"><span>Zoom &nbsp; / &nbsp; Center camera</span><strong>Scroll &nbsp; / &nbsp; R</strong></div>
    <div class="row"><span>Talk or interact</span><strong>E &nbsp; / &nbsp; Click prompt</strong></div>
    <div class="row"><span>Jump / Mount or dismount</span><strong>Space / H near a horse</strong></div>
+   <div class="row"><span>Call horse · Open countryside</span><strong>C</strong></div>
    <div class="row"><span>Swim</span><strong>Walk into deep water</strong></div>
    <div class="row"><span>Map / Direction to camp</span><strong>M / Gold arrow</strong></div>
+   <div class="row"><span>Inventory / Drink equipped potion</span><strong>I / Q</strong></div>
+   <div class="row"><span>Strike · Spar with Bryn or guards</span><strong>X</strong></div>
    <div class="row"><span>Quest journal</span><strong>J</strong></div>
    <div class="row"><span>Sound &nbsp; / &nbsp; Full screen</span><strong id="shortcuts">V &nbsp; / &nbsp; F</strong></div>
    <div class="row"><span>Pause or resume</span><strong>Esc</strong></div>
@@ -303,6 +431,7 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
      <label><input type="radio" name="moveSpeed" value="8"><span>8×</span></label>
     </div>
    </fieldset>
+   <details id="damageOptions"><summary>NPC damage by type</summary><div id="damageTypes"></div></details>
    <button id="fromDev" class="bare"><svg class="icon"><use href="#back"/></svg>Back</button>
   </div>
   <div id="paused" hidden>
@@ -505,7 +634,7 @@ function setup(){
  const fill=add(world,new T.DirectionalLight(0xfff2d6,.62),12,18,24);
  Object.assign(sun.shadow.camera,{left:-23,right:23,top:23,bottom:-23,near:1,far:83});
  sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0003;sun.shadow.normalBias=.021;
- makeTextures();sky();terrain();landscape();camp();meadow();population();settlements();livingWorld();
+ makeTextures();sky();terrain();landscape();camp();meadow();population();settlements();livingWorld();initCombat();
 }
 
 const noiseArr=Float32Array.from({length:65536},()=>rand(-1,1));
@@ -772,7 +901,7 @@ const mapLimit = 500, tileWidth = 48, cell = 1.5, halfGrid = 480;
 const stride = halfGrid * 2 + 1;
 const heights = new Float32Array(stride * stride);
 const valleyTiles = [], nearbyTrunks = [];
-const waterLevel = -2;
+const waterLevel = -2, swimDepth=1.16;
 let lastTile = '', waterTime = {value:0};
 
 function riverX(z) {
@@ -784,7 +913,8 @@ function shoreline(x,z) {
   return min(river,lake);
 }
 function eastRoad(x) {
-  return smooth(24,80,abs(x))*(16*sin(x/59)+6*sin(x/32));
+  const path=smooth(24,80,abs(x))*(16*sin(x/59)+6*sin(x/32));
+  return mix(16,path,smooth(32,54,abs(x-100)));
 }
 function northRoad(z) {
   return 5*smooth(0,12,-z) + smooth(24,90,abs(z))*(23*sin(z/65)+9*sin(z/26));
@@ -823,6 +953,7 @@ function groundColor(x,z,y) {
   color.lerp(C(0x808179),smooth(24,51,y));
   color.lerp(C(0xecefe7),smooth(52,64,y+grain*3));
   color.lerp(C(0xcfb07d),1-smooth(-.6,.01,y));
+  if(y<waterLevel)color.lerp(C(0x23505a),smooth(0,2.1,waterLevel-y));
   color.lerp(C(0xc59b68),1-smooth(1.05,2.88,min(roadDistance(x,z),footpath(x,z))+grain*.5));
   return color.multiplyScalar(shade);
 }
@@ -837,6 +968,8 @@ function makeWater(){
       '#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       
       vec3 location = cameraPosition - (vec4(vViewPosition,0.0)*viewMatrix).xyz;
+      // Clearer water close to the camera reveals fish under the surface.
+      diffuseColor.a=mix(.43,.8,smoothstep(5.,23.,distance(cameraPosition,location)));
       vec2 p = location.xz;
       p += vec2(sin(p.y*.82+seconds*.4),cos(p.x*1.6+p.y*.47+seconds*.7))*.56;
       p.y-=seconds*.52;
@@ -1018,6 +1151,150 @@ function gateSign(x,z,angle,destination){
   pack(gate)
 }
 
+// One reusable instance buffer per model, independent of valley size.
+function detailBatch(name,capacity,build){
+ const model=new T.Group();
+ build(model);pack(model,false);
+ const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ const batch=new T.InstancedMesh(model.children.find(o=>o.isMesh).geometry,material,capacity);
+ batch.name=name;batch.count=0;batch.receiveShadow=true;batch.frustumCulled=false;
+ batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
+ world.add(batch);
+ return batch;
+}
+function shrub(g){
+ ball(g,0x354e21,0,.162,0,.652,.44,.674,rough);
+ for(let i=0;i<9;i++){
+  const a=i*2.4,r=i*.086,x=sin(a)*r,z=cos(a)*r,y=.64-.59*r;
+  ball(g,[0x597733,0x3e622c,0x739133][i%3],x,y,z,.47,.46,.43,smallLeaf);
+  ball(g,i%2?0x8ea33d:0x68852c,x,y+.235,z,.322,.292,.315,smallLeaf);
+  if(i>2)ball(g,0xb5492a,x*1.58,y+.2,z*1.58,.055,.056,.055,smallLeaf);
+ }
+}
+function fern(g){
+ // Each arching frond is a spine with paired, tapered leaflets.
+ for(let i=0;i<8;i++){
+  const a=i*2.4,length=.55+.23*cos(i*4),height=.41+.28*sin(i*3.1+2);
+  const frond=group(g,0,0,0,a);
+  const at=t=>[0,height*(2.94*t-2.27*t*t),length*t];
+  surface(frond,0x789338,1,6,(u,v)=>[(u-.5)*.021,...at(v).slice(1)],false);
+  for(let j=1;j<=7;j++){
+   const t=j/9,[,h,z]=at(t);
+   for(const s of [-1,1]){
+    const width=.183*(1-.73*t);
+    mesh(frond,geo([0,h,z, s*width,h+.037,z+.097,0,h+.016,z+.068],null),
+     j>5?0x9fbb4a:i%2?0x4d8739:0x70a439,0,0,0,false);
+   }
+  }
+ }
+}
+function stones(g){
+ for(let i=0;i<7;i++){
+  const r=.055+i*.024;
+  ball(g,[0x968574,0x756d5c,0xafa796][i%3],sin(i*7)*.5,.018,cos(i*4)*.36,r,r*.61,r*.74,smallLeaf);
+ }
+}
+function reeds(g){
+ for(let i=0;i<12;i++){
+  const h=.68+.54*abs(sin(i*4.4)),x=sin(i*6.9)*.39,z=cos(i*1.55)*.32;
+  const stalk=rod(g,i%2?0x8b9b41:0x607a32,x,h*.5,z,.026,h,.009,3);
+  stalk.rotation.z=.17*sin(i*3.5);
+  if(i%3===0)rod(g,0x764627,x-h*.5*sin(stalk.rotation.z),h,z,.044,.23,.033,5);
+ }
+}
+const nearbyBushes=[];
+function groundDetails(){
+ const batches=[detailBatch('Bushes',384,shrub),detailBatch('Ferns',480,fern),
+  detailBatch('Pebbles',384,stones),detailBatch('Reeds',256,reeds)];
+ const matrix=new T.Matrix4(),scale=V(),shade=C(0xffffff);
+ let lastX=Infinity,lastZ=Infinity;
+ function scatter(p){
+  if(hypot(p.x-lastX,p.z-lastZ)<4)return;
+  lastX=p.x;lastZ=p.z;nearbyBushes.length=0;
+  for(const batch of batches)batch.count=0;
+  // Stable per-cell placement without advancing the world's random stream.
+  const saved=seed;
+  for(let i=floor((p.x-51)/12);i<=floor((p.x+51)/12);i++)
+   for(let j=floor((p.z-51)/12);j<=floor((p.z+51)/12);j++){
+    seed=Math.imul(i+77,73856093)^Math.imul(j+77,19349663);
+    for(let n=0;n<22;n++){
+     const x=i*12+rand(0,12),z=j*12+rand(0,12),angle=rand(0,TAU),size=rand(.54,1.31),roll=rand();
+     const d=hypot(x-p.x,z-p.z);
+     if(d>50||hypot(x,z)<21||clearing(x,z)||footpath(x,z)<2.33||roadDistance(x,z)<2.67)continue;
+     const y=elevation(x,z),woods=noise(x/21,z/21)+.36*smooth(0,200,-x);
+     if(y<waterLevel-.34||y>56)continue;
+     const type=y<waterLevel+.65?3:y>38||roll<.2?2:roll<.68?1:0;
+     if(type<2&&woods<-.19+roll*.21)continue;
+     const batch=batches[type],limit=[48,37,29,44][type];
+     if(batch.count===batch.instanceMatrix.count||d>=limit)continue;
+     const k=size*(type===1?1.32:type===0?.89:1)*(1-smooth(limit-12,limit,d));
+     if(type===0&&d<19)nearbyBushes.push({x,z,r:k*.93});
+     const index=batch.count++;
+     matrix.makeRotationY(angle).scale(scale.set(k,k*(.85+.36*roll),k)).setPosition(x,y-.025,z);
+     batch.setMatrixAt(index,matrix);
+     batch.setColorAt(index,shade.setRGB(.82+.24*roll,.78+.28*size,.71+.31*roll));
+    }
+   }
+  seed=saved;
+  for(const b of batches){
+   b.visible=b.count>0;b.instanceMatrix.needsUpdate=true;
+   if(b.instanceColor)b.instanceColor.needsUpdate=true;
+  }
+ }
+ scatter(hero.body.position);animations.push(()=>scatter(hero.body.position));
+}
+function trout(g){
+ ball(g,0xe6d7a1,0,0,0,.104,.143,.404,rough);
+ ball(g,0x4b726d,0,.059,-.012,.11,.122,.39,rough);
+ for(const s of [-1,1]){
+  ball(g,0xe88951,s*.088,.003,0,.024,.038,.29,smallLeaf);
+  ball(g,0x202621,s*.062,.043,.275,.023,.024,.025,smallLeaf);
+  mesh(g,geo([0,0,-.28,0,s*.188,-.59,0,0,-.52],null),0xb86233);
+  mesh(g,geo([0,0,.14,s*.19,-.09,-.08,0,-.075,-.12],null),0xe08d4f);
+ }
+ mesh(g,geo([0,.09,.13,0,.26,-.12,0,.09,-.24],null),0x6a6952);
+}
+function fishSchools(){
+ const fish=detailBatch('Trout',160,trout),matrix=new T.Matrix4(),scale=V(),tint=C(0xffffff);
+ fish.material.onBeforeCompile=s=>{
+  s.uniforms.seconds=waterTime;
+  s.vertexShader='uniform float seconds;\n'+s.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\ntransformed.x+=.145*smoothstep(.03,.58,-position.z)*sin(11.*seconds+position.z*5.+instanceMatrix[3].z);');
+ };
+ const schools=[];
+ // River shoals follow the channel. The lake also has open-water schools.
+ for(let z=-500;z<=500;z+=9)schools.push([riverX(z),z,true]);
+ for(let z=77;z<=234;z+=11)for(let x=138;x<329;x+=11)
+  if(waterLevel-elevation(x,z)>swimDepth+.34&&abs(x-riverX(z))>6)schools.push([x,z,false]);
+ function swim(t){
+  const p=hero.body.position;
+  fish.count=0;
+  for(const [cx,cz,river] of schools){
+   if((cx-p.x)**2+(cz-p.z)**2>30*30)continue;
+   for(let j=0;j<5;j++){
+    const a=cz*.35+cx*.11+t*(river?.43:.32)+j*.34;
+    const rx=river?.52+.1*j:2.5+.34*j,rz=2.7+.3*j;
+    const z=cz+rz*sin(a),x=(river?riverX(z):cx)+rx*cos(a);
+    const depth=waterLevel-elevation(x,z);
+    if(depth<=swimDepth||fish.count>=fish.instanceMatrix.count)continue;
+    const dz=rz*cos(a),dx=-rx*sin(a)+(river?(riverX(z+.5)-riverX(z-.5))*dz:0);
+    const size=(.78+.32*cos(cx+j*9))*(1-smooth(21,29,hypot(x-p.x,z-p.z)));
+    if(size<.01)continue;
+    const y=waterLevel-.35-.076*j+.072*sin(t*1.5+j);
+    matrix.makeRotationY(atan2(dx,dz)).scale(scale.setScalar(size)).setPosition(x,y,z);
+    fish.setMatrixAt(fish.count,matrix);
+    fish.setColorAt(fish.count++,tint.setHex(j%2?0xffb875:0xd9ffff));
+   }
+  }
+  fish.visible=fish.count>0;
+  if(fish.visible){fish.instanceMatrix.needsUpdate=true;fish.instanceColor.needsUpdate=true}
+ }
+ swim(0);animations.push(swim);
+}
+function valleyDetails(){
+ groundDetails();fishSchools();
+}
+
 const starMat=()=>new T.MeshLambertMaterial({map:assets3.star,side:T.DoubleSide});
 function waveFlag(g,x,y,z,color,w=1.48,h=.5){
  const a=surface(g,cloth(color),14,3,(u,v)=>[u*w,h*(-v*(1-u)-u*.45),0]);
@@ -1068,7 +1345,8 @@ function barrel(g,x,z,s=1){
  rod(b,tim(wood),0,.937,0,.317,.018,.315,16);shadow(b,0,0,1.65,1.65,.67);
  solid(b,0,0,.71*s,.71*s,.92*s,false)
 }
-function pavilion(x,z,rot,w,d,h,shade,main=false){
+const campHomes=new Map();
+function pavilion(x,z,rot,w,d,h,shade,main=false,owner=''){
  const root=group(world,x,0,z,rot),g=group(root),A=w/2,B=d/2,peak=h+(main?2.12:1.75),stone=tim(wood),pole=tim(0x94582f);
  for(let sign of [-1,1]){
   for(let side of [-1,1]){
@@ -1105,14 +1383,15 @@ function pavilion(x,z,rot,w,d,h,shade,main=false){
    beam(g,pole,[0,peak+.04,Z+side*.13],[sign*(A+.26),h-.05,Z+side*.13],.084,.065);
    surface(g,cloth(shade),18,6,(u,v)=>[sign*(A+.04)*u,h-.035+(peak-h+.04)*(1-u)*(1-v)-.097*sin(u*PI)*(1-v),Z+side*.043*sin(u*16)*sin(v*PI)]);
    beam(g,gold,[0,peak-.29,Z+side*.107],[sign*A,h-.06,Z+side*.107],.027);
-   if(main&&side===1){
+   if((main||owner)&&side===1){
     const flap=(u,v)=>{
-     let l=1.39+.61*sin(PI*v*.93);
+     let l=owner?.86+.26*sin(PI*v):1.39+.61*sin(PI*v*.93);
      return [sign*mix(l,A,u),h*(1-v),Z+.069+.067*sin(23*u+3*v)*(.64+.36*cos(TAU*v))]
     };
     surface(g,cloth(0xe7d2ab),24,10,flap);
-    surface(g,cloth(teal),6,10,(u,v)=>{let p=flap(u*.16,v);p[2]+=.017;return p});
-    solid(root,sign*(A+1.46)/2,Z,A-1.46,.16,h)
+    surface(g,cloth(owner?shade:teal),6,10,(u,v)=>{let p=flap(u*.16,v);p[2]+=.017;return p});
+    const opening=owner?.91:1.46;
+    solid(root,sign*(A+opening)/2,Z,A-opening,.16,h)
    }else{
     surface(g,cloth(side===1?shade:0xd9bf93),18,10,(u,v)=>[sign*A*u,h*(1-v),Z+side*(.028+.058*sin(24*u+1.7*v)*sin(PI*v))]);
     if(side===1)beam(g,gold,[sign*.06,0,Z+.107],[sign*.06,h,Z+.107],.027)
@@ -1130,7 +1409,20 @@ function pavilion(x,z,rot,w,d,h,shade,main=false){
  }
  beam(g,pole,[0,peak,-B-.3],[0,peak,B+.3],.089,.091);
  shadow(root,0,0,w*1.72,d*1.72,.76);
- if(!main){
+ if(owner){
+  campHomes.set(owner,{root,base:point(root,0,-.55),angle:rot});
+  solid(root,0,-B,w,.17,h);
+  for(const s of [-1,1]){
+   solid(root,s*A,0,.18,d,h);
+   lamp(g,s*(A-.16),1.66,B+.16,.84);
+  }
+  box(g,tim(0x714832),0,.017,0,w,.034,d);
+  box(g,cloth(shade),-1.31,.16,-.54,1.14,.28,2.14);
+  box(g,cloth(ivory),-1.31,.34,-1.23,.99,.14,.53);
+  solid(root,-1.31,-.54,1.14,2.14,.32,false);
+  crate(g,1.32,-1.18,.79);
+  notice(g,owner,0,h+.25,B+.24);
+ }else if(!main){
   solid(root,0,0,w+.12,d+.12,peak);
   surface(g,0x231e1a,2,2,(u,v)=>[(u-.5)*1.44*v,h*(1-v),B+.126]);
   for(let sign of [-1,1]){
@@ -1262,7 +1554,7 @@ function horse(g,x,c,mane,mark,i){
  }
  ball(b,0x582e19,0,1.725,-.08,.42,.085,.38);
  const gate=point(g,x,2.24);
- horses.push({model:b,stall:g,index:i,legs:horseLegs,original:b.position.clone(),angle:b.rotation.y,gate:{x:gate[0],z:gate[1]}});
+ horses.push({model:b,stall:g,index:i,legs:horseLegs,parked:false,gate:{x:gate[0],z:gate[1]}});
  const neck=group(b,0,1.357,.596);
  form(neck,c,[[-.23,.29,.26],[.019,.319,.4],[.36,.238,.352,.131],[.773,.164,.236,.297],[.889,.12,.17,.398]]);
  for(let j=0;j<12;j++){
@@ -1285,7 +1577,7 @@ function horse(g,x,c,mane,mark,i){
  ball(head,mane,0,.186,.077,.102,.049,.18).rotation.x=.25;
  for(let [y,z,r] of [[.013,.493,.122],[.004,.113,.2]])hoop(head,0x543322,0,y,z,r,.015,1.05);
  const tail=group(b,0,1.559,-.977);ball(tail,mane,0,-.476,-.111,.118,.584,.112).rotation.x=.188;
- shadow(b,0,0,2.1,3.54,.8);solid(b,0,0,1.13,2.57,2.16);
+ shadow(b,0,0,2.1,3.54,.8);
  pack(head);pack(tail);
  const detach=[neck,tail];neck.removeFromParent();tail.removeFromParent();pack(b);b.add(...detach);
  head.removeFromParent();pack(neck);neck.add(head);
@@ -1345,7 +1637,10 @@ function stable(){
   for(let x of [-.24,.24])box(a,0x9d7033,x,0,0,.053,.631,1.285)
  }
  solid(root,4.56,1.67,1.81,1.61,1.3);
- for(let i=0;i<3;i++)interact(root,(i-1)*2.5,2.24,1.98,'Greet '+['Rowan','Pearl','Flint'][i],()=>greetHorse(i));
+ for(const h of horses){
+  h.greeting=interact(root,(h.index-1)*2.5,2.24,1.98,'Greet '+horseNames[h.index],()=>greetHorse(h.index));
+  h.greeting.horse=h;
+ }
  pack(g)
 }
 function board(){
@@ -1445,7 +1740,12 @@ function campfire(){
 function camp(){
  pavilion(-7.35,-5.98,.668,7.14,6.32,2.69,teal,true);
  stable();board();campfire();
- for(let t of [[-11.6,3,1.92,4.56,4.32,2,0x982e27],[11.3,3.41,-1.9,4.62,4.39,1.99,0xb87c2b],[-2.08,-12.63,.163,4.69,4.28,2.07,0x983933],[-7.41,11.27,2.65,4.39,4.58,2,0x385457],[7.28,11.01,-2.56,4.41,4.69,1.93,0x843130]])pavilion(...t);
+ const owners=["Orin","Elowen","Neris","Bryn"];
+ for(let t of [[-11.6,3,1.92,4.56,4.32,2,0x982e27],[11.3,3.41,-1.9,4.62,4.39,1.99,0xb87c2b],[-2.08,-12.63,.163,4.69,4.28,2.07,0x983933],[-7.41,11.27,2.65,4.39,4.58,2,0x385457],[7.28,11.01,-2.56,4.41,4.69,1.93,0x843130]]){
+  const owner=owners.shift();
+  if(owner)t[5]=2.4;
+  pavilion(...t,false,owner);
+ }
  const stuff=group(world);
  for(let [x,z] of [[-7,1],[-8.37,5.97],[5.78,-10.67],[9.2,5.6],[-4.3,12.5],[3.58,-10.45]]){
   barrel(stuff,x,z,rand(.83,1.16));crate(stuff,x+.95,z+.25,.79,.16);crate(stuff,x+.967,z+.26,.565,-.11,.8)
@@ -1514,6 +1814,8 @@ function face(g,kind,skin,hair,color){
   form(g,cloth(color),[[-.153,.179,.146,-.075],[0,.152,.164,-.056],[.13,.14,.147],[.204,.079,.093,-.055],[.245,.02,.025,-.104]]);
   for(let s of [-1,1])cable(g,cloth(color),[[s*.115,-.154,.095],[s*.125,.009,.099],[s*.097,.106,.129],[0,.134,.168]],.041)
  }else{
+  // Keep the hero's hair separate so it can tuck under the helmet.
+  if(!kind)g=g.userData.hair=group(g);
   ball(g,hair,0,.092,-.008,.132,.099,.149);
   for(let j=0;j<20;j++){
    let a=j*2.39,y=.058+.063*cos(a)+.008*sin(j*12.165),r=.103+rand(-.009,.008);
@@ -1536,22 +1838,28 @@ function face(g,kind,skin,hair,color){
   }
  }
 }
-function character(kind,x,z,angle){
- const [color,accent,skin,hair,legs]=[
+function character(kind,x,z,angle,role,dyed){
+ const plain=role&&role!=="guard";
+ const [baseColor,accent,skin,hair,legs]=[
   [0x0e6272,0xcd893c,0xcc8863,0x4c3021,0x372c2e],
   [0x4f386d,0xcba255,0xdd9b76,0xbeb9ac,0x372e42],
   [0x8c2f26,0xcd9651,0x9a5839,0x301c19,0x37313b],
   [0x497134,0xdea655,0xaf7450,0x692f1b,0x553735],
   [0x414055,0x9da4ac,0xd1936d,0x4b2a1e,0x27232c]
- ][kind],leather=0x573122,edge=0x965129,glove=0x43281c,steel=kind===2?0x797e88:0x828997;
+ ][kind],color=dyed||baseColor,leather=0x573122,edge=0x965129,glove=0x43281c,steel=kind===2?0x797e88:0x828997;
  const body=group(world,x,0,z,angle),base=group(body,0,.91,0),chest=group(base),torso=group(chest),head=group(chest,0,.777,.021),parts=[];
+ const gear={leather:[],plate:[],helm:[],greaves:[],arms:[],sword:[],axe:[]};
+ function wearable(parent,id){
+  if(kind)return parent;
+  const g=group(parent);gear[id].push(g);return g;
+ }
  const sh=shadow(body,0,0,1.23,.965,.72);
  form(torso,cloth(color),[[-.143,.261,.189],[.09,.194,.126],[.251,.204,.149],[.452,.275,.173],[.56,.243,.128],[.592,.122,.092]],20);
- form(torso,leather,[[.13,.204,.146],[.246,.212,.154],[.442,.275,.181],[.506,.261,.162],[.548,.23,.139]]);
+ form(wearable(chest,"leather"),leather,[[.13,.204,.146],[.246,.212,.154],[.442,.275,.181],[.506,.261,.162],[.548,.23,.139]]);
  form(torso,edge,[[.101,.209,.154],[.183,.208,.151]]);
  form(torso,0x2d1f1b,[[.057,.222,.16],[.142,.214,.153]]);
  box(torso,accent,0,.105,.163,.134,.073,.018);box(torso,leather,0,.105,.179,.094,.045,.021);
- const strap=group(torso,0,.324,.172);strap.rotation.z=.764;
+ const strap=group(kind?torso:wearable(chest,'leather'),0,.324,.172);strap.rotation.z=.764;
  box(strap,0x3a2116,0,0,0,.079,.545,.031);box(strap,accent,0,.032,.015,.083,.061,.014);
  for(let i=0;i<5;i++)ball(strap,brass,0,.104+i*.03,.016,.008);
  rod(torso,skin,0,.61,.006,.083,.18,.082);
@@ -1571,9 +1879,18 @@ function character(kind,x,z,angle){
   form(torso,accent,[[end+.018,.367,.24,-.04],[end+.041,.362,.238,-.04]],24,.07)
  }
  face(head,kind,skin,hair,color);
+ if(role==='farmer'){
+  rod(head,0xd4a15b,0,.16,0,.32,.045,.29,15);
+  rod(head,0xb87e39,0,.24,0,.171,.16,.098,15);
+ }else if(role==='shopkeeper'){
+  box(torso,cloth(0xc8a478),0,.18,.189,.37,.63,.039);
+  box(torso,leather,0,.11,.214,.4,.053,.025);
+ }
+ if(!kind)pack(head.userData.hair);
  pack(torso);pack(head);
  const capeMat=kind===0?starMat():mat(cloth(color)),len=[1.019,1.224,.85,.66,.923][kind];
  const cape=surface(chest,capeMat,20,19,(u,v)=>[u,.573-v*len,0]);
+ if(plain)cape.visible=false;
  const cp=cape.geometry.attributes.position;
  function drape(t,speed,step){
   for(let j=0,k=0;j<=19;j++)for(let i=0;i<=20;i++,k++){
@@ -1593,13 +1910,19 @@ function character(kind,x,z,angle){
   form(b,leather,[[-.391,.065,.067],[-.308,.061,.076],[-.143,.091,.092],[-.063,.09,.095],[.003,.075,.079]]);
   rod(b,edge,0,-.112,0,.099,.071,.108);
   rod(b,0x2e1f19,0,-.301,0,.074,.036,.08);
-  ball(b,steel,0,-.019,.067,.081,.101,.038);ball(b,brass,0,-.018,.101,.023,.024,.01);
+  const knee=kind?b:wearable(shin,'greaves');
+  ball(knee,steel,0,-.019,.067,.081,.101,.038);ball(knee,brass,0,-.018,.101,.023,.024,.01);
+  if(!kind){
+   form(knee,metal(steel),[[-.32,.088,.08,.019],[-.139,.106,.114,.021],[-.056,.118,.098,.019]]);
+   rod(knee,brass,0,-.307,.018,.091,.022,.091,10);
+  }
   ball(foot,glove,0,-.021,.053,.08,.079,.152);
   box(foot,0x2e1b14,0,-.073,.056,.15,.043,.251);
   form(u,cloth(legs),[[-.328,.07,.07],[-.229,.083,.086],[-.077,.104,.104],[.017,.09,.09]]);
-  for(let v=0;v<3;v++){
+  const shoulder=kind?u:wearable(upper,'arms');
+  if(!plain)for(let v=0;v<3;v++){
    let y=-.143+v*.061,r=.124-.008*v;
-   let plate=group(u,s*(.033-.007*v),y,0);plate.rotation.z=.235*s;
+   let plate=group(shoulder,s*(.033-.007*v),y,0);plate.rotation.z=.235*s;
    form(plate,kind===1||kind===3?leather:metal(steel),[[0,r,.134],[.062,r*.97,.129],[.11,r*.69,.086],[.125,r*.37,.048]],12);
    form(plate,accent,[[0,r+.007,.138],[.02,r+.007,.138]],12);
    ball(plate,gold,s*r,.035,0,.014);
@@ -1624,8 +1947,24 @@ function character(kind,x,z,angle){
   glow(staff,0,1.048,0,0x47dcff,.59,.79);pack(staff);
   animations.push(()=>staff.rotation.x=-(parts[1].upper.rotation.x+parts[1].lower.rotation.x+chest.rotation.x))
  }
+ let hoe;
+ if(role==='guard'){
+  const spear=group(parts[1].lower,0,-.32,.08);
+  rod(spear,tim(oak),0,.41,0,.026,2.02,.024,7);
+  rod(spear,metal(0xb9c6d0),0,1.57,0,.088,.34,.003,5);
+  pack(spear);
+  animations.push(()=>spear.rotation.x=-(parts[1].upper.rotation.x+parts[1].lower.rotation.x+chest.rotation.x));
+ }
+ if(role==='farmer'){
+  hoe=group(parts[1].lower,0,-.32,.08);
+  rod(hoe,tim(oak),0,0,0,.025,1.34,.026,7);
+  box(hoe,iron,0,-.64,.077,.21,.038,.19);
+  pack(hoe);
+ }
+ const rig={base,chest,parts,head};
+ if(!kind)makeGear(gear,wearable,rig);
  let step=0,pace=0;
- function animate(t,dt,dist,speed){
+ function animate(t,dt,dist,speed,working=false){
   const running=clamp((speed-2.57)/2.34,0,1),k=1-exp(-dt*13);
   pace=mix(pace,clamp(speed/1.49,0,1),k);let old=step;
   step+=dist*TAU/(1.59+.72*running);
@@ -1689,9 +2028,19 @@ function character(kind,x,z,angle){
     }
    }
   }
-  drape(t,pace*(.71+.29*running),step)
+  if(role==='guard'){
+   parts[1].upper.rotation.x=-.19;parts[1].lower.rotation.x=-.93;
+  }
+  if(role==='farmer'){
+   const stroke=working?.5+.5*sin(t*3.1):0;
+   chest.rotation.x+=stroke*.49;
+   parts[1].upper.rotation.x=-.44-stroke*.35;
+   parts[1].lower.rotation.x=-.72+stroke*.56;
+   hoe.rotation.x=1.52-stroke*.64;
+  }
+  if(!plain)drape(t,pace*(.71+.29*running),step)
  }
- animate(0,0,0,0);return {body,animate,kind}
+ animate(0,0,0,0);return {body,animate,kind,rig,gear}
 }
 const campSpawn = {x:-.96, z:9.85, facing:PI};
 function population(){
@@ -1701,15 +2050,24 @@ function population(){
   ['Orin','Warlock',.929,[[-4.12,-1.34],[-3.61,-2.16],[-2.63,-4.47],[.54,-4.97],[3.75,-3.23],[4.02,-.86],[2.67,1.16],[.61,3.54],[-2.49,3.26],[-4.34,2.77]]],
   ['Bryn','Knight',1.18,[[2.71,1.68],[1.07,3.41],[-3.23,3.44],[-5.34,5.63],[-3.43,7.63],[.11,7.35],[3.62,5.74],[4.43,4.14]]],
   ['Elowen','Ranger',1.04,[[4.68,-2.74],[3.21,-.57],[5.41,.84],[7.57,.14],[6.79,-2.71],[4.41,-4.14]]],
-  ['Neris','Rogue',.989,[[-.12,-5.24],[-3.36,-4.49],[-3.56,-2.58],[-1.53,-1.79],[1.63,-1.77],[.76,-4.69],[2.02,-6.27],[.71,-8.16],[-1.27,-7.41]]]
+  ['Neris','Rogue',.989,[[-.12,-5.24],[-3.36,-4.49],[-3.56,-2.58],[-1.53,-1.79],[2.62,-1.31],[.76,-4.69],[2.02,-6.27],[.71,-8.16],[-1.27,-7.41]]]
  ];
  paths.forEach(([name,job,speed,route],i)=>{
   let npc=character(i+1,...route[0],atan2(route[1][0]-route[0][0],route[1][1]-route[0][1]));npc.body.scale.setScalar([1.019,1.039,.952,.977][i]);
-  npcs.push(Object.assign(npc,{route,speed,name,job,index:1,wait:2.1*i}))
+  const tent=campHomes.get(name);
+  resident(npc,name,job,'camp',tent.base,route,speed,tent.angle);
  })
 }
 function updateCrowd(dt){
  for(const a of npcs){
+  if(a.vitals?.downUntil>time)continue;
+  if(a.vitals?.counter&&a.rig){
+   const p=a.body.position,h=hero.body.position;
+   turn(a.body,h.x-p.x,h.z-p.z,dt);
+   a.animate(time,dt,0,0);
+   continue;
+  }
+  if(a.role){updateResident(a,dt);continue}
   const p=a.body.position,[x,z]=a.route[a.index],d=hypot(x-p.x,z-p.z),near=p.distanceTo(hero.body.position)<(a.pet?1.7:1.25);
   if(a.line){
    a.body.visible=p.distanceTo(hero.body.position)<86;
@@ -1802,7 +2160,7 @@ function campCat(){
   reply=time;cat.wait=2.3;
   sound.meow();displayMessage('Luzia','Meow!',1.8);
  }
- function animate(t,dt,dist,speed){
+ function animate(t,dt,dist,speed,working=false){
   const age=t-reply,p=hero.body.position,near=body.position.distanceTo(p)<2.16;
   if(age<1.8&&near)turn(body,p.x-body.position.x,p.z-body.position.z,dt);
   stride+=dist*12;
@@ -1816,9 +2174,150 @@ function campCat(){
  npcs.push(cat);
 }
 
+// Plan routes in half-metre cells, then remove turns wherever a straight
+// walk clears the actual rotated walls. Each district shares its grid.
+function segmentHits(b,x,z,u,v,margin){
+ const a=(x-b.x)*b.c-(z-b.z)*b.s,k=(x-b.x)*b.s+(z-b.z)*b.c;
+ const dx=(u-x)*b.c-(v-z)*b.s||1e-10,dz=(u-x)*b.s+(v-z)*b.c||1e-10;
+ const w=b.w+margin,d=b.d+margin;
+ const l=(-w-a)/dx,r=(w-a)/dx,t=(-d-k)/dz,f=(d-k)/dz;
+ return max(0,min(l,r),min(t,f))<=min(1,max(l,r),max(t,f));
+}
+const districts={
+ camp:{x:0,z:0,r:16},village:{x:100,z:16,r:35},farm:{x:30,z:180,r:20}
+};
+function streets(area){
+ if(area.grid)return area.grid;
+ const size=4*area.r+1,count=size*size;
+ const index=(x,z)=>round((x-area.x+area.r)*2)+size*round((z-area.z+area.r)*2);
+ const coords=i=>[area.x-area.r+(i%size)*.5,area.z-area.r+floor(i/size)*.5];
+ const walls=solids.filter(b=>abs(b.x-area.x)<area.r+9&&abs(b.z-area.z)<area.r+9);
+ const blocked=new Uint8Array(count);
+ for(let i=0;i<count;i++){
+  const [x,z]=coords(i);
+  blocked[i]=i<size||i>=count-size||i%size===0||i%size===size-1||walls.some(b=>within(b,x,z,.37));
+ }
+ function path(start,end){
+  const clear=(a,b)=>!walls.some(w=>segmentHits(w,...a,...b,.31));
+  if(clear(start,end))return [end];
+  function nearest(p){
+   const i=index(...p);
+   for(const j of [i,i+1,i-1,i+size,i-size,i+size+1,i-size-1,i+size-1,i-size+1])
+    if(!blocked[j]&&clear(p,coords(j)))return j;
+   return -1;
+  }
+  const first=nearest(start),last=nearest(end);
+  if(first<0||last<0)return [];
+  const prev=new Int32Array(count).fill(-1),q=[first];
+  prev[first]=first;
+  for(let i=0;i<q.length&&prev[last]<0;i++){
+   const j=q[i];
+   for(const next of [j+1,j-1,j+size,j-size]){
+    if(blocked[next]||prev[next]!==-1)continue;
+    prev[next]=j;q.push(next);
+   }
+  }
+  if(prev[last]===-1)return [];
+  const route=[end];
+  let anchor=end;
+  for(let j=last;;j=prev[j]){
+   const next=j===first?start:coords(prev[j]);
+   if(!clear(anchor,next)){anchor=coords(j);route.push(anchor)}
+   if(j===first)break;
+  }
+  return route.reverse();
+ }
+ return area.grid={path};
+}
+const shifts={
+ camp:{stay:[7,16],stops:[3,6]},
+ shopkeeper:{stay:[42,78],stops:[1,2]},
+ guard:{stay:[38,67],stops:[1,2]},
+ farmer:{stay:[29,55],stops:[1,2]},
+ civilian:{stay:[13,28],stops:[2,4]}
+};
+function resident(npc,name,job,role,base,patrol,speed,angle=0,line=''){
+ const camp=role==='camp',area=camp?districts.camp:role==='farmer'?districts.farm:districts.village;
+ const shift=shifts[role];
+ npc.body.position.y=elevation(npc.body.position.x,npc.body.position.z);
+ npcs.push(Object.assign(npc,{name,job,role,base,patrol,speed,angle,line,area,
+  state:camp?'roaming':'home',wait:camp?rand(0,3):rand(3,shift.stay[1]),
+  stops:camp?floor(rand(1,5)):0,path:[],last:camp?0:-1}));
+}
+function updateResident(a,dt){
+ const p=a.body.position,player=hero.body.position,dist=p.distanceTo(player);
+ a.body.visible=dist<73;
+ const shift=shifts[a.role];
+ let moved=0;
+ if(dist<1.38&&a.body.visible){
+  turn(a.body,player.x-p.x,player.z-p.z,dt);
+ }else if(a.wait>0){
+  a.wait-=dt;
+  if(a.state==='home')turn(a.body,sin(a.angle),cos(a.angle),dt);
+ }else{
+  if(!a.path.length){
+   // The two guards at each gate alternate patrols.
+   if(a.role==='guard'&&a.state==='home'&&npcs.some(b=>b!==a&&b.role==='guard'&&b.base[0]===a.base[0]&&b.state!=='home')){
+    a.wait=rand(6,12);return;
+   }
+   if(a.state==='home')a.stops=floor(rand(shift.stops[0],shift.stops[1]+1));
+   let target=a.base;
+   if(a.stops>0){
+    a.state='roaming';a.stops--;
+    a.last=(a.last+1+floor(rand(0,a.patrol.length-1)))%a.patrol.length;
+    target=a.patrol[a.last];
+   }else a.state='returning';
+   a.path=streets(a.area).path([p.x,p.z],target);
+   if(!a.path.length){a.wait=2;return}
+  }
+  const [x,z]=a.path[0],dx=x-p.x,dz=z-p.z,d=hypot(dx,dz);
+  moved=min(a.speed*dt,d);
+  if(d>.001){
+   turn(a.body,dx,dz,dt);
+   p.x+=dx*moved/d;p.z+=dz*moved/d;
+   p.y=elevation(p.x,p.z);
+  }
+  if(d<=moved+.001){
+   a.path.shift();
+   if(!a.path.length){
+    if(a.state==='returning'){
+     a.state='home';a.wait=rand(...shift.stay);
+    }else a.wait=rand(1.2,4.3);
+   }
+  }
+ }
+ if(a.body.visible)a.animate(time,dt,moved,moved/dt,a.role==='farmer'&&a.state==='home'&&dist>1.38);
+}
+function residents(){
+ const market=[[95,17],[101,15],[104,17],[98,23]];
+ const west=[[81,16],[86,18],[90,16],[93,13]];
+ const east=[[119,16],[114,17],[110,15],[107,18]];
+ const locals=[
+  ['Mira','Innkeeper','shopkeeper',[91.25,4.42],[[92,12],...market],0,'The Copper Hart has fresh bread on the table.',0x923934],
+  ['Garrick','Smith','shopkeeper',[107.45,4.52],east,0,'Listen for the hammer near the slate roof.',0x344953],
+  ['Sela','Cloth merchant','shopkeeper',[116.6,5],east,0,'The blue wool is dyed with woad.',0x523d87],
+  ['Oren','Baker','shopkeeper',[122,27],east,PI,'The ovens are hot before first light.',0xc68236],
+  ['Dain','Guard','guard',[68,13.7],west,-PI/2,'I keep watch on the road to Highvale.',0x842730],
+  ['Edda','Guard','guard',[132,13.7],east,PI/2,'The river is east of here.',0x842730],
+  ['Tobin','Guard','guard',[68,18.3],west,-PI/2,'This is the west gate of Alderwick.',0x842730],
+  ['Rhea','Guard','guard',[132,18.3],east,PI/2,'The road east follows the riverbank.',0x842730],
+  ['Ada','Civilian','civilian',[91,27],west,PI,'Rose Cottage is just across the square.',0xa04253],
+  ['Hale','Civilian','civilian',[109,27],market,PI,'I live at Oak Cottage.',0x557c67],
+  ['Perrin','Civilian','civilian',[80,26],west,PI,'Reed End could use some fresh thatch.',0x77523e],
+  ['Wren','Civilian','civilian',[100,-7],market,0,'You can see both roads from the hall.',0x453783],
+  ['Linn','Farmer','farmer',[23,184],[[25,175],[29,177],[30,186]],0,'The wheat is nearly ready to cut.',0x567035],
+  ['Bran','Farmer','farmer',[38,189],[[30,181],[36,176],[30,193]],PI,'The pumpkins need good sunlight.',0x91502b]
+ ];
+ for(const [name,job,role,base,patrol,angle,line,color] of locals){
+  const kind=role==='guard'?2:role==='civilian'&&name!=='Wren'?4:3;
+  const npc=character(kind,...base,angle,role,color);
+  resident(npc,name,job,role,base,patrol,1.14,angle,line);
+ }
+}
+
 // Centred clearings with blended banks, in map metres. Local +Z faces the entrance.
 const sites=[
- {name:'Alderwick',x:100,z:16,r:25,build:village},
+ {name:'Alderwick',x:100,z:16,r:36,build:village},
  {name:'Sunfield Farm',x:30,z:180,r:26,build:farm},
  {name:'Ivyfall Ruins',x:-180,z:-14,r:19,build:ruins},
  {name:'Frostvein',x:-23,z:-220,r:17,build:cavern},
@@ -1867,7 +2366,11 @@ function notice(g,name,x,y,z){
 }
 function cottage(root,x,z,angle,name,roof,job){
  const g=group(root,x,0,z,angle);
- const plaster=job==='smith'?0xada491:0xecd5a4;
+ const plaster=job==='smith'?0x99978c:name==='Rose Cottage'?0xe1a18a:name==='Oak Cottage'?0xc9bd91:0xecd5a4;
+ if(job==='smith'||job==='inn'){
+  for(const s of [-1,1])for(let row=0;row<(job==='smith'?4:2);row++)
+   for(let j=0;j<4;j++)box(g,(row+j)%2?0x918577:0x756e69,s*(1.55+j*.69),.15+row*.28,3.66,.67,.26,.12);
+ }
  const [cx,cz]=point(g,0,0);
  shelters.push({x:cx,z:cz,c:cos(angle),s:sin(angle),w:4,d:3.55,name});
  box(g,tim(0x96623e),0,.014,0,8,.028,7);
@@ -1885,6 +2388,9 @@ function cottage(root,x,z,angle,name,roof,job){
   box(g,walnut,wx,1.94,3.65,1.49,1.65,.18);
   for(const a of [-1,1])for(const b of [-1,1])
    box(g,0xffc56c,wx+a*.32,1.94+b*.36,3.75,.56,.63,.05);
+  if(job==='smith'){
+   for(let i=-2;i<=2;i++)box(g,iron,wx+i*.24,1.92,3.81,.045,1.54,.06);
+  }
   box(g,tim(oak),wx,1.09,3.82,1.8,.15,.49);
   for(let i=0;i<9;i++)ball(g,pick([0x557c38,0xce4242,0xf5bd47]),wx+rand(-.74,.74),1.25,3.87,.13,.14,.12,rough);
   surface(g,plaster,1,1,(u,v)=>[(u-.5)*8*(1-v),3.6+v*2.81,side*3.5]);
@@ -1931,6 +2437,13 @@ function cottage(root,x,z,angle,name,roof,job){
  }
 }
 function village(g){
+ fortify(g);
+ hall(g,-20,-10,0,'Westwatch',3.3,3.2,'tower');
+ hall(g,20,-11,0,'The Gilded Loom',5.9,4.4,'merchant');
+ hall(g,-20,10,PI,'Reed End',2.85,2.7,'hut');
+ hall(g,20,11,PI,'Mill Lane Bakery',4.4,3.4,'baker');
+ hall(g,0,-23,0,'Alder Hall',6.6,4.2,'manor');
+ hall(g,0,23,PI,'Old Byre',3.45,3.9,'barn');
  cottage(g,-8,-10,0,'The Copper Hart',0x943c2c,'inn');
  cottage(g,8,-10,0,'The Forge',0x455462,'smith');
  cottage(g,-9,11,PI,'Rose Cottage',0x37645a);
@@ -2052,26 +2565,17 @@ function cavern(g,s){
 
 // Short spurs from the roads to the entrances.
 function footpath(x,z){
- if(abs(x-100)<16 && abs(z-16)<10)
-  return min(abs(abs(x-100)-8.5),hypot((x-100)*.53,z-16)-2);
+ if(abs(x-100)<29 && abs(z-16)<26){
+  const u=abs(x-100),v=abs(z-16);
+  return min(u,v<9?min(abs(u-8.5),abs(u-20),v*.8):20,
+   abs(u-14.5),v>12&&u<15?abs(v-17):20,hypot(u*.53,v)-2);
+ }
  if(x>9&&x<42&&z>169&&z<202)
   return min(abs(z-175),abs(x-30),z<175?abs(x-25):10);
  if(abs(x+180)<6&&z>=-20&&z<2)return abs(x+180)-.6;
  if(x>=-23&&x<=northRoad(z)&&abs(z+207)<4)return abs(z+207);
  if(abs(x+320)<3&&z>=-30&&z<eastRoad(x))return abs(x+320);
  return 20;
-}
-function residents(){
- const locals=[
-  ['Mira','Innkeeper',4,[[92,11],[92,14],[97,15],[94,12]],'The Copper Hart is the red-roofed inn. There’s bread on the table.'],
-  ['Garrick','Smith',2,[[108,11],[108,15],[111,17],[112,12]],'Follow the west road past camp to the old stone arch.'],
-  ['Linn','Grower',3,[[30,176],[30,193],[30,180],[26,175]],'The lane between the fields leads back to the farmhouse.']
- ];
- for(const [name,job,kind,route,line] of locals){
-  const npc=character(kind,...route[0],0);
-  npc.body.position.y=elevation(...route[0]);
-  npcs.push(Object.assign(npc,{name,job,route,line,index:1,speed:.91,wait:1}));
- }
 }
 function hearthRoom(g,smith){
  const accent=smith?0x234663:0x8c3328;
@@ -2103,51 +2607,414 @@ function hearthRoom(g,smith){
  glow(g,1.17,2.19,-3,0xff9633,2.4,.33);
 }
 
+// Half spans are shared by the walls, door, roof and shelter bounds.
+function hall(root,x,z,angle,name,w,d,style){
+ const g=group(root,x,0,z,angle),[cx,cz]=point(g,0,0);
+ const tower=style==='tower',rich=style==='merchant'||style==='manor';
+ const worn=style==='barn'||style==='hut',bakery=style==='baker';
+ const h=tower?8.6:rich?6.55:worn?2.95:3.85;
+ const wall=tower?0x696963:rich?0xefd9a5:bakery?0xd89a71:tim(0x796049);
+ const frame=tim(worn?0x514436:0x472722);
+ const roof=rich?0x344962:bakery?0x9c422b:0xa27b40;
+ shelters.push({x:cx,z:cz,c:cos(angle),s:sin(angle),w,d,name});
+ box(g,rich?limestone:tim(0x845d40),0,.012,0,w*2,.024,d*2);
+ fixture(g,wall,0,h/2,-d,2*w,h,.24);
+ box(g,wall,0,(h+2.8)/2,d,2*w,h-2.8,.24);
+ box(g,frame,0,2.85,d,2*w+.42,.29,.45);
+ box(g,walnut,0,3.32,0,2*w,.18,2*d);
+ const stone=[0x88847b,0x948e80,0x81796e,0x736f69];
+ function masonry(parent,span,rows,y0){
+  const n=Math.ceil(span/1.05);
+  for(let j=0;j<rows;j++){
+   const count=n+j%2,b=span/count;
+   for(let k=0;k<count;k++)box(parent,stone[(7*k+j*3)%4],(k+.5)*b-span/2,y0+.205+j*.42,0,b-.024,.393,.14);
+  }
+ }
+ function pane(parent,u,y,depth){
+  box(parent,frame,u,y,depth,1.2,1.56,.16);
+  for(const i of [-1,1])for(const j of [-1,1])
+   box(parent,rich?0xffdc83:0xc38b44,u+i*.259,y+j*.338,depth+.093,.441,.59,.04);
+  box(parent,rich?brass:oak,u,y-.84,depth,1.46,.13,.36);
+  if(rich)for(const i of [-1,1])box(parent,teal,u+i*.87,y,depth,.43,1.52,.11);
+ }
+ for(const s of [-1,1]){
+  fixture(g,wall,s*w,h/2,0,.24,h,2*d);
+  fixture(g,wall,s*(w+1.12)/2,1.4,d,w-1.12,2.8,.24);
+  const end=group(g,s*w,0,0,s*PI/2);
+  const face=group(g,0,0,s*d,s===1?0:PI);
+  for(const part of [end,face]){
+   const a=part===end?d:w;
+   for(const i of [-1,1])box(part,frame,i*a,h/2,0,.28,h+.14,.36);
+   if(worn){
+    for(let i=0;i<Math.floor(h/.26);i++){
+     const span=part===face&&s===1?a-1.14:a;
+     for(const side of [-1,1]){
+      const length=span-.04-.14*abs(sin(i*3.4));
+      box(part,tim([0x967555,0x6a543f,0x847055][i%3]),side*(a-span/2),.15+i*.26,.147,length,.236,.09).rotation.z=.024*sin(i*4);
+     }
+    }
+    beam(part,frame,[-a,.25,.22],[part===face&&s===1?-1.26:a,h-.3,.22],.18,.12,4);
+   }else{
+    if(part===face&&s===1){
+     for(const side of [-1,1])masonry(group(part,side*(w+1.12)/2,0,.147),w-1.12,tower?7:2,0);
+     if(tower)masonry(group(part,0,0,.147),2*w,13,2.94);
+    }else masonry(group(part,0,0,.147),a*2,tower?20:2,0);
+    if(!tower){
+     box(part,frame,0,h-.12,.15,2*a,.24,.25);
+     if(part===end)pane(part,0,1.8,.21);
+     if(rich){
+      box(part,frame,0,3.45,.15,2*a,.36,.33);
+      for(const i of [-1,1]){
+       beam(part,frame,[i*a,3.6,.19],[i*(a-1.5),6.4,.19],.19,.15,4);
+       pane(part,i*a*.45,4.97,.23);
+      }
+     }
+    }else{
+     for(let i=-1;i<=1;i++)box(part,0x2d2726,i*a*.56,5.9,.231,.22,1.46,.08);
+     box(part,limestone,0,h,.18,2*a+.68,.48,.66);
+     for(let j=-3;j<=3;j++)box(part,stone[1],j*a/3,h+.63,.13,.63,.94,.62);
+    }
+   }
+  }
+  box(g,frame,1.12*s,1.4,d,.17,2.84,.46);
+  if(rich||bakery)pane(g,s*(w+1)/2,1.81,d+.24);
+  if(!tower){
+   const rise=worn?2.72:3.14;
+   surface(g,wall,1,1,(u,v)=>[(u-.5)*2*w*(1-v),h+rise*v,s*d]);
+   const tilt=Math.atan2(rise,w);
+   const slope=group(g,0,h+rise,0);slope.rotation.z=-s*tilt;
+   const length=hypot(w,rise)+.62;
+   for(let j=0;j<16;j++){
+    const u=j/16;
+    box(slope,tim(roof+(j%2?0x0b0905:0)),s*(u+.04)*length,-.08*u,0,length/16+.13,worn?.36:.18,2*d+1.06).rotation.z=-s*.065;
+   }
+   if(worn)for(let j=-18;j<=18;j++)
+    box(slope,tim(j%2?0xb69654:0x927039),s*length,-.14,j*(d+.45)/18,.37+.26*sin(j*9),.33,.16);
+   beam(g,frame,[0,h+rise+.12,d+.57],[s*(w+.55),h-.34,d+.57],.22,.25,4);
+   if(rich)box(g,brass,s*(w-.2),h-.56,d+.22,.15,1.1,.1);
+  }
+ }
+ if(tower)box(g,limestone,0,h,0,w*2,.4,d*2);
+ else{
+  const side=w*.64;
+  box(g,limestone,side,h+1,-1,.91,4.3,.94);
+  box(g,iron,side,h+3.16,-1,1.12,.23,1.13);
+ }
+ if(rich){
+  box(g,teal,0,4.92,d+.22,1.68,2.52,.1);
+  hoop(g,brass,0,5,d+.32,.53,.066);
+  box(g,brass,0,5,d+.31,.61,.61,.09).rotation.z=PI/4;
+  box(g,cloth(0x803635),0,.037,0,2.4,.025,2*d);
+  for(const i of [-1,1])box(g,cloth(gold),i*1.07,.052,0,.05,.01,2*d);
+ }
+ frontage(g,w,d,style);
+ const awning=bakery||style==='merchant';
+ notice(g,name,0,worn?2.62:awning?2.56:3.13,d+(awning?2.35:.36));
+ lamp(g,1.22,2.02,d+.52);
+ shadow(g,0,0,w*2.7,d*2.8,.87,.03);
+ if(bakery||style==='merchant'){
+  fixture(g,tim(oak),-w+.98,.51,0,1.22,1.02,2*d-2);
+  for(let j=0;j<9;j++){
+   const v=(j-4)*.52;
+   if(bakery)ball(g,0xe29d4a,-w+.98,1.22,v,.41,.19,.22,rough);
+   else box(g,cloth([0x25736e,0x8e3038,0xbd8844][j%3]),-w+1,1.19,v,.98,.3,.49);
+  }
+ }else{
+  fixture(g,walnut,-w+.83,.31,-.2,1.25,.62,2.33);
+  box(g,cloth(rich?teal:0x917455),-w+.83,.68,-.2,1.25,.16,2.32);
+  box(g,cloth(ivory),-w+.83,.81,-1,1.12,.17,.48);
+ }
+ barrel(g,w-.86,-d+1);
+ crate(g,w-1,d-1,.85);
+}
+
+// Street-facing details stay outside the central walking aisle.
+function frontage(g,w,d,style){
+ const face=group(g,0,0,d+.31);
+ if(style==='baker'||style==='merchant'){
+  const n=style==='baker'?13:17,clothColor=style==='baker'?0xa43822:0x146062;
+  for(let i=0;i<n;i++){
+   const x=(i-(n-1)/2)*.58,c=cloth(i%2?ivory:clothColor);
+   box(face,c,x,3.19,.94,.59,.071,2.1).rotation.x=.31;
+   ball(face,c,x,2.86,1.93,.297,.26,.055,rough);
+  }
+  for(const s of [-1,1]){
+   const x=s*(w-.92);
+   beam(face,walnut,[x,1.99,0],[x,2.91,1.9],.105,.105,4);
+   box(face,tim(oak),x,1.05,.21,1.52,.21,.53);
+   for(let j=0;j<7;j++){
+    const u=x-.59+.195*j;
+    if(style==='baker')ball(face,0xdb8d3c,u,1.24,.23,.12,.099,.2,rough);
+    else box(face,cloth([0x923041,0xe3aa38,0x116663][j%3]),u,1.28,.21,.18,.23,.34);
+   }
+  }
+ }else if(style==='manor'){
+  box(face,limestone,0,3.49,.56,7.9,.26,1.67);
+  box(face,walnut,0,4.46,1.29,7.85,.126,.14);
+  for(let i=-12;i<=12;i++)box(face,i%3?walnut:brass,i*.31,4,1.29,.083,.9,.085);
+  for(const s of [-1,1]){
+   beam(face,walnut,[3.49*s,2.48,0],[3.49*s,3.43,1.26],.21,.21,4);
+   box(face,cloth(0x7d1b32),s*5.73,3.81,.062,.88,4.17,.094);
+   for(const y of [2.02,5.63])box(face,brass,s*5.73,y,.13,.86,.091,.065);
+   box(face,brass,s*5.73,3.77,.129,.45,.45,.065).rotation.z=PI/4;
+  }
+ }else if(style==='tower'){
+  for(const s of [-1,1]){
+   box(face,cloth(0x74202b),s*2.15,4.65,.06,1.06,3.19,.12);
+   box(face,brass,s*2.15,4.73,.15,.61,.61,.065).rotation.z=PI/4;
+  }
+ }else{
+  const side=style==='hut'?1:-1;
+  box(face,0x28231d,side*2,1.61,0,1.18,1.04,.09);
+  for(let i=-1;i<=1;i++)box(face,tim(i?0x67432a:0x8c6b45),side*2,1.6+i*.29,.115+i*.035,1.44,.19,.076).rotation.z=i*.22+.15;
+  for(let i=0;i<19;i++){
+   const x=(i%2?1:-1)*(1.36+(w-1.42)*abs(sin(i*1.6)));
+   ball(face,i%3?0x486136:0x687541,x,.05,.024,.22,.11+.17*abs(cos(i)),.19,rough);
+  }
+  for(let i=0;i<5;i++){
+   const q=group(face,-side*(w-.25),2.86,.05);
+   const length=.53+.43*sin(i*3.1);
+   beam(q,0x415833,[i*.1,0,0],[i*.1,-length,0],.024);
+   for(let j=0;j<5;j++)ball(q,0x567439,i*.1+.048*sin(j*4),-length*j/5,.04,.113,.09,.069,rough);
+  }
+ }
+}
+
+// An octagonal palisade leaves the east and west road open for riders.
+const wallRuns=[
+ [-30,3.3,-30,16],[-30,16,-16,30],[-16,30,16,30],[16,30,30,16],[30,16,30,3.3]
+];
+function fortify(g){
+ for(const s of [-1,1]){
+  for(const [x,z,u,v] of wallRuns){
+   const length=hypot(u-x,v-z),count=Math.ceil(length/.39);
+   const wall=group(g,(x+u)/2,0,s*(z+v)/2,-atan2(s*(v-z),u-x));
+   solid(wall,0,0,length+.18,.67,4.35);
+   box(wall,0x645e52,0,.37,0,length+.21,1.22,.91);
+   for(let j=0;j<count;j++){
+    const a=length*((j+.5)/count-.5),h=3.82+.13*sin(45*j+length);
+    const c=tim([0x70472e,0x855536,0x633f2c,0x76472b][j%4]);
+    rod(wall,c,a,(h+.63)/2,0,.238,h-.63,.22,7);
+    rod(wall,tim(0xb38254),a,h+.211,0,.218,.44,.017,7);
+   }
+   for(const face of [-1,1]){
+    for(const y of [1.32,3.24])box(wall,walnut,0,y,face*.232,length,.21,.15);
+    for(let k=0;k<Math.ceil(length/3);k++)
+     box(wall,tim(0x482d23),k*3-length/2+.24,1.85,face*.32,.24,3.66,.25);
+   }
+  }
+  const gate=group(g,s*30,0,0,s*PI/2);
+  for(const side of [-1,1]){
+   const tower=group(gate,side*4.86,0,0);
+   solid(tower,0,0,3.38,3.96,8.35);
+   box(tower,0x6c655b,0,2.95,0,3.27,6.1,3.92);
+   for(const face of [-1,1]){
+    for(let row=0;row<12;row++){
+     for(let j=0;j<4;j++){
+      const c=[0x96897a,0x8c8275,0xa99d8b,0x8c8479][(row*3+j)%4];
+      box(tower,c,(j-1.5)*.81,.25+.49*row,face*1.98,.792,.46,.13);
+     }
+    }
+    box(tower,0x29251f,0,4.66,face*2.06,.22,1.12,.08);
+    box(tower,cloth(0x852b31),0,2.64,face*2.11,1.09,2.51,.06);
+    box(tower,brass,0,2.67,face*2.16,.52,.52,.069).rotation.z=PI/4;
+    lamp(tower,-side*1.42,2.69,face*2.24,1.64);
+   }
+   box(tower,limestone,0,5.92,0,3.73,.46,4.46);
+   rod(tower,tim(0x384459),0,7.37,0,3.42,2.54,.13,4).rotation.y=PI/4;
+   rod(tower,brass,0,8.71,0,.155,.61,.007,7);
+  }
+  box(gate,walnut,0,5.16,0,6.68,1.76,3.31);
+  for(const face of [-1,1]){
+   const panel=group(gate,0,0,0,face===1?0:PI);
+   for(const side of [-1,1])beam(panel,tim(oak),[side*3.23,3.14,1.47],[side*1.92,4.39,1.47],.28,.26,4);
+   for(const y of [4.39,5.84])box(panel,tim(oak),0,y,1.69,6.68,.22,.21);
+   for(let i=-1;i<=1;i++)box(panel,tim(oak),i*2.39,5.09,1.69,.2,1.43,.2);
+   notice(panel,face===1?'Alderwick':s<0?'Highvale Camp':'Silverwater',0,5.09,1.85);
+  }
+ }
+}
+
 const horses = [];
 let mount = null, swimming = false, jumping = false, verticalSpeed = 0;
 let stamina = 1, winded = false, ridePhase = 0;
 const discovered = new Set(['Highvale Camp']);
 const horseNames = ['Rowan','Pearl','Flint'];
+let lastHorse=null;
 
 function readyHorse(){
- if(room || swimming || jumping) return null;
- const p = hero.body.position;
- let closest = null, distance = 2.1;
+ if(mount||room||resting||swimming||jumping)return null;
+ const p=hero.body.position;
+ let closest=null,distance=2.2;
  for(const horse of horses){
-  const d = hypot(p.x-horse.gate.x,p.z-horse.gate.z);
-  if(d<distance){closest=horse;distance=d}
+  const pos=horse.parked?horse.model.position:horse.gate;
+  const d=hypot(p.x-pos.x,p.z-pos.z);
+  if(d<distance&&!solids.some(b=>b.h>1.3&&segmentHits(b,p.x,p.z,pos.x,pos.z,0))){
+   closest=horse;distance=d;
+  }
  }
  return closest;
 }
-function dismount(){
- if(!mount)return;
- const {model,stall,original,angle,legs}=mount;
- stall.add(model);
- model.visible=true;
- model.position.copy(original);
- model.rotation.y=angle;
- for(const leg of legs)leg.rotation.x=0;
- mount=null;
+function openCountry(x,z){
+ return hypot(x,z)>21&&!sites.some(s=>hypot(x-s.x,z-s.z)<=s.r+3);
 }
-function changeMount(){
- if(!active() || jumping || resting)return;
- if(mount){
-  dismount();
-  displayMessage('Dismounted','Your horse returned to the stable.',2);
+// Check the whole horse, including its neck and hindquarters, against the
+// terrain and static scenery. Include small rocks that don't block walking.
+function horseFits(h,x,z,a,calling=false){
+ const y=elevation(x,z),dx=sin(a),dz=cos(a);
+ if(calling){
+  if(solids.some(b=>segmentHits(b,x-dx,z-dz,x+1.23*dx,z+1.23*dz,.57)))return false;
+  if(nearbyBushes.some(b=>within(horseBounds(x,z,a),b.x,b.z,b.r)))return false;
+ }
+ for(const offset of [-.92,-.42,.12,.65,1.18]){
+  const u=x+dx*offset,v=z+dz*offset;
+  if(max(abs(u),abs(v))>mapLimit-.7||calling&&!openCountry(u,v))return false;
+  const ground=elevation(u,v);
+  if(ground<=waterLevel+.08||abs(ground-y)>.62)return false;
+  if((!calling&&solids.some(b=>within(b,u,v,.57)))||shelterAt({x:u,z:v}))return false;
+  if(nearbyTrunks.some(b=>hypot(u-b.x,v-b.z)<b.r+.58))return false;
+  if(calling){
+   for(const tile of valleyTiles){
+    if(abs(tile.x-u)>30||abs(tile.z-v)>30)continue;
+    if(tile.stones.some(b=>hypot(u-b.x,v-b.z)<b.w+.62))return false;
+   }
+   for(const side of [-.55,.55]){
+    const edge=elevation(u+side*dz,v-side*dx);
+    if(edge<=waterLevel||abs(edge-ground)>.42)return false;
+   }
+  }
+  if(horses.some(other=>other!==h&&other.parked&&within(other.bounds,u,v,.68)))return false;
+ }
+ return true;
+}
+function horseBounds(x,z,a){
+ return {x,z,c:cos(a),s:sin(a),w:.49,d:1.28};
+}
+function moveHorse(h,x,z,a){
+ h.model.position.set(x,elevation(x,z),z);
+ h.model.rotation.y=a;
+ h.bounds=horseBounds(x,z,a);
+ h.greeting.x=x;h.greeting.z=z;
+}
+function park(h,x,z,a){
+ world.add(h.model);h.model.visible=true;
+ h.parked=true;h.yieldAt=time+3;h.stepAside=null;
+ moveHorse(h,x,z,a);
+ for(const leg of h.legs)leg.rotation.x=0;
+}
+function callHorse(){
+ if(!active())return;
+ const p=hero.body.position;
+ if(mount||resting||jumping||swimming||room||!openCountry(p.x,p.z)||elevation(p.x,p.z)<=waterLevel){
+  displayMessage('Call horse','Stand on dry ground in the open countryside.',2);return;
+ }
+ const horse=lastHorse||horses[0],a=hero.body.rotation.y;
+ for(const distance of [3.4,4.6,6,7.5])for(const offset of [0,.24,-.24,.5,-.5,.75,-.75]){
+  const x=p.x+distance*sin(a+offset),z=p.z+distance*cos(a+offset),facing=a+offset+PI;
+  if(!horseFits(horse,x,z,facing,true))continue;
+  const box=horseBounds(x,z,facing);
+  if(npcs.some(n=>within(box,n.body.position.x,n.body.position.z,.8)))continue;
+  if(solids.some(b=>segmentHits(b,p.x,p.z,x,z,.38)))continue;
+  if(nearbyTrunks.some(b=>segmentHits({x:b.x,z:b.z,c:1,s:0,w:b.r,d:b.r},p.x,p.z,x,z,.23)))continue;
+  park(horse,x,z,facing);
+  displayMessage(horseNames[horse.index],'Come closer and press H to ride.',2);
   return;
  }
+ displayMessage('No clear ground ahead','Turn toward an open space and call again.',2);
+}
+function dismount(automatic=false){
+ if(!mount)return;
+ const h=mount,p=hero.body.position,a=hero.body.rotation.y;
+ let x=p.x,z=p.z,angle=a;
+ if(automatic&&h.lastSafe){
+  ({x,z,angle}=h.lastSafe);
+ }else if(!horseFits(h,x,z,angle)){
+  // At a wall, try parking parallel to it before moving the horse.
+  const turn=[PI/2,-PI/2,PI].find(rot=>horseFits(h,x,z,a+rot));
+  if(turn)angle=a+turn;
+  else{
+   // Find the closest usable patch on this side of any wall.
+   let found=false;
+   search:for(const r of [.65,1.3,1.95,2.6])for(let i=0;i<8;i++){
+    const u=p.x+r*sin(i*PI/4),v=p.z+r*cos(i*PI/4);
+    if(solids.some(b=>segmentHits(b,p.x,p.z,u,v,.1)))continue;
+    for(const dir of [a,a+PI/2]){
+     if(horseFits(h,u,v,dir)){
+      x=u;z=v;angle=dir;found=true;break search;
+     }
+    }
+   }
+   if(!found&&h.lastSafe)({x,z,angle}=h.lastSafe);
+  }
+ }
+ park(h,x,z,angle);mount=null;
+ if(!automatic&&within(h.bounds,p.x,p.z,.34)){
+  for(const side of [1,-1]){
+   const u=x+side*1.14*cos(angle),v=z-side*1.14*sin(angle);
+   if(max(abs(u),abs(v))>mapLimit||solids.some(b=>segmentHits(b,x,z,u,v,.33))||
+      nearbyTrunks.some(b=>hypot(u-b.x,v-b.z)<b.r+.34)||elevation(u,v)<=waterLevel||
+      horses.some(other=>other!==h&&other.parked&&within(other.bounds,u,v,.34)))continue;
+   p.set(u,elevation(u,v),v);break;
+  }
+ }
+}
+function changeMount(){
+ if(!active()||jumping||resting)return;
+ if(mount){
+  dismount();displayMessage('Dismounted','Press H nearby to ride again.',1.8);return;
+ }
  const horse=readyHorse();
- if(!horse){displayMessage('Visit the stable','Stand near a horse to ride.',2);return}
- mount=horse;
- world.add(horse.model);
- hero.body.rotation.y=horse.stall.rotation.y;
- // Lead the horse clear of the eaves before setting the chase camera.
- const facing=hero.body.rotation.y;
- for(let i=0;i<14;i++)advance(hero.body,.2*sin(facing),.2*cos(facing));
- yaw=facing-PI;
- pitch=.14;
- ridePhase=0;
+ if(!horse){displayMessage('Ride','Stand near a horse or press C in the countryside.',2);return}
+ mount=lastHorse=horse;
+ const body=hero.body;
+ if(horse.parked){
+  body.position.copy(horse.model.position);body.rotation.y=horse.model.rotation.y;
+ }else{
+  world.add(horse.model);
+  body.rotation.y=horse.stall.rotation.y;
+  for(let i=0;i<14;i++)advance(body,.2*sin(body.rotation.y),.2*cos(body.rotation.y));
+ }
+ horse.parked=false;horse.stepAside=null;horse.lastSafe=null;horse.lastCheck=null;
+ yaw=body.rotation.y-PI;pitch=.14;ridePhase=0;
  displayMessage(horseNames[horse.index],'Hold Shift to gallop.',2);
+}
+function crossesHorse(box,n,look){
+ const p=n.body.position;
+ if(hypot(p.x-box.x,p.z-box.z)>look+2.5)return false;
+ if(within(box,p.x,p.z,.45))return true;
+ const goal=n.role?n.path[0]:n.route?.[n.index];
+ if(!goal||n.wait>0)return false;
+ const dx=goal[0]-p.x,dz=goal[1]-p.z,k=min(1,look/(hypot(dx,dz)||1));
+ return segmentHits(box,p.x,p.z,p.x+dx*k,p.z+dz*k,.45);
+}
+function yieldHorses(dt){
+ for(const h of horses){
+  if(!h.parked||time<h.yieldAt)continue;
+  const p=h.model.position,a=h.model.rotation.y;
+  if(!h.stepAside){
+   h.yieldAt=time+.25;
+   if(!npcs.some(n=>crossesHorse(h.bounds,n,2.4)))continue;
+   // Prefer a short sideways step, clear of the NPC's next few metres.
+   search:for(const r of [1.6,2.35,3.2])for(const dir of [PI/2,-PI/2,0,PI,.78,-.78,2.36,-2.36]){
+    const dx=r*sin(a+dir),dz=r*cos(a+dir),x=p.x+dx,z=p.z+dz;
+    const dest=horseBounds(x,z,a);
+    if(npcs.some(n=>crossesHorse(dest,n,4)))continue;
+    for(let i=1;i<=6;i++){
+     const u=p.x+dx*i/6,v=p.z+dz*i/6;
+     if(!horseFits(h,u,v,a)||within(horseBounds(u,v,a),hero.body.position.x,hero.body.position.z,.33))break;
+     if(i===6){h.stepAside={x,z};h.yieldAt=time;break search}
+    }
+   }
+  }
+  if(!h.stepAside)continue;
+  const dx=h.stepAside.x-p.x,dz=h.stepAside.z-p.z,d=hypot(dx,dz),k=min(1,dt*1.75/(d||1));
+  moveHorse(h,p.x+dx*k,p.z+dz*k,a);
+  for(const leg of h.legs)leg.rotation.x=leg.userData.diagonal*.26*sin(time*10);
+  if(k===1){
+   h.stepAside=null;h.yieldAt=time+1;
+   for(const leg of h.legs)leg.rotation.x=0;
+  }
+ }
 }
 function jump(){
  if(resting){getUp();return}
@@ -2173,8 +3040,8 @@ function updateTravel(dt,dist,sprint){
  let floorHeight=elevation(p.x,p.z);
  const depth=waterLevel-floorHeight;
  if(mount&&(depth>1 || room || shelterAt(p))){
-  dismount();
-  displayMessage('Horse returned to the stable','',1.8);
+  dismount(true);
+  displayMessage('Your horse is waiting outside','',1.8);
  }
  if(room)floorHeight=.083;
  if(hypot(p.x,p.z)<20 || settlementName(p)){
@@ -2187,12 +3054,18 @@ function updateTravel(dt,dist,sprint){
   p.y+=verticalSpeed*dt;
   if(p.y<=floorHeight && verticalSpeed<0){jumping=false;verticalSpeed=0}
  }
- swimming=depth>1.16 && (!jumping || p.y<=waterLevel-1.16);
+ swimming=depth>swimDepth && (!jumping || p.y<=waterLevel-swimDepth);
  if(swimming){
   jumping=false;verticalSpeed=0;
-  p.y=waterLevel-1.16+.038*sin(time*3);
+  p.y=waterLevel-swimDepth+.038*sin(time*3);
  }else if(!jumping)p.y=floorHeight;
  if(mount){
+  const angle=hero.body.rotation.y;
+  const last=mount.lastCheck;
+  if(!jumping&&(!last||hypot(p.x-last.x,p.z-last.z)>.45||abs(last.angle-angle)>.6)){
+   mount.lastCheck={x:p.x,z:p.z,angle};
+   if(horseFits(mount,p.x,p.z,angle))mount.lastSafe=mount.lastCheck;
+  }
   const moving=dist>.0001;
   ridePhase+=min(dist,.35)*2.1;
   mount.model.position.copy(p);
@@ -2206,8 +3079,7 @@ function updateTravel(dt,dist,sprint){
  stamina=clamp(stamina+dt*(exerting?(mount?-.052:-.075):.135),0,1);
  if(stamina===0)winded=true;
  if(stamina>.35)winded=false;
- $('endurance').hidden=stamina>=1;
- $('endurance').value=stamina;
+
 }
 function updateNavigation(){
  const p=hero.body.position;
@@ -2224,6 +3096,7 @@ function updateNavigation(){
  if(!$('coordinates').hidden){
   $('coordinates').textContent='X '+p.x.toFixed(1)+'   Y '+p.y.toFixed(1)+'   Z '+p.z.toFixed(1)+' m';
  }
+ $('callHorse').hidden=!!mount||room||swimming||jumping||!!resting;
  const horse=readyHorse();
  $('ride').hidden=!mount&&!horse;
  if(mount||horse)$('rideLabel').textContent=mount?'Dismount':'Ride '+horseNames[horse.index];
@@ -2293,7 +3166,8 @@ function openMap(){
  const p=hero.body.position;
  ctx.save();
  ctx.translate(clamp(p.x+500,15,985),clamp(p.z+500,15,985));
- ctx.rotate(hero.body.rotation.y-PI);
+ // Canvas angles increase clockwise from north. World yaw increases from south toward east.
+ ctx.rotate(PI-hero.body.rotation.y);
  ctx.fillStyle='#ad2422';ctx.strokeStyle='#fff5cd';ctx.lineWidth=4;
  ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(15,15);ctx.lineTo(0,9);ctx.lineTo(-15,15);ctx.closePath();
  ctx.fill();ctx.stroke();ctx.restore();
@@ -2403,7 +3277,7 @@ function livingWorld(){
  climate.ambient=world.children.find(o=>o.isHemisphereLight);
  climate.fill=world.children.find(o=>o.isDirectionalLight&&o!==sun);
  updateClimate(0,0);
- rainCurtain();insects();wildlife();travelers();waterfall();
+ rainCurtain();insects();wildlife();travelers();waterfall();valleyDetails();
 }
 function animal(kind){
  const deer=kind==='deer',fox=kind==='fox',rabbit=kind==='rabbit';
@@ -2568,6 +3442,13 @@ function advance(o,dx,dz){
     z=trunk.z+dz*(trunk.r+.31)/r;
    }
   }
+  if(o===hero?.body)for(const h of horses){
+   if(!h.parked||!within(h.bounds,x,z,.32))continue;
+   const b=h.bounds,lx=(x-b.x)*b.c-(z-b.z)*b.s,lz=(x-b.x)*b.s+(z-b.z)*b.c;
+   const u=b.w+.32-abs(lx),v=b.d+.32-abs(lz);
+   if(u<v){const shift=lx>0?u:-u;x+=shift*b.c;z-=shift*b.s}
+   else{const shift=lz>0?v:-v;x+=shift*b.s;z+=shift*b.c}
+  }
   x=clamp(x,-mapLimit,mapLimit);
   z=clamp(z,-mapLimit,mapLimit);
  }
@@ -2608,7 +3489,8 @@ function readBoard(journal=false){
 function chestAction(){
  openChest.userData.open=!openChest.userData.open;
  if(openChest.userData.open){
-  if(!finish(1))displayMessage('Your chest','A pouch of crowns and a compass with a cracked dial.')
+  restockPotions();
+  if(!finish(1))displayMessage('Your chest','Health and stamina potions replenished.');
  }else displayMessage('Chest closed','',1.45)
 }
 let resting=null;
@@ -2662,7 +3544,9 @@ function updateAction(){
  const p=hero.body.position;
  let best=Infinity,act=null;
  const local=home.root.worldToLocal(p.clone());
+ const nearHorse=readyHorse();
  for(let a of spots){
+  if(a.horse&&a.horse!==nearHorse)continue;
   if(a.furniture&&(mount||jumping||swimming))continue;
   const d=hypot(p.x-a.x,p.z-a.z);
   if(d>a.range||d>best)continue;
@@ -2671,7 +3555,9 @@ function updateAction(){
   best=d;act=a
  }
  if(!room)for(let n of npcs){
+  if(n.vitals?.downUntil>time)continue;
   const d=p.distanceTo(n.body.position);
+  if(d<2&&n.role&&solids.some(b=>b.h>1.3&&segmentHits(b,p.x,p.z,n.body.position.x,n.body.position.z,0)))continue;
   if(d<min(best*(n.pet?1:.73),n.pet?2.16:1.96)){
    best=d;
    act=n.pet?{label:'Pet '+n.name,action:n.pet,pet:true}:{label:'Talk to '+n.name,action:()=>talk(n)};
@@ -2709,6 +3595,7 @@ function follow(dt,reset=false){
  let want=mix(zoom+(mount?1.9:0),min(3.32,zoom),insideMix);
  const cover=shelterAt(p);
  if(cover)want=min(want,3.35);
+ for(const {root} of campHomes.values())if(hypot(p.x-root.position.x,p.z-root.position.z)<3.5)want=min(want,(2.27-target.y)/max(.001,sin(angle)));
  const ray=V(sin(yaw)*cos(angle),sin(angle),cos(yaw)*cos(angle));
  const threshold=1-smooth(1.55,3.8,hypot(local.x,local.z-home.B));
  const shoulder=mix(room?.237:.221,.079,threshold)*min(1,cam.aspect/.98),side=V(cos(yaw),0,-sin(yaw)).multiplyScalar(shoulder);
@@ -2717,6 +3604,14 @@ function follow(dt,reset=false){
  for(const b of shelters){
   if(within(b,p.x,p.z,1.3)){
    want=min(want,(elevation(p.x,p.z)+2.88-target.y)/max(.001,ray.y));
+  }
+ }
+ // Keep an elevated chase camera below the gate lintel as it passes through.
+ for(const x of [70,130]){
+  const t=(x-p.x)/(ray.x||1e-8);
+  if(abs(p.x-x)<2.1||t>0&&t<want+2){
+   if(abs(p.z+ray.z*clamp(t,0,want)-16)<3.5&&ray.y>0)
+    want=min(want,max(.2,(sites[0].y+4.06-target.y)/ray.y));
   }
  }
  const locRay=ray.clone().applyAxisAngle(V(0,1,0),-home.root.rotation.y);
@@ -2782,10 +3677,396 @@ function tick(dt){
  travel(p);updateClimate(time,dt);
  hero.animate(time,dt,min(dist,6*dt),dist/dt);updateCrowd(dt);
  openChest.rotation.x=mix(openChest.rotation.x,openChest.userData.open?-1.27:0,1-exp(-dt*8));
- follow(dt);updateAction();updateNavigation();
+ yieldHorses(dt);updateCombat();follow(dt);updateAction();updateNavigation();updateVitals();
  if(mount)mount.model.visible=hero.body.visible;
  for(let f of animations)f(time,dt);
  sound.update()
+}
+
+// A wearable has exactly one location. Potions move between slots as stacks.
+const slots={weapon:'Weapon',head:'Head',chest:'Chest',arms:'Arms',legs:'Legs',potion:'Potion'};
+const items={
+ helm:{slot:'head',name:'Iron helm',armor:8,info:'A domed helm with a brass nasal guard.'},
+ leather:{slot:'chest',name:'Scout’s vest',armor:10,info:'An oiled leather vest over your traveling tunic.'},
+ plate:{slot:'chest',name:'Steel cuirass',armor:20,info:'A fitted breastplate with reinforced ribs.'},
+ arms:{slot:'arms',name:'Steel pauldrons',armor:8,info:'Overlapping shoulder plates edged in brass.'},
+ greaves:{slot:'legs',name:'Iron greaves',armor:9,info:'Hinged knee plates and iron shin guards.'},
+ sword:{slot:'weapon',name:'Arming sword',power:24,delay:.65,info:'A quick, double-edged blade. Press X to strike.'},
+ axe:{slot:'weapon',name:'Woodland axe',power:34,delay:1,info:'A heavy swing with a longer recovery. Press X to strike.'},
+ red:{slot:'potion',name:'Health potion',info:'Restores all missing health. Refill at the chest in your tent.'},
+ green:{slot:'potion',name:'Stamina potion',info:'Fully restores stamina and clears exhaustion. Refill at your tent chest.'}
+};
+const worn={weapon:'sword',head:null,chest:'leather',arms:'arms',legs:'greaves',potion:'red'};
+const backpack=['helm','plate','axe','green',...Array(8).fill(null)];
+const potions={red:3,green:3};
+function protection(){
+ return Object.values(worn).reduce((sum,id)=>sum+(items[id]?.armor||0),0);
+}
+function weaponStats(){
+ return items[worn.weapon]||{power:8,delay:.6};
+}
+function moveItem(id){
+ const slot=items[id].slot,remove=worn[slot]===id;
+ const index=backpack.indexOf(remove?null:id);
+ if(index<0)return false;
+ backpack[index]=remove?id:worn[slot];
+ worn[slot]=remove?null:id;
+ syncGear();return true;
+}
+function restockPotions(){
+ for(const id of ['red','green']){
+  if(!potions[id]){
+   if(!worn.potion)worn.potion=id;
+   else backpack[backpack.indexOf(null)]=id;
+  }
+  potions[id]=3;
+ }
+ syncGear();
+}
+function drink(id){
+ if(!id||!potions[id])return 'Equip a potion in your inventory.';
+ if(id==='red'){
+  const hp=hero.vitals;
+  if(hp.current>=hp.max)return 'Health is already full.';
+  hp.current=hp.max;
+ }else{
+  if(stamina>=1)return 'Stamina is already full.';
+  stamina=1;winded=false;
+ }
+ if(--potions[id]===0){
+  if(worn.potion===id)worn.potion=null;
+  else backpack[backpack.indexOf(id)]=null;
+ }
+ syncGear();updateVitals();sound.pluck('menu');
+ return id==='red'?'Health fully restored.':'Stamina fully restored.';
+}
+function quickDrink(){
+ if(active())displayMessage('Potion',drink(worn.potion),1.6);
+}
+function makeGear(gear,wearable,{chest,head,parts}){
+ const steel=metal(0x99a9b5);
+ const helm=wearable(head,'helm');
+ ball(helm,steel,0,.104,-.009,.174,.167,.172);
+ rod(helm,steel,0,.084,0,.179,.088,.166,16);
+ rod(helm,brass,0,.044,0,.182,.023,.18,16);
+ box(helm,brass,0,-.013,.177,.03,.127,.019);
+ for(const s of [-1,1])box(helm,steel,.144*s,-.053,.066,.044,.18,.087).rotation.z=-s*.12;
+ hoop(helm,brass,0,.114,0,.165,.011).rotation.y=PI/2;
+ const plate=wearable(chest,'plate');
+ form(plate,steel,[[.13,.231,.177],[.26,.237,.182],[.414,.304,.224],[.498,.276,.202],[.565,.203,.146]],20);
+ for(const y of [.144,.197,.26])rod(plate,brass,0,y,0,.245,.016,.245,20).scale.z=.76;
+ box(plate,brass,0,.402,.221,.106,.106,.022).rotation.z=PI/4;
+ for(const id of ['sword','axe']){
+  const weapon=wearable(parts[1].lower,id);
+  weapon.position.set(0,-.314,.045);
+  weapon.rotation.x=1.36;
+  weapon.rotation.z=-.2;
+  if(id==='sword'){
+   rod(weapon,tim(dark),0,0,0,.024,.31,.024,7);
+   ball(weapon,brass,0,-.153,0,.042);
+   box(weapon,brass,0,.144,0,.3,.042,.058);
+   form(weapon,steel,[[.164,.058,.017],[.88,.041,.013],[1.08,.001,.001]],4);
+  }else{
+   rod(weapon,tim(oak),0,.248,0,.029,.955,.033,8);
+   box(weapon,iron,0,.663,0,.112,.129,.094);
+   form(weapon,steel,[[.53,.014,.017,.19],[.62,.043,.114,.11],[.72,.042,.13,.105],[.769,.015,.039,.19]],8);
+  }
+ }
+ for(const groups of Object.values(gear))for(const g of groups)pack(g);
+}
+function syncGear(){
+ hero.rig.head.userData.hair.visible=!worn.head;
+ for(const [id,groups] of Object.entries(hero.gear)){
+  for(const g of groups)g.visible=worn[items[id].slot]===id;
+ }
+ const id=worn.potion;
+ $('flask').innerHTML=itemArt(id||'red');
+ $('quickDrink').classList.toggle('empty',!id);
+ $('quickDrink').title=id?items[id].name+' (Q)':'No potion equipped';
+ $('dose').textContent=id?potions[id]:'–';
+}
+
+// Original, self-contained item art. The same icons serve the HUD and pack.
+const itemPaths={
+ helm:`<path fill="url(#steel)" d="M15 47Q12 11 40 7Q68 11 65 47L60 66L47 73L48 50L60 40L42 45L40 61L37 45L20 40L32 51L33 73L20 66Z"/>
+ <path fill="url(#bronze)" d="M36 8L44 8L43 34L66 32L66 40L44 42L42 62L38 62L36 42L14 40L14 32L37 34Z"/>
+ <path fill="none" stroke="#f4ead1" d="M21 27Q25 16 32 14M50 14Q57 20 57 27M23 51L25 63L30 66M56 51L54 63L50 66"/>
+ <circle cx="40" cy="37" r="4" fill="#287878"/> `,
+ leather:`<path fill="url(#hide)" d="M8 16L26 7Q40 24 54 7L72 16L61 32L58 65L40 74L22 65L19 32Z"/>
+ <path fill="#422716" d="M15 20L24 25L27 57L20 54ZM66 20L56 25L53 57L60 54Z"/>
+ <path fill="none" stroke="#deb26c" d="M20 33L40 41L60 33M21 43L40 51L59 43M27 11Q40 32 53 11"/>
+ <path fill="#42271c" d="M14 15L19 10L63 47L57 53ZM20 55H60V63H20Z"/><rect x="34" y="53" width="13" height="12" rx="2" fill="url(#bronze)"/> `,
+ plate:`<path fill="url(#steel)" d="M7 17L25 6L40 14L55 6L73 17L61 35L58 62L40 76L22 62L19 35Z"/>
+ <path fill="#263643" d="M25 6L40 12L55 6L51 18L40 24L29 18Z"/>
+ <path fill="url(#bronze)" d="M39 22L42 22L44 48L59 41L59 46L40 56L21 46L21 41L37 48Z"/>
+ <path fill="none" stroke="#fce4a9" stroke-width="2.5" d="M13 18L21 33M67 18L59 33M23 52L40 62L57 52M23 59L40 69L57 59"/>
+ <path fill="#21706d" d="M40 27L47 36L40 45L33 36Z"/> `,
+ arms:`<g transform="rotate(-16 40 40)"><path fill="url(#hide)" d="M15 30L15 63L32 72L40 36L49 72L67 63L65 30Z"/>
+ <path fill="url(#steel)" d="M7 47L11 21Q14 5 31 11L43 25L37 51L24 60ZM46 51L51 22Q58 13 70 23L76 54L60 64Z"/>
+ <path stroke="url(#bronze)" stroke-width="4" fill="none" d="M11 28L24 35L40 30M10 38L24 46L38 40M9 48L24 57L37 50M51 34L61 39L72 35M49 45L60 50L74 45M47 54L60 62L75 54"/></g>`,
+ greaves:[-15,15].map(x=>`<g transform="translate(${x} 0)"><path fill="url(#hide)" d="M28 16H52L47 56L54 66L48 72H27L30 62Z"/>
+ <path fill="url(#steel)" d="M27 12L40 6L53 12L49 34L47 55L40 61L31 54L29 34Z"/>
+ <path fill="url(#bronze)" d="M40 10L50 19L40 29L30 19Z"/><path stroke="#fff1ba" fill="none" d="M40 33V53M31 49L40 55L48 49"/></g>`).join(''),
+ sword:`<g transform="rotate(36 40 40)"><path fill="url(#steel)" d="M40 -3L46 10L44 55H36L34 10Z"/>
+ <path fill="#eaf4ee" d="M40 0L45 11L43 52H40Z" stroke="none"/>
+ <rect x="36" y="54" width="8" height="21" fill="url(#hide)"/><path fill="url(#bronze)" d="M22 51L36 54L40 50L44 54L58 51L59 58L43 60H37L21 58Z"/>
+ <circle cx="40" cy="76" r="5" fill="url(#bronze)"/><circle cx="40" cy="56" r="3" fill="#376561"/></g>`,
+ axe:`<g transform="rotate(32 40 40)"><rect x="35" y="7" width="9" height="70" rx="3" fill="url(#hide)"/>
+ <path fill="url(#steel)" d="M24 13H46L60 4Q75 18 67 40Q56 38 46 27H24Z"/><path fill="#e9e9dc" d="M56 8L60 4Q75 18 67 40L61 38Q67 21 56 8Z"/>
+ <path stroke="#cc984e" stroke-width="3" d="M35 54L44 58M35 60L44 64M35 66L44 70"/></g>`,
+ bag:`<path fill="none" stroke="#daa864" stroke-width="6" d="M28 24V14Q40 4 52 14V24"/>
+ <rect x="10" y="20" width="60" height="50" rx="10" fill="url(#hide)" stroke="#d7a862" stroke-width="3"/><path fill="#a46d39" d="M10 26Q40 15 70 26V43L40 52L10 43Z"/>
+ <path fill="url(#bronze)" d="M34 38H46V59H34Z"/><circle cx="40" cy="49" r="3" fill="#4a2818"/>`
+};
+function itemArt(id){
+ const potion=id==='green'||id==='red';
+ const path=potion?`<rect x="31" y="5" width="18" height="13" rx="2" fill="url(#hide)"/>
+ <path fill="#a5d6cd55" stroke="#d5ddc8" d="M30 19H50V31C79 44 66 73 40 73C14 73 1 44 30 31Z"/>
+ <path fill="url(#${id}Tonic)" d="M18 45Q28 40 39 44T62 45C72 73 9 81 18 45Z"/>
+ <path fill="url(#bronze)" d="M26 14H54V21H26ZM28 26H52V31H28Z"/>
+ <path stroke="#fff8d5" stroke-width="4" stroke-linecap="round" fill="none" d="M30 38Q20 44 23 54"/>
+ <path transform="translate(43 53)" fill="#fff3bc" d="${id==='red'?'M-3 -8H3V-3H8V3H3V8H-3V3H-8V-3H-3Z':'M1 -10L-7 1H-1L-3 10L7 -2H2L5 -10Z'}"/>`:itemPaths[id];
+ return '<svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="#251c18" stroke-linejoin="round" stroke-width="1.5">'+path+'</svg>';
+}
+let selectedItem='helm';
+const emptyIcon={head:'helm',chest:'plate',arms:'arms',legs:'greaves',weapon:'sword',potion:'red'};
+function itemButton(id,slot,index){
+ const b=document.createElement('button');
+ b.type='button';b.className='cell'+(id?'':' vacant')+(id===selectedItem?' chosen':'');
+ if(slot)b.dataset.slot=slot;
+ const name=id?items[id].name:'Empty';
+ b.title=(slot?slots[slot]+' · ':'')+name;
+ b.setAttribute('aria-label',b.title+(potions[id]?' × '+potions[id]:''));
+ b.disabled=!id&&!slot;
+ b.innerHTML=(id||slot?itemArt(id||emptyIcon[slot]):'')+(slot?'<span>'+slots[slot]+'</span>':'')+
+  (potions[id]?'<b>×'+potions[id]+'</b>':'');
+ if(id)b.setAttribute('aria-pressed',String(id===selectedItem));
+ b.onclick=()=>{
+  const choice=id||backpack.find(i=>items[i]?.slot===slot);
+  if(!choice){$('kitNote').textContent='No matching item in your backpack.';return}
+  selectedItem=choice;refreshInventory();
+  $(slot?'worn':'packGrid').children[index].focus({preventScroll:true});
+ };
+ return b;
+}
+function refreshInventory(message=''){
+ const hp=hero.vitals;
+ $('statLife').textContent='Health '+hp.current+' / '+hp.max;
+ $('statEnergy').textContent='Stamina '+round(stamina*100)+'%';
+ $('statArmor').textContent='Armor '+protection()+'%';
+ $('statPower').textContent='Damage '+weaponStats().power;
+ if(!Object.values(worn).includes(selectedItem)&&!backpack.includes(selectedItem))
+  selectedItem=backpack.find(Boolean)||Object.values(worn).find(Boolean);
+ $('worn').replaceChildren(...Object.entries(worn).map(([slot,id],i)=>itemButton(id,slot,i)));
+ $('packGrid').replaceChildren(...backpack.map((id,i)=>itemButton(id,null,i)));
+ $('capacity').textContent=backpack.filter(Boolean).length+' / '+backpack.length;
+ const item=items[selectedItem],equipped=worn[item.slot]===selectedItem;
+ $('largeIcon').innerHTML=itemArt(selectedItem);
+ $('itemType').textContent=slots[item.slot]+(equipped?' · Equipped':' · Backpack');
+ $('itemName').textContent=item.name;
+ $('itemInfo').textContent=item.info;
+ $('itemEffect').textContent=item.armor?item.armor+'% damage reduction':item.power?item.power+' damage per strike':potions[selectedItem]+(potions[selectedItem]===1?' dose remaining':' doses remaining');
+ $('equipItem').textContent=equipped?'Unequip':worn[item.slot]?'Swap':'Equip';
+ $('useItem').hidden=item.slot!=='potion';
+ $('kitNote').textContent=message;
+}
+function openInventory(){
+ if(!active())return;
+ refreshInventory();showPanel('inventory','Inventory');
+}
+function bindInventory(){
+ const defs=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ defs.setAttribute('style','position:absolute;width:0;height:0');
+ defs.innerHTML=`<defs>
+ <linearGradient id="steel" x2="95%" y2="30%"><stop stop-color="#324356"/><stop offset=".36" stop-color="#a7bac5"/><stop offset=".5" stop-color="#eef1de"/><stop offset=".57" stop-color="#748894"/><stop offset="1" stop-color="#374250"/></linearGradient>
+ <linearGradient id="bronze" x2="85%" y2="100%"><stop stop-color="#ffebae"/><stop offset=".49" stop-color="#b67a31"/><stop offset=".7" stop-color="#ffdb8b"/><stop offset="1" stop-color="#815026"/></linearGradient>
+ <linearGradient id="hide" x2="75%" y2="100%"><stop stop-color="#d3964d"/><stop offset=".5" stop-color="#804324"/><stop offset="1" stop-color="#372014"/></linearGradient>
+ <radialGradient id="redTonic"><stop stop-color="#ff7c54"/><stop offset=".65" stop-color="#ec2638"/><stop offset="1" stop-color="#891129"/></radialGradient>
+ <radialGradient id="greenTonic"><stop stop-color="#b6ff5e"/><stop offset=".65" stop-color="#45c942"/><stop offset="1" stop-color="#157630"/></radialGradient>
+ </defs>`;
+ document.body.prepend(defs);
+ $('bagArt').innerHTML=itemArt('bag');
+ $('openInventory').onclick=openInventory;
+ $('quickDrink').onclick=quickDrink;
+ $('strike').onclick=attack;
+ $('equipItem').onclick=()=>{
+  moveItem(selectedItem);refreshInventory();sound.pluck('menu');
+ };
+ $('useItem').onclick=()=>refreshInventory(drink(selectedItem));
+}
+
+// NPCs opt in by type. Unlisted types are protected by default.
+const damageTypes={
+ Knight:{max:120,enabled:true,power:21},Guard:{max:110,enabled:true,power:18},
+ Warlock:{max:85,power:16},Ranger:{max:95,power:17},Rogue:{max:90,power:15},
+ Shopkeeper:{max:75},Farmer:{max:80},Civilian:{max:70},Traveler:{max:85},Cat:{max:30}
+};
+function actorType(n){
+ if(n.pet)return 'Cat';
+ if(n.traveler)return 'Traveler';
+ if(n.role==='camp')return n.job;
+ return n.role?n.role[0].toUpperCase()+n.role.slice(1):n.job;
+}
+function vitals(type,max){
+ return {type,max,current:max,downUntil:0,hitAt:-100,swingAt:-100,ready:0,counter:0};
+}
+let opponent=null,nextBurn=0;
+function initCombat(){
+ hero.vitals=vitals('Player',100);
+ for(const n of npcs){
+  const type=actorType(n);
+  n.vitals=vitals(type,damageTypes[type]?.max||100);
+ }
+ syncGear();updateVitals();
+}
+function vulnerable(n){
+ return n===hero||!!damageTypes[n.vitals.type]?.enabled;
+}
+function bindDamageOptions(){
+ for(const [type,rule] of Object.entries(damageTypes)){
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type='checkbox';input.checked=!!rule.enabled;input.autocomplete='off';
+  input.onchange=()=>{
+   rule.enabled=input.checked;
+   for(const n of npcs)if(n.vitals.type===type&&!rule.enabled){
+    n.vitals=vitals(type,rule.max);
+    if(opponent===n)opponent=null;
+   }
+  };
+  label.append(input,type);$('damageTypes').append(label);
+ }
+}
+function clearCombat(){
+ opponent=null;nextBurn=time+1;
+ for(const n of npcs)n.vitals.counter=0;
+}
+function inReach(n,radius){
+ const a=hero.body.position,b=n.body.position;
+ return a.distanceTo(b)<=radius&&!solids.some(o=>o.h>1.3&&segmentHits(o,a.x,a.z,b.x,b.z,0));
+}
+function damage(actor,amount){
+ const hp=actor.vitals;
+ if(!vulnerable(actor)||hp.downUntil>time||!Number.isFinite(amount)||amount<=0)return 0;
+ const armor=actor===hero?protection():0;
+ const lost=min(hp.current,max(1,round(amount*(100-armor)/100)));
+ hp.current-=lost;hp.hitAt=time;sound.clash();
+ if(actor!==hero)opponent=actor;
+ if(hp.current===0){
+  if(actor===hero){
+   hp.current=hp.max;hp.hitAt=-100;
+   returnToCamp();
+   displayMessage('Back at Highvale','You recovered at camp with your gear intact.',3);
+  }else{
+   hp.downUntil=time+10;hp.counter=0;
+   displayMessage(actor.name,'Recovering · 10 seconds',2);
+  }
+ }
+ return lost;
+}
+function closestTarget(){
+ if(resting||mount||swimming||jumping)return null;
+ const body=hero.body;
+ let target=null,best=Infinity;
+ for(const n of npcs){
+  if(!vulnerable(n)||!n.body.visible||n.vitals.downUntil>time||!inReach(n,worn.weapon?2.45:1.55))continue;
+  const dx=n.body.position.x-body.position.x,dz=n.body.position.z-body.position.z;
+  const facing=sin(body.rotation.y)*dx+cos(body.rotation.y)*dz;
+  if(facing<-.08)continue;
+  const score=hypot(dx,dz)-.37*facing;
+  if(score<best){best=score;target=n}
+ }
+ return target;
+}
+function attack(){
+ if(!active()||time<hero.vitals.ready)return;
+ if(resting||mount||swimming||jumping){
+  displayMessage('Strike','Stand on foot to strike.',1.4);return;
+ }
+ const weapon=weaponStats(),body=hero.body;
+ const target=closestTarget();
+ hero.vitals.ready=time+weapon.delay;hero.vitals.swingAt=time;
+ if(!target){displayMessage('No target in reach','Face a sparring partner and move closer.',1.3);return}
+ const p=target.body.position;
+ body.rotation.y=atan2(p.x-body.position.x,p.z-body.position.z);
+ const hp=target.vitals;
+ damage(target,weapon.power);
+ if(hp.current>0&&damageTypes[hp.type].power&&!hp.counter)hp.counter=time+.85;
+}
+function poseCombat(n){
+ const {rig,vitals:hp}=n;
+ if(!rig)return;
+ const swing=time-hp.swingAt;
+ if(swing>=0&&swing<.47&&!(n===hero&&(resting||swimming||mount))){
+  const k=sin(PI*swing/.47);
+  rig.parts[1].upper.rotation.x=-1.24*k;
+  rig.parts[1].lower.rotation.x=-.19-.24*k;
+  rig.chest.rotation.y+=.58*sin(swing*PI*2/.47);
+ }
+ if(hp.downUntil>time){
+  rig.base.position.y=.47;
+  rig.chest.rotation.x=.66;
+  rig.head.rotation.x=.45;
+  for(const a of rig.parts){a.thigh.rotation.x=0;a.shin.rotation.x=PI/2}
+ }else if(time-hp.hitAt<.32)rig.chest.rotation.x-=.22*sin((time-hp.hitAt)*PI/.32);
+}
+function updateCombat(){
+ const hp=hero.vitals,p=hero.body.position;
+ // Only standing in the coals burns the player. The benches are safe.
+ if(!resting&&!jumping&&hypot(p.x,p.z)<1.17&&time>=nextBurn){
+  nextBurn=time+.9;
+  const lost=damage(hero,16);
+  if(hp.current<hp.max)displayMessage('Campfire','−'+lost+' health · Step away from the coals.',1);
+ }
+ for(const n of npcs){
+  const v=n.vitals;
+  if(!vulnerable(n))continue;
+  if(v.downUntil&&time>=v.downUntil){
+   v.current=v.max;v.downUntil=0;
+   if(opponent===n)opponent=null;
+  }
+  if(v.counter&&time>=v.counter){
+   v.counter=0;
+   if(!resting&&!mount&&!room&&inReach(n,2.55)){
+    const pos=n.body.position;
+    n.body.rotation.y=atan2(p.x-pos.x,p.z-pos.z);
+    v.swingAt=time;
+    damage(hero,damageTypes[v.type].power);
+   }
+  }
+  poseCombat(n);
+ }
+ for(const id of ['sword','axe']){
+  const g=hero.gear[id][0];
+  g.visible=worn.weapon===id&&!resting&&!swimming&&!mount;
+  g.rotation.x=time-hp.swingAt<.47?1.36-.98*sin((time-hp.swingAt)*PI/.47):1.36;
+ }
+ poseCombat(hero);
+}
+function updateVitals(){
+ const v=hero.vitals;
+ if($('hpBar').value!==v.current){
+  $('hpBar').value=v.current;$('hpText').textContent=v.current+' / '+v.max;
+ }
+ $('hurt').hidden=time-v.hitAt>.35;
+ $('endurance').value=stamina;
+ const nearby=closestTarget();
+ const strike=$('strike');
+ strike.hidden=!nearby;
+ if(nearby){
+  const label=(damageTypes[nearby.vitals.type].power?'Spar with ':'Strike ')+nearby.name;
+  if(strike.lastElementChild.textContent!==label)strike.lastElementChild.textContent=label;
+  strike.disabled=time<v.ready;
+  $('hint').classList.add('fade');
+ }
+ const target=$('targetHealth');
+ if(opponent&&(time-opponent.vitals.hitAt>10||hero.body.position.distanceTo(opponent.body.position)>14))opponent=null;
+ target.hidden=!opponent;
+ if(opponent){
+  const hp=opponent.vitals;
+  const label=opponent.name+' · '+hp.current+' / '+hp.max;
+  if(target.firstElementChild.textContent!==label)target.firstElementChild.textContent=label;
+  target.lastElementChild.value=hp.current/hp.max;
+ }
 }
 
 // All audio is synthesized locally, and starts only on a user gesture.
@@ -2857,6 +4138,13 @@ const sound=(()=>{
   const now=ac.currentTime,{n,g}=noiseSource(channel,'bandpass',freq,.00001,false);
   g.linearRampToValueAtTime(level,now+.006);
   g.exponentialRampToValueAtTime(.00001,now+duration);n.stop(now+duration+.01)
+ }
+ function clash(){
+  if(!ac||muted)return;
+  const t=ac.currentTime;
+  burst('chimes',740,.12,.17);
+  tone('chimes',t,172,78,.15,.059);
+  tone('chimes',t,1240,846,.19,.021);
  }
  function step(){
   if(!ac||muted||ac.currentTime-lastFoot<.16)return;
@@ -2955,7 +4243,7 @@ const sound=(()=>{
   };
  }
  function silence(){if(ac)ac.suspend().catch(()=>{})}
- return {bindOptions,init,meow,pluck,update,toggle,step,silence}
+ return {bindOptions,init,clash,meow,pluck,update,toggle,step,silence}
 })();
 
 const buildEnvironment = "auto";
@@ -2966,6 +4254,7 @@ const environment = localLaunch && buildEnvironment !== 'production' ? 'developm
 function bindDeveloperTools(){
  if(environment !== 'development') return;
  $('openDev').hidden = false;
+ bindDamageOptions();
  $('dayOverride').onchange=e=>climate.fixedHour=e.target.value;
  $('weatherOverride').onchange=e=>climate.weather=e.target.value;
  $('openDev').onclick = () => showPanel('developer','Developer tools');
@@ -2983,7 +4272,14 @@ function bindDeveloperTools(){
  $('returnCamp').onclick = () => {
   if(!active() || !$('campSwitch').checked) return;
   $('returnCamp').blur();
+  returnToCamp();
+  sound.pluck('door');
+  displayMessage('Highvale Camp','',1.6);
+ };
+}
+function returnToCamp(){
   clearInput();
+  clearCombat();
   resetTravel();
   hero.body.position.set(campSpawn.x,0,campSpawn.z);
   hero.body.rotation.y = campSpawn.facing;
@@ -2995,9 +4291,7 @@ function bindDeveloperTools(){
   travel(hero.body.position);
   follow(0,true);
   updateAction();
-  sound.pluck('door');
-  displayMessage('Highvale Camp','',1.6);
- };
+  updateVitals();
 }
 
 let prev=0,lastPanel='',quality=1,avg=.017,lastResize=0;
@@ -3032,7 +4326,7 @@ function clearInput(){keys.clear();drag=null}
 function showPanel(view,title){
  clearInput();paused=true;lastPanel=view;
  $('heading').textContent=title;
- for(const id of ['how','options','paused','quests','developer','atlas'])$(id).hidden=id!==view;
+ for(const id of ['how','options','paused','quests','developer','atlas','inventory'])$(id).hidden=id!==view;
  if(!panel.open)panel.showModal();
  (view==='paused'?$('resume'):view==='how'?$('fromHelp'):$('closePanel')).focus({preventScroll:true});
  sound.update()
@@ -3078,6 +4372,7 @@ function fullscreenChanged(){
 function bind(){
  bindDeveloperTools();
  sound.bindOptions();
+ bindInventory();
  for(let i=0;i<38;i++){
   const el=document.createElement('b');
   el.style.cssText='left:'+rand(1,95)+'%;top:'+rand(52,111)+'%;animation-delay:-'+rand(0,12)+'s;animation-duration:'+rand(5,11)+'s';$('sparks').append(el)
@@ -3085,7 +4380,7 @@ function bind(){
  addEventListener('resize',()=>{resize();if(paused&&mode==='play')render()});
  document.addEventListener('fullscreenchange',fullscreenChanged);document.addEventListener('webkitfullscreenchange',fullscreenChanged);
  const openOptions=()=>showPanel('options','Sound options');
- const buttons={showOptions:openOptions,pauseOptions:openOptions,fromOptions:closeDialog,navigation:openMap,ride:changeMount,start,showControls:()=>showPanel('how','Controls'),pauseHelp:()=>showPanel('how','Controls'),full:toggleFull,sound:sound.toggle,pause,resume:closeDialog,home:goHome,fromHelp:closeDialog,closePanel:closeDialog,use:interactNow};
+ const buttons={showOptions:openOptions,pauseOptions:openOptions,fromOptions:closeDialog,navigation:openMap,ride:changeMount,callHorse,start,showControls:()=>showPanel('how','Controls'),pauseHelp:()=>showPanel('how','Controls'),full:toggleFull,sound:sound.toggle,pause,resume:closeDialog,home:goHome,fromHelp:closeDialog,closePanel:closeDialog,use:interactNow};
  for(const [id,f] of Object.entries(buttons))$(id).onclick=()=>{$(id).blur();f()};
  panel.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});
  panel.addEventListener('click',e=>{if(e.target===panel)closeDialog()});
@@ -3094,11 +4389,15 @@ function bind(){
   const k=e.code;
   if(k==='Escape'){e.preventDefault();if(e.repeat)return;if(panel.open)closeDialog();else pause();return}
   if(e.repeat)return;
-  if(panel.open){if((k==='KeyJ'&&lastPanel==='quests')||(k==='KeyM'&&lastPanel==='atlas'))closeDialog();return}
+  if(panel.open){if((k==='KeyI'&&lastPanel==='inventory')||(k==='KeyJ'&&lastPanel==='quests')||(k==='KeyM'&&lastPanel==='atlas'))closeDialog();return}
   if(k==='KeyV'){sound.toggle();return}
   if(k==='KeyF'){toggleFull();return}
   if(mode==='menu'){if(k==='Enter'&&document.activeElement.tagName!=='BUTTON')start();return}
+  if(k==='KeyI'){openInventory();return}
+  if(k==='KeyQ'){quickDrink();return}
+  if(k==='KeyX'){attack();return}
   if(k==='KeyM'){openMap();return}
+  if(k==='KeyC'){callHorse();return}
   if(k==='KeyH'){changeMount();return}
   if(k==='Space'){e.preventDefault();jump();return}
   if(k==='KeyJ'){readBoard(true);return}
