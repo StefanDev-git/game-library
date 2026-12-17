@@ -318,6 +318,14 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 #copyFallback{width:100%;height:6em}
 #logStatus{color:#ebc77e}
 #panel:has(#developer:not([hidden])) .herald{display:none}
+
+#worldTools{text-align:left;margin:.7em 0}
+#worldTools summary{color:#ffdc94;cursor:pointer}
+#worldTools small{display:block;color:#ecd9b4;font:.94em/1.35 Georgia,serif;padding-top:.45em}
+#worldReadout{position:absolute;top:15%;left:2.6%;max-width:62vw;padding:.63em .86em;white-space:pre-wrap;background:#07191ee8;color:#fff4d3;border-left:3px solid #6bddc5;pointer-events:none;font:clamp(11px,1vw,16px)/1.5 monospace}
+#gameUI.devMoving :is(#ride,#callHorse,#strike,#use,#kitTools,#hint,#enter,#blockState){display:none}
+
+#inspectPoint{position:absolute;width:18px;height:18px;border:2px solid #78ffe4;border-radius:50%;box-shadow:0 0 0 1px #092825,inset 0 0 0 1px #092825;transform:translate(-50%,-50%);pointer-events:none}
 </style>
 </head>
 <body>
@@ -385,6 +393,8 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
  <div id="gameUI" hidden>
   <canvas id="npcView" hidden aria-hidden="true" style="pointer-events:none"></canvas>
   <button id="navigation" title="Map (M) · Gold arrow points to camp" aria-label="Open map"><span id="campNeedle" hidden>▲</span><span id="bearing">N</span></button>
+  <div id="inspectPoint" hidden></div>
+  <div id="worldReadout" hidden></div>
   <div id="coordinates" hidden></div>
   <div id="hurt" hidden></div>
   <div id="vitals">
@@ -476,6 +486,13 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
     <small>Report Bug saves a local JSON file with the game view, nearby objects and logs. Nothing is sent.</small>
     <small id="logStatus" role="status"></small>
    </div>
+   <details id="worldTools"><summary>World tools</summary>
+    <label class="row">Free camera<input type="checkbox" id="freeCamera" role="switch" autocomplete="off"></label>
+    <label class="row">Fly character<input type="checkbox" id="flight" role="switch" autocomplete="off"></label>
+    <label class="row">Show collisions<input type="checkbox" id="collisions" role="switch" autocomplete="off"></label>
+    <label class="row">Inspect objects<input type="checkbox" id="inspectObjects" role="switch" autocomplete="off"></label>
+    <small>Use movement keys and drag to look. Free camera leaves your character behind. Switch off flight to land. Right-click a visible surface to inspect it.</small>
+   </details>
    <label class="row" for="npcViewSwitch"><span>NPC behaviour &amp; paths</span>
     <input id="npcViewSwitch" type="checkbox" role="switch" autocomplete="off">
    </label>
@@ -1644,7 +1661,7 @@ function refreshValley(p){
   }
 }
 function travel(p){
-  refreshValley(p);
+  refreshValley(worldTools.free?worldTools.viewpoint:p);
   waterTime.value=time;
   const radius=campDistance(p.x,p.z);
   const area=settlementName(p) || (room?'Your Tent':radius<20?'Highvale Camp':shoreline(p.x,p.z)<8?
@@ -1652,7 +1669,7 @@ function travel(p){
     p.z< -164?'Northern Heights':p.x< -95?'Whispering Woods':'Highvale Meadows');
   const label=$('area').lastElementChild;
   if(label.textContent!==area)label.textContent=area;
-  sun.target.position.copy(p);
+  sun.target.position.copy(worldTools.viewpoint);
 
   if(max(abs(p.x),abs(p.z))>=499.98){
     if(!travel.atEdge)displayMessage('Edge of the valley','',1.8);
@@ -1804,7 +1821,7 @@ function groundDetails(){
    if(b.instanceColor)b.instanceColor.needsUpdate=true;
   }
  }
- scatter(hero.body.position);animations.push(()=>scatter(hero.body.position));
+ scatter(hero.body.position);animations.push(()=>scatter(worldTools.viewpoint));
 }
 function trout(g){
  ball(g,0xe6d7a1,0,0,0,.104,.143,.404,rough);
@@ -6301,7 +6318,7 @@ function updateClimate(t,dt){
  c.direction.set(cos(angle)*(2*c.day-1),max(.15,abs(alt)),-.43).normalize();
  skyState.daylight.value=c.day;skyState.twilight.value=c.dusk;
  skyState.cloudCover.value=overcast;skyState.gust.value=c.wind;
- sun.position.copy(p).addScaledVector(c.direction,45);
+ sun.position.copy(worldTools.viewpoint).addScaledVector(c.direction,45);
  // Low sun warms lit surfaces while the open sky keeps shadows cool.
  const lowSun=(1-smooth(.06,.8,alt))*c.day;
  sun.intensity=mix(.53,3.04,c.day)*(1-.86*overcast)*(1-.49*c.dusk);
@@ -6726,6 +6743,7 @@ function interactNow(){
 }
 let closeCombat=0;
 function follow(dt,reset=false){
+ if(worldTools.moving){worldTools.camera();return}
  const p=hero.body.position,local=home.root.worldToLocal(p.clone());
  if(resting?.sleeping){
   // View the lower bunk from the aisle, below the upper mattress.
@@ -6820,13 +6838,14 @@ function follow(dt,reset=false){
 function tick(dt){
  time+=dt;frameN++;
  const k=(...codes)=>codes.some(code=>keys.has(code))?1:0;
- if(!resting?.sleeping)yaw+=dt*2.08*(k('ArrowLeft')-k('ArrowRight'));
+ if(worldTools.free||!resting?.sleeping)yaw+=dt*2.08*(k('ArrowLeft')-k('ArrowRight'));
  const x=k('KeyD')-k('KeyA'),z=k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
  const p=hero.body.position;
  const sprint=!guarding()&&!!k('ShiftLeft','ShiftRight')&&!winded;
  let dist=0;
- if((x||z)&&resting)getUp();
- if(x||z){
+ if(worldTools.moving)worldTools.move(dt,x,z);
+ else if(x||z){
+  if(resting)getUp();
   const speed=movementSpeed(sprint)*(guarding()?.54:1);
   const a=atan2(x,z)+yaw;
   // Keep each collision check shorter than the player radius, even at 8×.
@@ -6837,14 +6856,14 @@ function tick(dt){
   for(let i=0; i<steps; i++) dist += advance(hero.body,dx,dz);
   turn(hero.body,sin(a),cos(a),dt)
  }
- diagnostics.movement((x||z)&&dist<.001,dt);
+ diagnostics.movement(!worldTools.moving&&(x||z)&&dist<.001,dt);
  const local=home.root.worldToLocal(p.clone()),inside=abs(local.x)<home.A&&abs(local.z)<home.B;
  if(inside!==room){
   room=inside;
   $('area').lastElementChild.textContent=inside?'Your Tent':'Highvale Camp';
   stage.dataset.scene=inside?'inside':'outside';sound.pluck('door')
  }
- if(!resting)updateTravel(dt,dist,sprint);
+ if(!resting&&!worldTools.moving)updateTravel(dt,dist,sprint);
  travel(p);updateClimate(time,dt);
  hero.animate(time,dt,min(dist,6*dt),dist/dt);updateCrowd(dt);
  openChest.rotation.x=mix(openChest.rotation.x,openChest.userData.open?-1.27:0,1-exp(-dt*8));
@@ -7489,7 +7508,7 @@ function placeResources(){
  }
  seed=saved;
  animations.push((t,dt)=>{
-  const p=hero.body.position,now=worldHours();
+  const p=worldTools.viewpoint,now=worldHours();
   for(const n of resources){
    const {g,star}=n,x=g.position.x-p.x,z=g.position.z-p.z,d=x*x+z*z;
    g.visible=d<54*54&&(!n.ready||now>=n.ready);
@@ -7834,6 +7853,7 @@ function inReach(n,radius){
 }
 function damage(actor,amount,direction=null){
  const hp=actor.vitals;
+ if(actor===hero&&worldTools.moving)return 0;
  if(!vulnerable(actor)||hp.downUntil>time||!Number.isFinite(amount)||amount<=0)return 0;
  const armor=actor===hero?protection():0;
  const lost=min(hp.current,max(1,round(amount*(100-armor)/100)));
@@ -7987,7 +8007,7 @@ function updateVitals(){
 }
 let shot=null;
 function guarding(){
- return keys.has('KeyB')&&!resting&&!mount&&!jumping&&!swimming&&time>=hero.vitals.ready&&stamina>=.16;
+ return !worldTools.moving&&keys.has('KeyB')&&!resting&&!mount&&!jumping&&!swimming&&time>=hero.vitals.ready&&stamina>=.16;
 }
 function incomingHit(enemy,power){
  const p=hero.body.position,q=enemy.body.position,a=hero.body.rotation.y;
@@ -8370,7 +8390,7 @@ function bindKeys(){
 
 // Session memory only. Only bind() installs listeners and enables recording.
 const diagnostics=(()=>{
- const build='d634448d4652',limit=2000;
+ const build='ffe2f647e5d1',limit=2000;
  let enabled=false,verbose=false,events=[],cursor=0,overwritten=0,started;
  let retries=new WeakMap(),nextSample=0,nextDrop=0,blocked=0,slowest=0;
  const position=p=>p&&({x:p.x,y:p.y,z:p.z});
@@ -8411,7 +8431,8 @@ const diagnostics=(()=>{
    camera:{position:position(cam.position),direction:position(cam.getWorldDirection(V())),yaw,pitch,zoom},
    fps:$('fps').textContent,frame:frameN,quality,weapon:worn.weapon};
   if(full){
-   snapshot.nearby=nearby(p);
+   worldTools.withView(()=>{snapshot.nearby=nearby(worldTools.viewpoint)});
+   snapshot.worldTools={freeCamera:worldTools.free,flying:worldTools.moving&&!worldTools.free,inspection:worldTools.describe()};
    snapshot.inventory={crowns,worn:{...worn},pack:backpack.slice(),counts:{...counts},potions:{...potions},grams:loadGrams(),carryLimit};
    snapshot.render={width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
   }
@@ -8462,7 +8483,7 @@ const diagnostics=(()=>{
    if(bug){
     // Redraw while paused, before WebGL discards the drawing buffer.
     try{
-     renderer.render(world,cam);
+     worldTools.withView(()=>renderer.render(world,cam));
      data.screenshot=canvas.toDataURL('image/jpeg',.86);
      if(!data.screenshot.startsWith('data:image/'))throw Error('Missing image');
     }catch{data.screenshot=null}
@@ -8562,7 +8583,7 @@ const npcView=(()=>{
   }
   const ctx=layer.getContext('2d');
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
-  const player=hero.body.position,labels=[];
+  const player=worldTools.viewpoint,labels=[];
   function project(x,y,z){
    v.set(x,y,z).project(cam);
    if(v.z< -1||v.z>1)return null;
@@ -8611,6 +8632,207 @@ const npcView=(()=>{
  return {bind,draw,describe};
 })();
 
+// Dev-only navigation and inspection. No extra scene objects until enabled.
+const worldTools=(()=>{
+ let mode='',saved,origin,lines,selection,inspect=false,collisions=false;
+ const eye=V(),radius=32;
+ const xyz=p=>[p.x,p.y,p.z].map(v=>v.toFixed(2)).join('  ');
+ const held=id=>Number(keys.has(id));
+ function bind(){
+  if(environment!=='development')return;
+  for(const id of ['freeCamera','flight','collisions','inspectObjects']){
+   const input=$(id);input.checked=false;
+   input.onchange=()=>{
+    if(id==='flight'||id==='freeCamera')change(input.checked?id:'');
+    else if(id==='collisions')collisions=input.checked;
+    else{inspect=input.checked;selection=null}
+    diagnostics.record('worldTool',{id,enabled:input.checked});
+    draw();
+   };
+  }
+ }
+ function landing(){
+  const p=hero.body.position;
+  refreshValley(p);
+  for(let r=0;r<=8;r+=.5)for(let i=0;i<(r?16:1);i++){
+   const x=p.x+r*cos(i*PI/8),z=p.z+r*sin(i*PI/8),y=elevation(x,z);
+   if(max(abs(x),abs(z))>499.5||y<waterLevel+.1||campDistance(x,z)<1.4)continue;
+   if(solids.some(b=>within(b,x,z,.39))||thresholds.some(a=>within(a.gate,x,z,.4))||
+    nearbyTrunks.some(b=>hypot(x-b.x,z-b.z)<b.r+.38)||
+    horses.some(h=>h.parked&&within(h.bounds,x,z,.42))||wagons.some(w=>within(w.bounds,x,z,.42)))continue;
+   p.set(x,y,z);return;
+  }
+  p.copy(origin);
+  displayMessage('No safe landing','Returned to the takeoff point.');
+ }
+ function change(next){
+  clearInput();
+  if(mode==='freeCamera'){yaw=saved.yaw;pitch=saved.pitch}
+  if(mode==='flight')landing();
+  mode='';
+  pitch=clamp(pitch,-.143,1.079);
+  const p=hero.body.position;
+  travel(p);follow(0,true);
+  if(next==='freeCamera'){
+   saved={yaw,pitch};eye.copy(cam.position);
+   const dir=cam.getWorldDirection(V());
+   yaw=atan2(-dir.x,-dir.z);pitch=-Math.asin(clamp(dir.y,-1,1));
+  }else if(next==='flight'){
+   getUp();dismount();origin=p.clone();
+   swimming=jumping=false;verticalSpeed=0;p.y+=1.2;
+  }
+  mode=next;
+  $('flight').checked=mode==='flight';$('freeCamera').checked=mode==='freeCamera';
+  $('gameUI').classList.toggle('devMoving',!!mode);
+ }
+ function move(dt,x,z){
+  const free=mode==='freeCamera',p=free?eye:hero.body.position;
+  const up=held('Space')-held('KeyB'),speed=(held('ShiftLeft')||held('ShiftRight')?24:7)*dt*playerSpeedMultiplier;
+  const step=speed/max(1,hypot(x,z,up)),forward=z*(free?cos(pitch):1);
+  p.x=clamp(p.x+step*(x*cos(yaw)+forward*sin(yaw)),-mapLimit,mapLimit);
+  p.z=clamp(p.z+step*(forward*cos(yaw)-x*sin(yaw)),-mapLimit,mapLimit);
+  p.y=clamp(p.y+step*(up+(free?z*sin(pitch):0)),free?-25:max(elevation(p.x,p.z),waterLevel)+.22,260);
+  if(!free&&(x||z))turn(hero.body,sin(atan2(x,z)+yaw),cos(atan2(x,z)+yaw),dt);
+ }
+ function camera(){
+  const free=mode==='freeCamera';
+  if(free)cam.position.copy(eye);
+  else cam.position.copy(hero.body.position).add(V(0,1.6,0)).addScaledVector(V(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)),zoom);
+  cam.rotation.set(-pitch,yaw,0,'YXZ');cam.updateMatrixWorld();
+  hero.body.visible=true;$('enter').hidden=true;
+ }
+ // Use the same oriented footprints as movement. Trees use circular bounds.
+ function nearby(p){
+  const boxes=[];
+  function box(b,kind,color,height=b.h,base=b.base){
+   if(hypot(b.x-p.x,b.z-p.z)>radius+b.w+b.d)return;
+   boxes.push({x:b.x,z:b.z,w:b.w,d:b.d,c:b.c,s:b.s,h:height,base:base??elevation(b.x,b.z),kind,color});
+  }
+  const house=localRoom(p),floor=house&&stairPosition(house,p.x,p.z,p.y);
+  const walls=floor?.lane?house.laneWalls:floor?.level?house.walls[floor.level]:inSpire(p)?spireWalls:solids;
+  for(const b of walls)box(b,'Solid',0xffb94a);
+  for(const a of thresholds)if(a.progress<.75)box(a.gate,'Closed door',0xff6470);
+  for(const h of horses)if(h.parked)box(h.bounds,'Horse',0xff6470,2);
+  for(const w of wagons)box(w.bounds,'Cart',0xff6470,2.1);
+  for(const t of nearbyTrunks){
+   const base=elevation(t.x,t.z);
+   box({...t,w:t.r,d:t.r,c:1,s:0},'Tree / rock',0x66edaa,max(.2,t.top-base),base);
+  }
+  for(const n of monsters)if(n.state==='chasing'){
+   const q=n.body.position;
+   box({x:q.x,z:q.z,w:.68,d:.68,c:1,s:0},'Enemy separation',0xff6470,1.8,q.y);
+  }
+  return boxes;
+ }
+ function wireframe(){
+  if(lines)lines.visible=collisions;
+  if(!collisions)return;
+  if(!lines){
+   lines=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.76,depthWrite:false,depthTest:false}));
+   lines.frustumCulled=false;lines.renderOrder=900;world.add(lines);
+  }
+  const positions=[],colors=[];
+  for(const b of nearby(mode==='freeCamera'?eye:hero.body.position)){
+   const circle=b.kind==='Tree / rock'||b.kind==='Enemy separation',count=circle?12:4;
+   const color=C(b.color);
+   function pointAt(i){
+    const u=b.w*(circle?cos(TAU*i/count):i%4<2?-1:1);
+    const v=b.d*(circle?sin(TAU*i/count):i===1||i===2?1:-1);
+    return [b.x+u*b.c+v*b.s,b.z+v*b.c-u*b.s];
+   }
+   for(let i=0;i<count;i++){
+    const [x,z]=pointAt(i),[u,v]=pointAt(i+1),y=b.base,top=y+b.h;
+    positions.push(x,y,z,u,y,v,x,top,z,u,top,v,x,y,z,x,top,z);
+    for(let k=0;k<6;k++)colors.push(color.r,color.g,color.b);
+   }
+  }
+  const geo=lines.geometry;
+  if(!geo.attributes.position||geo.attributes.position.array.length<positions.length){
+   geo.dispose();
+   for(const name of ['position','color'])geo.setAttribute(name,new T.BufferAttribute(new Float32Array(max(300,positions.length*2)),3).setUsage(T.DynamicDrawUsage));
+  }
+  for(const [name,data] of [['position',positions],['color',colors]]){
+   const attr=geo.attributes[name];attr.array.set(data);attr.needsUpdate=true;
+  }
+  geo.setDrawRange(0,positions.length/3);
+ }
+ // Visibility also affects AI and traffic. Reveal distant actors for the
+ // detached view only, then restore their simulation visibility.
+ function withView(fn){
+  if(mode!=='freeCamera')return fn();
+  const added=[];
+  function reveal(o){if(!o.visible){added.push(o);o.visible=true}}
+  for(const n of npcs){
+   if(n.dormant||n.vitals?.downUntil||n.body.position.distanceToSquared(eye)>70*70)continue;
+   reveal(n.body);
+   if(n.carriage)reveal(n.carriage.root);
+  }
+  try{return fn()}finally{for(const o of added)o.visible=false}
+ }
+ function pickAt(e){
+  const rect=canvas.getBoundingClientRect(),ray=new T.Raycaster();
+  ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},cam);
+  ray.far=120;
+  const hits=[];
+  withView(()=>world.traverseVisible(o=>{
+   if(!o.isMesh||o.material?.transparent||o.material===wildGrass)return;
+   o.raycast(ray,hits);
+  }));
+  const hit=hits.sort((a,b)=>a.distance-b.distance)[0];
+  if(!hit){selection=null;return}
+  const chain=[];
+  for(let o=hit.object;o;o=o.parent)chain.push(o);
+  const actor=[hero,...npcs].find(n=>chain.includes(n.body));
+  const resource=resources.find(n=>chain.includes(n.g)),site=sites.find(s=>chain.includes(s.root));
+  const horse=horses.find(h=>chain.includes(h.model)),p=hit.point;
+  const box=nearby(p).find(b=>within(b,p.x,p.z,.11)&&p.y>=b.base-.12&&p.y<=b.base+b.h+.15);
+  const hotspot=spots.find(a=>typeof a.label==='string'&&hypot(a.x-p.x,a.z-p.z)<1.1);
+  const name=actor===hero?'Player':actor?.name||items[resource?.id]?.name||resource?.id||
+    (horse&&horseNames[horse.index])||hotspot?.label||site?.name||(chain.includes(campRoot)?'Highvale Camp':valleyTiles.some(t=>t.land===hit.object)?'Terrain':hit.object.isInstancedMesh?'Scenery':'World mesh');
+  selection={name,point:p,actor,resource,box,id:hit.object.id,instance:hit.instanceId,geometry:hit.object.geometry.type,material:hit.object.material.type};
+  diagnostics.record('inspect',{name,id:selection.id,position:p.toArray()});
+ }
+ function describe(){
+  if(!selection)return '';
+  const {name,actor,resource,point,box,id,instance,geometry,material}=selection;
+  const pos=actor?.body.position||resource?.g.position||point;
+  const rows=[name+'  #'+id+(instance!=null?' / '+instance:''),(actor||resource?'Position':'Hit XYZ')+'  '+xyz(pos)];
+  if(actor){
+   if(actor!==hero){
+    const state=npcView.describe(actor);rows.push([actor.job,state.action,state.reason].filter(Boolean).join(' · '));
+   }
+   if(actor.vitals)rows.push('HP '+actor.vitals.current+' / '+actor.vitals.max);
+  }else if(resource)rows.push(resource.empty?'Empty':resource.ready>worldHours()?'Depleted':'Available');
+  else rows.push(geometry+' · '+material.replace('Mesh','').replace('Material',''));
+  if(box)rows.push(box.kind+'  '+[box.w*2,box.h,box.d*2].map(n=>n.toFixed(2)).join(' × ')+' m');
+  return rows.join('\n');
+ }
+ function draw(){
+  if(!mode&&!inspect&&!collisions&&!lines?.visible&&!$('worldReadout').textContent)return;
+  const marker=$('inspectPoint');
+  marker.hidden=true;
+  if(selection){
+   const {actor,point}=selection;
+   const projected=actor?actor.body.position.clone().add(V(0,actor.pet?.35:1,0)):point.clone();
+   projected.project(cam);
+   if(abs(projected.x)<1&&abs(projected.y)<1&&abs(projected.z)<1){
+    marker.hidden=false;
+    marker.style.left=(projected.x+1)*50+'%';
+    marker.style.top=(1-projected.y)*50+'%';
+   }
+  }
+  wireframe();
+  const hints=[];
+  if(mode)hints.push((mode==='flight'?'Flight':'Camera  '+xyz(eye))+'  ·  '+keyLabel('Space')+' up  /  '+keyLabel('KeyB')+' down  /  '+keyLabel('ShiftLeft')+' fast');
+  if(collisions)hints.push('Gold · solids    Green · trees / rocks    Red · doors / traffic / enemies');
+  if(inspect)hints.push('Right-click to inspect'+(selection?'  ·  Right-click sky to clear\n'+describe():''));
+  const text=hints.join('\n'),panel=$('worldReadout');
+  if(panel.textContent!==text)panel.textContent=text;
+  panel.hidden=!text;
+ }
+ return {bind,draw,move,camera,pickAt,describe,withView,get moving(){return !!mode},get viewpoint(){return mode==='freeCamera'?eye:hero.body.position},get free(){return mode==='freeCamera'},get inspecting(){return inspect},stop(){if(mode)change('')}};
+})();
+
 const buildEnvironment = "auto";
 const localLaunch = location.protocol === 'file:' ||
   ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
@@ -8618,7 +8840,7 @@ const environment = localLaunch && buildEnvironment !== 'production' ? 'developm
 
 function bindDeveloperTools(){
  if(environment !== 'development') return;
- diagnostics.bind();npcView.bind();
+ diagnostics.bind();npcView.bind();worldTools.bind();
  $('openDev').hidden = false;
  for(const id of ['campSwitch','coordinateSwitch','teleportSwitch'])$(id).checked=true;
  $('returnCamp').hidden=false;
@@ -8648,6 +8870,7 @@ function bindDeveloperTools(){
 }
 function returnToCamp(){relocate(campSpawn.x,campSpawn.z,campSpawn.facing)}
 function relocate(x,z,facing){
+  worldTools.stop();
   clearInput();
   diagnostics.record('teleport',{from:hero.body.position.toArray(),x,z,facing});
   clearCombat();
@@ -8673,8 +8896,9 @@ function resize(){
  renderer.setPixelRatio(pixel);renderer.setSize(innerWidth,innerHeight,false)
 }
 function render(){
+ worldTools.draw();
  reflectWater();
- renderer.render(world,cam);npcView.draw();
+ worldTools.withView(()=>{renderer.render(world,cam);npcView.draw()});
 }
 let fpsStart=0,framesRendered=0;
 function frame(now){
@@ -8718,6 +8942,7 @@ function closeDialog(){
  panel.close();paused=false;lastPanel='';prev=performance.now();document.activeElement?.blur()
 }
 function goHome(){
+ worldTools.stop();
  closeDialog();mode='menu';clearInput();sound.update();stage.dataset.scene='menu';$('mainMenu').hidden=false;
  $('gameUI').hidden=$('pause').hidden=true;$('start').querySelector('span').textContent='Continue'
 }
@@ -8778,6 +9003,10 @@ function bind(){
   if(k==='KeyV'){sound.toggle();return}
   if(k==='KeyF'){toggleFull();return}
   if(mode==='menu')return;
+  if(worldTools.moving&&!['KeyM','KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftRight','ShiftLeft'].includes(k)){
+   if(k==='Space'||k==='KeyB')keys.add(k);
+   return;
+  }
   if(k==='KeyI'){openInventory();return}
   if(k==='KeyQ'){quickDrink();return}
   if(k==='KeyB'){keys.add(k);return}
@@ -8801,12 +9030,14 @@ function bind(){
   else if(mode==='play')sound.init()
  });
  canvas.addEventListener('pointerdown',e=>{
-  if(!active()||!e.isPrimary||resting?.sleeping)return;
+  if(!active()||!e.isPrimary)return;
+  if(e.button===2&&worldTools.inspecting){worldTools.pickAt(e);return}
+  if(resting?.sleeping&&!worldTools.free)return;
   canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY}
  });
  canvas.addEventListener('pointermove',e=>{
   if(!drag||!active()||!e.isPrimary)return;
-  yaw-=(e.clientX-drag.x)*.0063;pitch=clamp(pitch+(e.clientY-drag.y)*.0042,-.143,1.079);
+  yaw-=(e.clientX-drag.x)*.0063;pitch=clamp(pitch+(e.clientY-drag.y)*.0042,worldTools.moving?-1.54:-.143,worldTools.moving?1.54:1.079);
   drag.x=e.clientX;drag.y=e.clientY
  });
  canvas.addEventListener('lostpointercapture',()=>drag=null);
