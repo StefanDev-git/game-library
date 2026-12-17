@@ -130,11 +130,11 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 [data-scene=menu] #returnCamp{display:none}
 #developer .row{cursor:pointer;border-bottom:1px solid #cfa97240}
 #fromDev{margin:.8em auto 0;font-size:1.04em}
-#campSwitch{appearance:none;flex:none;width:3.1em;height:1.65em;font-size:.95em;cursor:pointer;border-radius:1em;border:1px solid #c29f67;background:#081619;position:relative}
-#campSwitch::before{content:'';position:absolute;inset:50% auto auto .22em;transform:translateY(-50%);width:1.12em;height:1.12em;border-radius:50%;background:#cbb995;transition:left .16s}
-#campSwitch:checked{background:#23706a;border-color:#ffdc91}
-#campSwitch:checked::before{left:1.64em;background:#ffe4a0}
-#campSwitch:focus-visible{outline:2px solid #ffe4a0;outline-offset:4px}
+:is(#campSwitch,#coordinateSwitch){appearance:none;flex:none;width:3.1em;height:1.65em;font-size:.95em;cursor:pointer;border-radius:1em;border:1px solid #c29f67;background:#081619;position:relative}
+:is(#campSwitch,#coordinateSwitch)::before{content:'';position:absolute;inset:50% auto auto .22em;transform:translateY(-50%);width:1.12em;height:1.12em;border-radius:50%;background:#cbb995;transition:left .16s}
+:is(#campSwitch,#coordinateSwitch):checked{background:#23706a;border-color:#ffdc91}
+:is(#campSwitch,#coordinateSwitch):checked::before{left:1.64em;background:#ffe4a0}
+:is(#campSwitch,#coordinateSwitch):focus-visible{outline:2px solid #ffe4a0;outline-offset:4px}
 #speedOptions{margin:1.2em 0 0;padding:0;border:0;text-align:left;font:1.09em Georgia,serif}
 #speedOptions legend{padding:0 .18em;color:#ffefcf}
 #speedOptions div{display:flex;gap:.45em;margin-top:.7em}
@@ -143,6 +143,17 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 #speedOptions span{display:block;text-align:center;padding:.5em 0;color:#e7c487;background:#081619;border:1px solid #94734b;border-radius:4px}
 #speedOptions input:checked+span{background:#216462;border-color:#ffdc91;color:#fff4d5}
 #speedOptions input:focus-visible+span{outline:2px solid #ffe4a0;outline-offset:3px}
+#navigation{position:absolute;top:3.9%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.7em;background:linear-gradient(90deg,transparent,#081c21d9 16%,#081c21d9 84%,transparent);padding:.5em 2.4em;font:600 clamp(14px,1.22vw,22px) var(--display);letter-spacing:.08em}
+#campNeedle{color:#ffdc81}
+#coordinates,#ride,#endurance{position:absolute;left:2.6%;bottom:4%}
+#coordinates{background:#071919db;padding:.65em 1em;color:#ffe4a0;white-space:pre;font:14px monospace}
+#ride{left:auto;right:2.6%;bottom:5%}
+#endurance{bottom:11%;width:min(20vw,240px);height:12px;accent-color:#e3ba65}
+#panel:has(#atlas:not([hidden])){width:min(92vw,78vh);font-size:min(2vh,2vw)}
+#panel:has(#atlas:not([hidden])) .herald{display:none}
+#mapCanvas{position:static;width:100%;height:auto;cursor:default}
+#atlas p{margin:.8em 0 0;color:#ffdf97}
+@media(max-width:780px){#navigation{top:12%}#coordinates{bottom:16%;font-size:12px}#ride{bottom:16%}}
 </style>
 </head>
 <body>
@@ -205,6 +216,10 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
   <button class="bare" id="showControls"><svg class="icon"><use href="#book"/></svg>Controls</button>
  </section>
  <div id="gameUI" hidden>
+  <button id="navigation" title="Map (M) · Gold arrow points to camp" aria-label="Open map"><span id="campNeedle" hidden>▲</span><span id="bearing">N</span></button>
+  <div id="coordinates" hidden></div>
+  <progress id="endurance" max="1" value="1" aria-label="Stamina" hidden></progress>
+  <button id="ride" class="sign" hidden><kbd>H</kbd><span id="rideLabel"></span></button>
   <div id="area" role="status"><svg viewBox="-65 -65 130 130"><use href="#rose"/></svg><span>Highvale Camp</span></div>
   <div class="sign" id="enter"><svg class="icon"><use href="#tent"/></svg>Your tent</div>
   <div id="hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Walk <i>◆</i> Drag to look <i>◆</i> <kbd>E</kbd> Interact</div>
@@ -214,7 +229,7 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
  </div>
  <nav id="actions" aria-label="Game options">
   <button class="round" id="returnCamp" title="Return to Highvale Camp" aria-label="Return to Highvale Camp" hidden><svg class="icon"><use href="#tent"/></svg></button>
-  <button class="round" id="sound" title="Mute sound (M)" aria-label="Mute sound"><svg class="icon"><use href="#audioOn"/></svg></button>
+  <button class="round" id="sound" title="Mute sound (V)" aria-label="Mute sound"><svg class="icon"><use href="#audioOn"/></svg></button>
   <button class="round" id="full" title="Full screen (F)" aria-label="Full screen"><svg class="icon"><use href="#expand"/></svg></button>
   <button class="round" id="pause" title="Pause (Esc)" aria-label="Pause" hidden><svg class="icon"><use href="#pauseArt"/></svg></button>
  </nav>
@@ -230,16 +245,27 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
    <div class="row"><span>Look around</span><strong>Drag &nbsp; / &nbsp; ← →</strong></div>
    <div class="row"><span>Zoom &nbsp; / &nbsp; Center camera</span><strong>Scroll &nbsp; / &nbsp; R</strong></div>
    <div class="row"><span>Talk or interact</span><strong>E &nbsp; / &nbsp; Click prompt</strong></div>
+   <div class="row"><span>Jump / Mount or dismount</span><strong>Space / H near a horse</strong></div>
+   <div class="row"><span>Swim</span><strong>Walk into deep water</strong></div>
+   <div class="row"><span>Map / Direction to camp</span><strong>M / Gold arrow</strong></div>
    <div class="row"><span>Quest journal</span><strong>J</strong></div>
-   <div class="row"><span>Sound &nbsp; / &nbsp; Full screen</span><strong id="shortcuts">M &nbsp; / &nbsp; F</strong></div>
+   <div class="row"><span>Sound &nbsp; / &nbsp; Full screen</span><strong id="shortcuts">V &nbsp; / &nbsp; F</strong></div>
    <div class="row"><span>Pause or resume</span><strong>Esc</strong></div>
    <button id="fromHelp" class="bare"><svg class="icon"><use href="#back"/></svg>Back</button>
+  </div>
+  <div id="atlas" hidden>
+   <canvas id="mapCanvas" width="1000" height="1000" aria-label="Highvale map with player location"></canvas>
+   <p>Red arrow · You &nbsp; ◆ &nbsp; M or Esc · Close</p>
   </div>
   <div id="quests" hidden></div>
   <div id="developer" hidden>
    <label class="row" for="campSwitch">
     <span>Show return-to-camp button</span>
     <input id="campSwitch" type="checkbox" role="switch">
+   </label>
+   <label class="row" for="coordinateSwitch">
+    <span>Show coordinates (metres)</span>
+    <input id="coordinateSwitch" type="checkbox" role="switch" autocomplete="off">
    </label>
    <fieldset id="speedOptions">
     <legend>Movement speed</legend>
@@ -740,7 +766,7 @@ function relief(x,z) {
   const meadow = 7 + hills + 2.4*sin(x/25)*cos(z/37) + roughness;
   const height = max(.1,meadow + uplands)*smooth(22,102,radius);
   const bank = shoreline(x,z);
-  const bed = waterLevel + clamp(bank*.17,-.87,2.1);
+  const bed = waterLevel + clamp(bank*.32,-3.3,2.1);
   return mix(bed,height,smooth(2,59+60*north,bank));
 }
 function elevation(x,z) {
@@ -1167,7 +1193,7 @@ function interior(root,A,B,h){
 }
 function horse(g,x,c,mane,mark,i){
  const b=group(g,x,0,.61,rand(-.08,.08));
- const hoof=0x342928;
+ const hoof=0x342928,horseLegs=[];
  ball(b,c,0,1.31,0,.414,.426,.941);
  ball(b,c,0,1.36,-.628,.389,.441,.453);
  ball(b,c,0,1.26,.594,.367,.454,.43);
@@ -1177,14 +1203,22 @@ function horse(g,x,c,mane,mark,i){
   for(let a of [-1,1]){
    let z=a*.623+(s===1?.06:-.04),X=.232*s;
    const hock=z+(a===-1?-.202:-.03),ankle=z+(a===-1?-.146:0);
-   beam(b,c,[X,1.22,z],[X,.646,hock],.142,.074);
-   ball(b,c,X,.646,hock,.081,.112,.081);
-   beam(b,mane,[X,.663,hock],[X,.204,ankle],.072,.053);
-   ball(b,mark||mane,X,.214,ankle,.072,.088,.085);
-   beam(b,mark||mane,[X,.218,ankle],[X,.097,ankle+.05],.059,.063);
-   rod(b,hoof,X,.069,ankle+.065,.1,.132,.076,9)
+   const leg=group(b,X,1.13,z);
+   leg.userData.diagonal=s*a;
+   horseLegs.push(leg);
+   const limb=group(leg,-X,-1.13,-z);
+   beam(limb,c,[X,1.22,z],[X,.646,hock],.142,.074);
+   ball(limb,c,X,.646,hock,.081,.112,.081);
+   beam(limb,mane,[X,.663,hock],[X,.204,ankle],.072,.053);
+   ball(limb,mark||mane,X,.214,ankle,.072,.088,.085);
+   beam(limb,mark||mane,[X,.218,ankle],[X,.097,ankle+.05],.059,.063);
+   rod(limb,hoof,X,.069,ankle+.065,.1,.132,.076,9)
+   pack(leg);
   }
  }
+ ball(b,0x582e19,0,1.725,-.08,.42,.085,.38);
+ const gate=point(g,x,2.24);
+ horses.push({model:b,stall:g,index:i,legs:horseLegs,original:b.position.clone(),angle:b.rotation.y,gate:{x:gate[0],z:gate[1]}});
  const neck=group(b,0,1.357,.596);
  form(neck,c,[[-.23,.29,.26],[.019,.319,.4],[.36,.238,.352,.131],[.773,.164,.236,.297],[.889,.12,.17,.398]]);
  for(let j=0;j<12;j++){
@@ -1250,6 +1284,8 @@ function stable(){
  }
  for(let s of [-1,1]){solid(root,3.75*s,0,.2,4.31,3);lamp(g,3.75*s,2.42,2.24,1.22)}
  solid(root,0,-2.11,7.58,.22,3.23);
+ // Keep the camera outside the stable roof without blocking the gates.
+ occluders.push({x:root.position.x,z:root.position.z,w:4.32,d:3.05,c:cos(root.rotation.y),s:sin(root.rotation.y),h:4.42});
  horse(root,-2.5,0x9e4827,0x3e241e,0xffebcc,0);
  horse(root,0,0xe3d3b6,0x675549,0xfffbea,1);
  horse(root,2.5,0x482b25,0x241d1c,null,2);
@@ -1548,7 +1584,7 @@ function character(kind,x,z,angle){
   const running=clamp((speed-2.57)/2.34,0,1),k=1-exp(-dt*13);
   pace=mix(pace,clamp(speed/1.49,0,1),k);let old=step;
   step+=dist*TAU/(1.59+.72*running);
-  if(!kind&&floor((old+1.5)/PI)!==floor((step+1.5)/PI))sound.step();
+  if(!kind&&!swimming&&!jumping&&floor((old+1.5)/PI)!==floor((step+1.5)/PI))sound.step();
   for(let a of parts){
    const f=a.s*sin(step),back=a.s*cos(step);
    a.thigh.rotation.x=(-f*(.497+.231*running)-.154-.104*running)*pace;
@@ -1564,7 +1600,32 @@ function character(kind,x,z,angle){
   chest.rotation.y=-.115*cos(step)*pace;
   head.rotation.y=.136*sin(t*.71+kind)*(1-pace)-chest.rotation.y*.7;
   head.rotation.x=-.025+.042*sin(t*1.07)-chest.rotation.x*.55;
-  sh.position.y=room&&!kind?.103:.021;
+  if(!kind){
+   sh.visible=!mount&&!swimming&&!jumping;
+   sh.position.y=.021;
+   base.rotation.x=swimming?1.07:0;
+   if(swimming){
+    base.position.y=1.19;
+    head.rotation.x=-.89;
+   }
+   if(mount)base.position.y=1.83+.037*cos(ridePhase*2);
+   for(const a of parts){
+    a.thigh.rotation.z=mount?a.s*.84:0;
+    a.thigh.position.x=a.s*(mount?.21:.119);
+    if(mount){
+     a.thigh.rotation.x=-.84;a.shin.rotation.x=1.2;
+     a.upper.rotation.x=-.58;a.lower.rotation.x=-.91;
+    }else if(swimming){
+     a.upper.rotation.x=-1.42+a.s*1.52*sin(t*4.7);
+     a.upper.rotation.z=a.s*.74;
+     a.thigh.rotation.x=.24*a.s*sin(t*7);
+    }else if(jumping){
+     a.thigh.rotation.x=-.49+a.s*.32;
+     a.shin.rotation.x=.78;
+     a.upper.rotation.z=.64*a.s;
+    }
+   }
+  }
   drape(t,pace*(.71+.29*running),step)
  }
  animate(0,0,0,0);return {body,animate,kind}
@@ -1614,6 +1675,191 @@ function updateCrowd(dt){
  }
 }
 
+const horses = [];
+let mount = null, swimming = false, jumping = false, verticalSpeed = 0;
+let stamina = 1, winded = false, ridePhase = 0;
+const discovered = new Set(['Highvale Camp']);
+const horseNames = ['Rowan','Pearl','Flint'];
+
+function readyHorse(){
+ if(room || swimming || jumping) return null;
+ const p = hero.body.position;
+ let closest = null, distance = 2.1;
+ for(const horse of horses){
+  const d = hypot(p.x-horse.gate.x,p.z-horse.gate.z);
+  if(d<distance){closest=horse;distance=d}
+ }
+ return closest;
+}
+function dismount(){
+ if(!mount)return;
+ const {model,stall,original,angle,legs}=mount;
+ stall.add(model);
+ model.visible=true;
+ model.position.copy(original);
+ model.rotation.y=angle;
+ for(const leg of legs)leg.rotation.x=0;
+ mount=null;
+}
+function changeMount(){
+ if(!active() || jumping)return;
+ if(mount){
+  dismount();
+  displayMessage('Dismounted','Your horse returned to the stable.',2);
+  return;
+ }
+ const horse=readyHorse();
+ if(!horse){displayMessage('Visit the stable','Stand near a horse to ride.',2);return}
+ mount=horse;
+ world.add(horse.model);
+ hero.body.rotation.y=horse.stall.rotation.y;
+ // Lead the horse clear of the eaves before setting the chase camera.
+ const facing=hero.body.rotation.y;
+ for(let i=0;i<14;i++)advance(hero.body,.2*sin(facing),.2*cos(facing));
+ yaw=facing-PI;
+ pitch=.14;
+ ridePhase=0;
+ displayMessage(horseNames[horse.index],'Hold Shift to gallop.',2);
+}
+function jump(){
+ if(!active() || room || swimming || jumping)return;
+ jumping=true;
+ verticalSpeed=mount?6.5:5.7;
+}
+function resetTravel(){
+ dismount();
+ swimming=jumping=winded=false;
+ stamina=1;
+ verticalSpeed=0;
+}
+function movementSpeed(sprint){
+ if(swimming)return 2.24;
+ if(mount)return sprint?12.4:6.1;
+ if(room)return sprint?2.89:1.94;
+ return sprint?5.17:2.61;
+}
+function updateTravel(dt,dist,sprint){
+ const p=hero.body.position;
+ let floorHeight=elevation(p.x,p.z);
+ const depth=waterLevel-floorHeight;
+ if(mount&&(depth>1 || room)){
+  dismount();
+  displayMessage('Horse returned to the stable','',1.8);
+ }
+ if(room)floorHeight=.083;
+ if(hypot(p.x,p.z)<20){
+  for(const obstacle of solids){
+   if(obstacle.h<1 && within(obstacle,p.x,p.z,.32))floorHeight=max(floorHeight,obstacle.h);
+  }
+ }
+ if(jumping){
+  verticalSpeed-=15*dt;
+  p.y+=verticalSpeed*dt;
+  if(p.y<=floorHeight && verticalSpeed<0){jumping=false;verticalSpeed=0}
+ }
+ swimming=depth>1.16 && (!jumping || p.y<=waterLevel-1.16);
+ if(swimming){
+  jumping=false;verticalSpeed=0;
+  p.y=waterLevel-1.16+.038*sin(time*3);
+ }else if(!jumping)p.y=floorHeight;
+ if(mount){
+  const moving=dist>.0001;
+  ridePhase+=min(dist,.35)*2.1;
+  mount.model.position.copy(p);
+  mount.model.rotation.y=hero.body.rotation.y;
+  mount.model.visible=true;
+  for(const leg of mount.legs){
+   leg.rotation.x=moving?leg.userData.diagonal*.43*sin(ridePhase):0;
+  }
+ }
+ const exerting=sprint&&dist>.0001&&!swimming;
+ stamina=clamp(stamina+dt*(exerting?(mount?-.052:-.075):.135),0,1);
+ if(stamina===0)winded=true;
+ if(stamina>.35)winded=false;
+ $('endurance').hidden=stamina>=1;
+ $('endurance').value=stamina;
+}
+function updateNavigation(){
+ const p=hero.body.position;
+ const label=$('area').lastElementChild.textContent;
+ if(!room&&!discovered.has(label)){
+  discovered.add(label);
+  displayMessage('Discovered',label,2.4);
+ }
+ const degrees=((round(-yaw*180/PI)%360)+360)%360;
+ $('bearing').textContent=['N','NE','E','SE','S','SW','W','NW'][round(degrees/45)%8]+'  '+degrees+'°';
+ const compass=$('campNeedle');
+ compass.hidden=hypot(p.x,p.z)<20;
+ compass.style.transform='rotate('+(atan2(-p.x,p.z)+yaw)+'rad)';
+ if(!$('coordinates').hidden){
+  $('coordinates').textContent='X '+p.x.toFixed(1)+'   Y '+p.y.toFixed(1)+'   Z '+p.z.toFixed(1)+' m';
+ }
+ const horse=readyHorse();
+ $('ride').hidden=!mount&&!horse;
+ if(mount||horse)$('rideLabel').textContent=mount?'Dismount':'Ride '+horseNames[horse.index];
+}
+let chart;
+function drawChart(){
+ const paper=document.createElement('canvas');
+ paper.width=paper.height=1000;
+ const ctx=paper.getContext('2d');
+ const pixels=ctx.createImageData(1000,1000);
+ for(let z=-500,k=0;z<500;z++)for(let x=-500;x<500;x++,k+=4){
+  const height=elevation(x,z);
+  const reliefShade=14*(height-elevation(x-3,z-3));
+  const fleck=noise(x*.73,z*.73)*8+noise(x/33,z/33)*10;
+  const edge=max(abs(x),abs(z));
+  const shade=clamp(reliefShade,-45,42)+fleck-44*smooth(395,510,edge);
+  const forest=noise(x/93,z/93)+.45*smooth(35,180,-x);
+  let ink=[230,203,149];
+  if(forest>.2 && height<36)ink=[178,178,116];
+  if(height>26)ink=height>50?[238,227,202]:[187,155,119];
+  if(roadDistance(x,z)<2.1)ink=[127,79,43];
+  if(height<waterLevel)ink=[71,142,147];
+  for(let channel=0;channel<3;channel++)pixels.data[k+channel]=ink[channel]+shade;
+  pixels.data[k+3]=255;
+ }
+ ctx.putImageData(pixels,0,0);
+ ctx.fillStyle='#324c32a6';
+ for(const tile of valleyTiles){
+  for(let i=0;i<tile.trees.length;i+=6){
+   const {x,z}=tile.trees[i];
+   ctx.beginPath();ctx.moveTo(x+500,z+494);ctx.lineTo(x+496,z+503);ctx.lineTo(x+504,z+503);ctx.fill();
+  }
+ }
+ ctx.strokeStyle='#6b472b';ctx.lineWidth=3;
+ ctx.strokeRect(12,12,976,976);ctx.strokeRect(20,20,960,960);
+ ctx.textAlign='center';ctx.lineJoin='round';
+ function caption(text,x,y,size){
+  ctx.font='600 '+size+'px Cinzel, Georgia, serif';
+  ctx.strokeStyle='#ecd6a7';ctx.lineWidth=6;ctx.strokeText(text,x,y);
+  ctx.fillStyle='#412d23';ctx.fillText(text,x,y);
+ }
+ caption('Northern Heights',500,184,39);
+ caption('Whispering Woods',223,398,31);
+ caption('Highvale Meadows',492,852,35);
+ caption('Silverwater Lake',756,671,28);
+ caption('Silverwater River',767,360,25);
+ caption('Highvale Camp',500,462,29);
+ caption('N',500,67,36);
+ ctx.fillRect(61,930,100,5);caption('100 m',111,918,24);
+ ctx.beginPath();ctx.moveTo(500,479);ctx.lineTo(481,513);ctx.lineTo(519,513);ctx.closePath();ctx.fill();
+ return paper;
+}
+function openMap(){
+ showPanel('atlas','Highvale');
+ if(!chart)chart=drawChart();
+ const ctx=$('mapCanvas').getContext('2d');
+ ctx.drawImage(chart,0,0);
+ const p=hero.body.position;
+ ctx.save();
+ ctx.translate(clamp(p.x+500,15,985),clamp(p.z+500,15,985));
+ ctx.rotate(hero.body.rotation.y-PI);
+ ctx.fillStyle='#ad2422';ctx.strokeStyle='#fff5cd';ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(15,15);ctx.lineTo(0,9);ctx.lineTo(-15,15);ctx.closePath();
+ ctx.fill();ctx.stroke();ctx.restore();
+}
+
 let playerSpeedMultiplier = 1;
 let yaw=0,pitch=.136,zoom=4.58,distanceNow=4.58,focus=null,drag=null,toastEnd=0,hintEnd=0;
 const done=new Set(),met=new Set();let quest=-1;
@@ -1632,6 +1878,7 @@ function advance(o,dx,dz){
  for(let pass=0;pass<2;pass++){
   for(let b of solids){
    if(!within(b,x,z,.327))continue;
+   if(o===hero?.body && b.h<1 && p.y>=b.h && !room)continue;
    const lx=(x-b.x)*b.c-(z-b.z)*b.s,lz=(x-b.x)*b.s+(z-b.z)*b.c;
    let u=b.w+.327-abs(lx),v=b.d+.327-abs(lz);
    if(u<v){const d=lx>0?u:-u;x+=d*b.c;z-=d*b.s}
@@ -1733,10 +1980,10 @@ function follow(dt,reset=false){
  const p=hero.body.position,local=home.root.worldToLocal(p.clone());
  const entrance=abs(local.x)<1.86&&abs(local.z-home.B)<1.81;
  const insideMix=room?1-smooth(home.B-1.5,home.B,local.z):0;
- const target=V(p.x,elevation(p.x,p.z)+mix(1.729,1.57,insideMix),p.z),angle=clamp(pitch,-.143,room||entrance?.257:1.079);
+ const target=V(p.x,p.y+mix(mount?2.54:1.729,1.57,insideMix),p.z),angle=clamp(pitch,-.143,room||entrance?.257:1.079);
  const fov=59+insideMix*7;
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
- let want=mix(zoom,min(3.32,zoom),insideMix);
+ let want=mix(zoom+(mount?1.9:0),min(3.32,zoom),insideMix);
  const ray=V(sin(yaw)*cos(angle),sin(angle),cos(yaw)*cos(angle));
  const threshold=1-smooth(1.55,3.8,hypot(local.x,local.z-home.B));
  const shoulder=mix(room?.237:.221,.079,threshold)*min(1,cam.aspect/.98),side=V(cos(yaw),0,-sin(yaw)).multiplyScalar(shoulder);
@@ -1780,9 +2027,10 @@ function tick(dt){
  yaw+=dt*2.08*(k('ArrowLeft')-k('ArrowRight'));
  const x=k('KeyD')-k('KeyA'),z=k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
  const p=hero.body.position;
+ const sprint=!!k('ShiftLeft','ShiftRight')&&!winded;
  let dist=0;
  if(x||z){
-  const speed=(room?1.94:2.61)*(k('ShiftLeft','ShiftRight')?(room?1.49:1.98):1);
+  const speed=movementSpeed(sprint);
   const a=atan2(x,z)+yaw;
   // Keep each collision check shorter than the player radius, even at 8×.
   const distance = speed * dt * playerSpeedMultiplier;
@@ -1798,11 +2046,12 @@ function tick(dt){
   $('area').lastElementChild.textContent=inside?'Your Tent':'Highvale Camp';
   stage.dataset.scene=inside?'inside':'outside';sound.pluck('door')
  }
- hero.body.position.y=room?mix(p.y,.083,1-exp(-dt*15)):elevation(p.x,p.z);
+ updateTravel(dt,dist,sprint);
  travel(p);
  hero.animate(time,dt,min(dist,6*dt),dist/dt);updateCrowd(dt);
  openChest.rotation.x=mix(openChest.rotation.x,openChest.userData.open?-1.27:0,1-exp(-dt*8));
- follow(dt);updateAction();
+ follow(dt);updateAction();updateNavigation();
+ if(mount)mount.model.visible=hero.body.visible;
  for(let f of animations)f(time,dt);
  sound.update()
 }
@@ -1873,7 +2122,7 @@ const sound=(()=>{
  function toggle(){
   muted=!muted;init();
   if(ac){bus.gain.setTargetAtTime(muted?0:.65,ac.currentTime,.025);if(!muted)pluck('menu')}
-  option('sound',muted?'Unmute sound':'Mute sound',muted?'audioOff':'audioOn','M')
+  option('sound',muted?'Unmute sound':'Mute sound',muted?'audioOff':'audioOn','V')
  }
  function silence(){if(ac)ac.suspend().catch(()=>{})}
  return {init,pluck,update,toggle,step,silence}
@@ -1892,6 +2141,10 @@ function bindDeveloperTools(){
  $('speedOptions').onchange = event => {
   playerSpeedMultiplier = Number(event.target.value);
  };
+ $('coordinateSwitch').onchange = event => {
+  $('coordinates').hidden = !event.target.checked;
+  updateNavigation();
+ };
  $('campSwitch').onchange = () => {
   $('returnCamp').hidden = !$('campSwitch').checked;
  };
@@ -1899,6 +2152,7 @@ function bindDeveloperTools(){
   if(!active() || !$('campSwitch').checked) return;
   $('returnCamp').blur();
   clearInput();
+  resetTravel();
   hero.body.position.set(campSpawn.x,0,campSpawn.z);
   hero.body.rotation.y = campSpawn.facing;
   yaw = 0;
@@ -1946,7 +2200,7 @@ function clearInput(){keys.clear();drag=null}
 function showPanel(view,title){
  clearInput();paused=true;lastPanel=view;
  $('heading').textContent=title;
- for(const id of ['how','paused','quests','developer'])$(id).hidden=id!==view;
+ for(const id of ['how','paused','quests','developer','atlas'])$(id).hidden=id!==view;
  if(!panel.open)panel.showModal();
  (view==='paused'?$('resume'):view==='how'?$('fromHelp'):$('closePanel')).focus({preventScroll:true});
  sound.update()
@@ -1997,7 +2251,7 @@ function bind(){
  }
  addEventListener('resize',()=>{resize();if(paused&&mode==='play')render()});
  document.addEventListener('fullscreenchange',fullscreenChanged);document.addEventListener('webkitfullscreenchange',fullscreenChanged);
- const buttons={start,showControls:()=>showPanel('how','Controls'),pauseHelp:()=>showPanel('how','Controls'),full:toggleFull,sound:sound.toggle,pause,resume:closeDialog,home:goHome,fromHelp:closeDialog,closePanel:closeDialog,use:interactNow};
+ const buttons={navigation:openMap,ride:changeMount,start,showControls:()=>showPanel('how','Controls'),pauseHelp:()=>showPanel('how','Controls'),full:toggleFull,sound:sound.toggle,pause,resume:closeDialog,home:goHome,fromHelp:closeDialog,closePanel:closeDialog,use:interactNow};
  for(const [id,f] of Object.entries(buttons))$(id).onclick=()=>{$(id).blur();f()};
  panel.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});
  panel.addEventListener('click',e=>{if(e.target===panel)closeDialog()});
@@ -2006,10 +2260,13 @@ function bind(){
   const k=e.code;
   if(k==='Escape'){e.preventDefault();if(e.repeat)return;if(panel.open)closeDialog();else pause();return}
   if(e.repeat)return;
-  if(panel.open){if(k==='KeyJ'&&lastPanel==='quests')closeDialog();return}
-  if(k==='KeyM'){sound.toggle();return}
+  if(panel.open){if((k==='KeyJ'&&lastPanel==='quests')||(k==='KeyM'&&lastPanel==='atlas'))closeDialog();return}
+  if(k==='KeyV'){sound.toggle();return}
   if(k==='KeyF'){toggleFull();return}
   if(mode==='menu'){if(k==='Enter'&&document.activeElement.tagName!=='BUTTON')start();return}
+  if(k==='KeyM'){openMap();return}
+  if(k==='KeyH'){changeMount();return}
+  if(k==='Space'){e.preventDefault();jump();return}
   if(k==='KeyJ'){readBoard(true);return}
   if(k==='KeyE'){interactNow();return}
   if(k==='KeyR'){yaw=hero.body.rotation.y-PI;pitch=.136;zoom=4.58;return}
