@@ -422,7 +422,7 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
   <h2 id="heading">Controls</h2>
   <div id="exchange" hidden>
    <div id="trader"></div><div class="wallet" id="purse"></div>
-   <div id="tradeTabs"><button id="shopBuy">Buy</button><button id="shopSell">Sell</button></div>
+   <div id="tradeTabs"><button id="shopBuy">Buy</button><button id="shopSell">Sell</button><button id="shopExtra" hidden></button></div>
    <p id="demand"></p><div id="stock"></div>
    <p id="tradeNote" role="status"></p><small id="tradeHint"></small>
   </div>
@@ -6685,11 +6685,22 @@ function updateAction(){
  }
  if(!room)for(let n of npcs){
   if(n.monster||n.sleeping)continue;
-  const d=p.distanceTo(n.body.position);
-  if(d<2&&n.role&&solids.some(b=>b.h>1.3&&segmentHits(b,p.x,p.z,n.body.position.x,n.body.position.z,0)))continue;
-  if(d<min(best*(n.pet?1:.73),n.pet?2.16:1.96)){
+  const q=n.body.position,d=p.distanceTo(q);
+  if(d>=3.25)continue;
+  const trading=canTrade(n);
+  const between=b=>segmentHits(b,p.x,p.z,q.x,q.z,0);
+  // A low stall separates the customer from the vendor. Keep the usual
+  // conversation distance in open space and never trade through a door.
+  const counter=trading&&abs(p.y-q.y)<.8&&solids.some(b=>b.h>=.7&&b.h<=1.3&&between(b));
+  const sample=trading&&(act?.action===marketMeal||act?.action===meal);
+  const range=counter?3.25:n.pet?2.16:1.96;
+  if(d>=range||(!sample&&d>=best*(n.pet?1:.73)))continue;
+  if(n.role&&solids.some(b=>b.h>1.3&&between(b)))continue;
+  if(trading&&thresholds.some(a=>a.progress<.75&&between(a.gate)))continue;
+  {
    best=d;
-   act=n.pet?{label:'Pet '+n.name,action:n.pet,pet:true}:{label:(canTrade(n)?'Trade with ':'Talk to ')+n.name,action:()=>talk(n)};
+   const extra=sample?act:null;
+   act=n.pet?{label:'Pet '+n.name,action:n.pet,pet:true}:{label:(trading?'Trade with ':'Talk to ')+n.name,action:()=>extra?openShop(n,extra):talk(n)};
   }
  }
  if(resting)act={label:resting.sleeping?wakeLabel:'Stand up',action:getUp,furniture:true};
@@ -7257,7 +7268,10 @@ function orderService(n){
  if(crowns<s.price)return 'You need '+(s.price-crowns)+' more crowns.';
  crowns-=s.price;s.apply();sound.pluck('menu');return s.name+' complete.';
 }
-function openShop(n){
+function openShop(n,extra=null){
+ $('shopExtra').hidden=!extra;
+ $('shopExtra').textContent=extra?.label||'';
+ $('shopExtra').onclick=extra?()=>{closeDialog();extra.action()}:null;
  let buying=true;
  function render(note=''){
   $('purse').textContent=wallet();
@@ -8349,7 +8363,7 @@ function bindKeys(){
 
 // Session memory only. Only bind() installs listeners and enables recording.
 const diagnostics=(()=>{
- const build='fcd6a119d468',limit=2000;
+ const build='66d3761a82dd',limit=2000;
  let enabled=false,verbose=false,events=[],cursor=0,overwritten=0,started;
  let retries=new WeakMap(),nextSample=0,nextDrop=0,blocked=0,slowest=0;
  const position=p=>p&&({x:p.x,y:p.y,z:p.z});
