@@ -112,7 +112,8 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 #enter{pointer-events:none;font-size:clamp(12px,1vw,18px);padding:.38em .83em;background:#092328e3}
 #hint{font:500 clamp(12px,1.15vw,19px) var(--display);bottom:3.1%;background:linear-gradient(90deg,transparent,#081615de 13%,#081615de 87%,transparent)}
 #hint i{font-size:.46em;color:#e3b362;font-style:normal}
-#use{bottom:6%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(16px,1.3vw,27px);padding:.6em 1.1em}
+#use{max-width:94vw;bottom:6%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(16px,1.3vw,27px);padding:.6em 1.1em}
+#use span{white-space:normal}
 #use kbd{font-size:.85em;color:#ffdd91}
 #toast,#task{position:absolute;pointer-events:none;text-shadow:0 1px 5px #000;line-height:1.55}
 #toast{left:50%;transform:translateX(-50%);max-width:94%;width:max-content;top:15%;text-align:center;font:clamp(16px,1.31vw,25px)/1.4 Georgia,serif;color:#fff4d6;background:linear-gradient(90deg,transparent,#081819ee 12%,#081819ee 88%,transparent);padding:.85em 4.1em}
@@ -449,7 +450,7 @@ function solid(g,x,z,w,d,h=3,blockCam=true){
  solids.push(rec);if(blockCam)occluders.push(rec);return rec
 }
 function interact(g,x,z,range,label,action,r=0){
- const [X,Z]=point(g,x,z);spots.push({x:X,z:Z,range,label,action,r})
+ const [X,Z]=point(g,x,z);const spot={x:X,z:Z,range,label,action,r};spots.push(spot);return spot
 }
 function makeTextures(){
  assets3.grain=texture(256,512,(c,w,h)=>{
@@ -1180,7 +1181,7 @@ function interior(root,A,B,h){
  for(let s of [-1,1])box(bed,v,.83,.94,.58+s*.273,.089,1.87,.084).rotation.z=.095;
  for(let i=0;i<5;i++)box(bed,b,.895-.033*i,.24+i*.353,.58,.09,.07,.63);
  shadow(bed,0,0,2.6,4,.76,.006);solid(bed,0,0,1.62,2.54,2.12);
- interact(bed,.82,0,1.65,'Rest on the bunk',()=>rest());
+ interact(bed,.82,0,1.65,'Sleep · Time passes 5× faster',()=>beginRest(bed,true)).furniture=true;
  const tbl=group(g,A-1,.06,-.53),W=1.35,D=2.44;
  for(let a of [-1,1])for(let b1 of [-1,1])box(tbl,b,a*.52,.42,b1*.99,.129,.86,.129);
  for(let i=-2;i<=2;i++)box(tbl,v,i*.267,.899,0,.263,.145,D);
@@ -1437,6 +1438,7 @@ function campfire(){
   let b=group(world,x,0,z,a);
   for(let s of [-1,1])beam(b,tim(dark),[.749*s,.161,-.339],[.749*s,.161,.339],.165);
   box(b,tim(oak),0,.419,0,2.27,.217,.437);
+  interact(b,0,0,1.75,"Sit on bench",()=>beginRest(b,false)).furniture=true;
   shadow(b,0,0,3.44,1.39,.59);solid(b,0,0,2.27,.467,.54,false);pack(b)
  }
 }
@@ -1644,18 +1646,36 @@ function character(kind,x,z,angle){
   head.rotation.y=.136*sin(t*.71+kind)*(1-pace)-chest.rotation.y*.7;
   head.rotation.x=-.025+.042*sin(t*1.07)-chest.rotation.x*.55;
   if(!kind){
-   sh.visible=!mount&&!swimming&&!jumping;
+   cape.visible=!resting;
+   sh.visible=!resting&&!mount&&!swimming&&!jumping;
    sh.position.y=.021;
    base.rotation.x=swimming?1.07:0;
    if(swimming){
     base.position.y=1.19;
     head.rotation.x=-.89;
    }
+   if(resting){
+    const sleep=resting.sleeping;
+    pace=0;
+    base.position.y=sleep?.194:.654;
+    base.rotation.x=sleep?-PI/2:0;
+    chest.rotation.set(sleep?.025:.095+.013*sin(t*2),0,0);
+    head.rotation.x=sleep?.17:-.05;
+    head.rotation.y=sleep?.18:.14*sin(t*.71);
+   }
    if(mount)base.position.y=1.83+.037*cos(ridePhase*2);
    for(const a of parts){
     a.thigh.rotation.z=mount?a.s*.84:0;
     a.thigh.position.x=a.s*(mount?.21:.119);
-    if(mount){
+    if(resting){
+     const sleep=resting.sleeping;
+     a.thigh.rotation.x=sleep?-.045:-1.38;
+     a.shin.rotation.x=sleep?.085:1.43;
+     a.foot.rotation.x=sleep?.32:-.05;
+     a.upper.rotation.z=a.s*(sleep?.13:.18);
+     a.upper.rotation.x=sleep?0:-.34;
+     a.lower.rotation.x=sleep?-.1:-.83;
+    }else if(mount){
      a.thigh.rotation.x=-.84;a.shin.rotation.x=1.2;
      a.upper.rotation.x=-.58;a.lower.rotation.x=-.91;
     }else if(swimming){
@@ -2110,7 +2130,7 @@ function dismount(){
  mount=null;
 }
 function changeMount(){
- if(!active() || jumping)return;
+ if(!active() || jumping || resting)return;
  if(mount){
   dismount();
   displayMessage('Dismounted','Your horse returned to the stable.',2);
@@ -2130,11 +2150,13 @@ function changeMount(){
  displayMessage(horseNames[horse.index],'Hold Shift to gallop.',2);
 }
 function jump(){
+ if(resting){getUp();return}
  if(!active() || room || swimming || jumping)return;
  jumping=true;
  verticalSpeed=mount?6.5:5.7;
 }
 function resetTravel(){
+ getUp();
  dismount();
  swimming=jumping=winded=false;
  stamina=1;
@@ -2278,13 +2300,14 @@ function openMap(){
 }
 
 // One game hour every 40 seconds of unpaused play.
-const climate={hour:10,day:1,rain:0,mist:0,dusk:0,underCover:false,wind:0,
+const climate={extraHours:0,hour:10,day:1,rain:0,mist:0,dusk:0,underCover:false,wind:0,
  fixedHour:'auto',weather:'auto',direction:V(0,1,0)};
 const skyState={daylight:{value:1},cloudCover:{value:0},twilight:{value:0},
  lightDir:{value:V()},gust:{value:0}};
 function updateClimate(t,dt){
  const c=climate;
- c.hour=c.fixedHour==='auto'?(10+t/40)%24:Number(c.fixedHour);
+ if(resting?.sleeping)c.extraHours+=4*dt/40;
+ c.hour=c.fixedHour==='auto'?(10+t/40+c.extraHours)%24:Number(c.fixedHour);
  const angle=(c.hour-6)*PI/12,alt=sin(angle);
  c.day=smooth(-.21,.23,alt);
  c.dusk=1-smooth(.02,.36,abs(alt));
@@ -2588,7 +2611,38 @@ function chestAction(){
   if(!finish(1))displayMessage('Your chest','A pouch of crowns and a compass with a cracked dial.')
  }else displayMessage('Chest closed','',1.45)
 }
-function rest(){displayMessage('A moment’s rest','A warm breeze stirs the canvas overhead.')}
+let resting=null;
+function beginRest(item,sleeping){
+ if(resting||mount||swimming||jumping)return;
+ clearInput();
+ const body=hero.body;
+ resting={sleeping,item,position:body.position.clone(),angle:body.rotation.y,yaw,pitch,zoom};
+ body.position.copy(item.localToWorld(V(0,sleeping?.651:0,0)));
+ body.rotation.y=new T.Euler().setFromQuaternion(item.getWorldQuaternion(new T.Quaternion()),'YXZ').y;
+ if(sleeping){
+  yaw=body.rotation.y+atan2(2.42,-.38);
+  // Continue from the developer's chosen hour when starting a sleep.
+  if(climate.fixedHour!=='auto'){
+   climate.extraHours=climate.hour-10-time/40;
+   climate.fixedHour='auto';$('dayOverride').value='auto';
+  }
+ }else{
+  yaw=body.rotation.y+1.04;pitch=.17;zoom=2.94;
+ }
+ updateAction();follow(0,true);
+}
+function getUp(){
+ if(!resting)return;
+ hero.body.position.copy(resting.position);
+ hero.body.rotation.y=resting.angle;
+ ({yaw,pitch,zoom}=resting);
+ resting=null;
+ updateAction();follow(0,true);
+}
+function wakeLabel(){
+ const minutes=floor(climate.hour*60);
+ return 'Wake up · '+String(floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')+' · 5×';
+}
 function meal(){displayMessage('Bread, cheese and apples','You take a break for a bite to eat.')}
 function greetHorse(i){
  if(quest===0){met.add(i);taskPanel();if(met.size===3&&finish(0))return}
@@ -2609,6 +2663,7 @@ function updateAction(){
  let best=Infinity,act=null;
  const local=home.root.worldToLocal(p.clone());
  for(let a of spots){
+  if(a.furniture&&(mount||jumping||swimming))continue;
   const d=hypot(p.x-a.x,p.z-a.z);
   if(d>a.range||d>best)continue;
   const inside=home.root.worldToLocal(V(a.x,0,a.z));
@@ -2622,6 +2677,7 @@ function updateAction(){
    act=n.pet?{label:'Pet '+n.name,action:n.pet,pet:true}:{label:'Talk to '+n.name,action:()=>talk(n)};
   }
  }
+ if(resting)act={label:resting.sleeping?wakeLabel:'Stand up',action:getUp,furniture:true};
  focus=act;
  $('use').hidden=!act;
  if(act){
@@ -2632,13 +2688,22 @@ function updateAction(){
  if(time>toastEnd)$('toast').hidden=true
 }
 function interactNow(){
- if(focus&&active()){if(!focus.pet)sound.pluck('door');focus.action()}
+ if(focus&&active()){if(!focus.pet&&!focus.furniture)sound.pluck('door');focus.action()}
 }
 function follow(dt,reset=false){
  const p=hero.body.position,local=home.root.worldToLocal(p.clone());
+ if(resting?.sleeping){
+  // View the lower bunk from the aisle, below the upper mattress.
+  const bed=resting.item;
+  hero.body.visible=true;
+  cam.position.copy(bed.localToWorld(V(2.42,1.28,-.38)));
+  cam.lookAt(bed.localToWorld(V(0,.866,0)));
+  cam.updateMatrixWorld();$('enter').hidden=true;
+  return;
+ }
  const entrance=abs(local.x)<1.86&&abs(local.z-home.B)<1.81;
  const insideMix=room?1-smooth(home.B-1.5,home.B,local.z):0;
- const target=V(p.x,p.y+mix(mount?2.54:1.729,1.57,insideMix),p.z),angle=clamp(pitch,-.143,room||entrance?.257:1.079);
+ const target=V(p.x,p.y+mix(resting?1.06:mount?2.54:1.729,1.57,insideMix),p.z),angle=clamp(pitch,-.143,room||entrance?.257:1.079);
  const fov=59+insideMix*7;
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  let want=mix(zoom+(mount?1.9:0),min(3.32,zoom),insideMix);
@@ -2690,11 +2755,12 @@ function follow(dt,reset=false){
 function tick(dt){
  time+=dt;frameN++;
  const k=(...codes)=>codes.some(code=>keys.has(code))?1:0;
- yaw+=dt*2.08*(k('ArrowLeft')-k('ArrowRight'));
+ if(!resting?.sleeping)yaw+=dt*2.08*(k('ArrowLeft')-k('ArrowRight'));
  const x=k('KeyD')-k('KeyA'),z=k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
  const p=hero.body.position;
  const sprint=!!k('ShiftLeft','ShiftRight')&&!winded;
  let dist=0;
+ if((x||z)&&resting)getUp();
  if(x||z){
   const speed=movementSpeed(sprint);
   const a=atan2(x,z)+yaw;
@@ -2712,7 +2778,7 @@ function tick(dt){
   $('area').lastElementChild.textContent=inside?'Your Tent':'Highvale Camp';
   stage.dataset.scene=inside?'inside':'outside';sound.pluck('door')
  }
- updateTravel(dt,dist,sprint);
+ if(!resting)updateTravel(dt,dist,sprint);
  travel(p);updateClimate(time,dt);
  hero.animate(time,dt,min(dist,6*dt),dist/dt);updateCrowd(dt);
  openChest.rotation.x=mix(openChest.rotation.x,openChest.userData.open?-1.27:0,1-exp(-dt*8));
@@ -3037,7 +3103,7 @@ function bind(){
   if(k==='Space'){e.preventDefault();jump();return}
   if(k==='KeyJ'){readBoard(true);return}
   if(k==='KeyE'){interactNow();return}
-  if(k==='KeyR'){yaw=hero.body.rotation.y-PI;pitch=.136;zoom=4.58;return}
+  if(k==='KeyR'&&!resting?.sleeping){yaw=hero.body.rotation.y-PI;pitch=.136;zoom=4.58;return}
   if(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftRight','ShiftLeft'].includes(k)){
    e.preventDefault();keys.add(k)
   }
@@ -3049,7 +3115,7 @@ function bind(){
   else if(mode==='play')sound.init()
  });
  canvas.addEventListener('pointerdown',e=>{
-  if(!active()||!e.isPrimary)return;
+  if(!active()||!e.isPrimary||resting?.sleeping)return;
   canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY}
  });
  canvas.addEventListener('pointermove',e=>{
