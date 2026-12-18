@@ -889,6 +889,10 @@ function makeTextures(){
   c.resetTransform();for(let i=0;i<23000;i++){c.fillStyle=rand()<.5?'#ffffff16':'#080a162e';c.fillRect(rand(0,w),rand(0,h),2,2)}
  });
 }
+function drawScene(){
+ if(content.drawScene)content.drawScene(renderer,world,cam);
+ else renderer.render(world,cam);
+}
 function setup(){
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -1046,7 +1050,7 @@ function generateLairs(){
       sites.some(s=>hypot(x-s.x,z-s.z)<s.r+32)||landmarks.some(s=>hypot(x-s.x,z-s.z)<s.r+25)||
       monsters.some(n=>hypot(x-n.home.x,z-n.home.z)<56)||solids.some(b=>within(b,x,z,6)))continue;
    const obstacles=[];
-   for(const tile of valleyTiles){
+   for(const tile of tilesNear(x,z,55)){
     if(abs(tile.x-x)>55||abs(tile.z-z)>55)continue;
     for(const b of tile.trunks)if(hypot(b.x-x,b.z-z)<31)
      obstacles.push({x:b.x,z:b.z,w:b.r,d:b.r,s:0,c:1});
@@ -1286,8 +1290,10 @@ function makeGround(material){
     const a=j*33+i;
     indices.push(a,a+33,a+1,a+1,a+33,a+34);
   }
-  const sharedIndex=new T.Uint16BufferAttribute(indices,1);
-  for(let j=-tileRadius;j<tileRadius;j++)for(let i=-tileRadius;i<tileRadius;i++){
+  const topology=new Uint16Array(indices);
+  for(let j=-tileRadius;j<tileRadius;j++)for(let i=-tileRadius;i<tileRadius;i++)
+    valleyTiles.push({i,j,x:(i+.5)*tileWidth,z:(j+.5)*tileWidth,land:null,trunks:[],trees:[],stones:[],scenery:[]});
+  buildLand=({i,j})=>{
     const x0=i*tileWidth,z0=j*tileWidth;
     const pos=[],uv=[],colors=[],normals=[],wear=[];
     for(let b=0;b<=32;b++)for(let a=0;a<=32;a++){
@@ -1305,13 +1311,13 @@ function makeGround(material){
         color.lerp(C(0x486245),content.terrain.pineBelt(x,z)*.48);
         color.lerp(C(0x887f77),smooth(.065,.24,slope));
       }
-      colors.push(color.r,color.g,color.b);
+      const f=shadeMap[k]/255;
+      colors.push(color.r*(1-f),color.g*(1-.9*f),color.b*(1-.78*f));
     }
-    const geometry=geo(pos,sharedIndex,uv,colors,normals);
+    const geometry=geo(pos,new T.BufferAttribute(topology,1),uv,colors,normals);
     geometry.setAttribute("road",new T.Float32BufferAttribute(wear,1));
-    const land=mesh(world,geometry,material,0,0,0,false);
-    valleyTiles.push({i,j,x:x0+24,z:z0+24,land,trunks:[],trees:[],stones:[]})
-  }
+    return mesh(world,geometry,material,0,0,0,false);
+  };
   makeWater();
 }
 function instanceSet(tile,geometry,material,items,lod=0){
@@ -1351,7 +1357,6 @@ function plantValley(pines){
   const farPine=distantTree(new T.ConeGeometry(.17,.72,7,1,true).translate(0,.64,0));
   const farMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   for(const tile of valleyTiles){
-    tile.scenery=[];
     const density=content.terrain.forestCover(tile.x,tile.z);
     const rocks=round(10*(generation?.rockDensity??1)),trees=round(75*(generation?.forestDensity??1));
     for(let i=0;i<rocks+trees;i++){
@@ -1375,9 +1380,13 @@ function plantValley(pines){
     // Retain original exclusions for deterministic resource placement and older saves.
     tile.originalTrees=tile.trunks;tile.originalStones=tile.stones;
     for(const key of ['stones','trees','trunks'])tile[key]=tile[key].filter(o=>!content.terrain.landmarkAt(o.x,o.z,1.3));
-    instanceSet(tile,rough,plain,tile.stones);
     if(generation)seed=streamSeed('model',tile.i,tile.j);
-    const pine=pick(pines),birches=noise(tile.x/76,tile.z/76)>.18;
+    tile.pine=pick(pines);
+  }
+  if(generation)seed=saved;
+  buildScenery=tile=>{
+    instanceSet(tile,rough,plain,tile.stones);
+    const pine=tile.pine,birches=noise(tile.x/76,tile.z/76)>.18;
     const narrow=Number(birches),evergreen=[],deciduous=[];
     for(const tree of tile.trees){
       const {x,y,z,angle}=tree;
@@ -1395,19 +1404,25 @@ function plantValley(pines){
     instanceSet(tile,crowns[narrow],leaves,deciduous,1);
     instanceSet(tile,farPine,farMat,tinted(evergreen,0x305338),2);
     instanceSet(tile,distant[narrow],farMat,tinted(deciduous,0xbabcaa),2);
-  }
-  if(generation)seed=saved;
-  rootShade();
+  };
+  shadeMap=rootShade();
   refreshValley(V(campOrigin.x,0,campOrigin.z));
 }
-function grassPatch(tile){
-  const saved=seed;
-  seed=generation?streamSeed('grass',tile.i,tile.j):(tile.i+18)*31337+(tile.j+19)*6571;
+function* grassPatch(tile){
+  // The job can span many frames. Keep its stream private so unrelated
+  // gameplay draws between slices cannot affect this tile or vice versa.
+  let state=generation?streamSeed('grass',tile.i,tile.j):(tile.i+18)*31337+(tile.j+19)*6571;
+  const rand=(a,b)=>{
+    state=(Math.imul(state,1664525)+1013904223)>>>0;
+    return a+(b-a)*(state/4294967296);
+  };
+  const pick=list=>list[floor(rand(0,list.length))];
   const vertices=[],colors=[],normals=[];
   const gardens=content.places.sites.some(s=>hypot(tile.x-s.x,tile.z-s.z)<s.r+35);
   const density=generation?.vegetationDensity??1;
   const count=round((gardens?11200:5200)*density);
   for(let i=0;i<count;i++){
+    if(i&&i%400===0)yield;
     const x=tile.x+rand(-24,24),z=tile.z+rand(-24,24),y=elevation(x,z);
     if(content.terrain.landmarkAt(x,z)&&content.places.shelterAt({x,z}))continue;
     const town=content.terrain.clearing(x,z);
@@ -1442,34 +1457,108 @@ function grassPatch(tile){
       for(let j=0;j<3;j++){colors.push(flower.r,flower.g,flower.b);normals.push(0,1,0)}
     }
   }
-  seed=saved;
   return mesh(world,geo(vertices,null,null,colors,normals),wildGrass,0,0,0,false)
 }
 const wildGrass=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+// Tile metadata stays in row order for deterministic placement and save IDs.
+// Only the camera's working set owns render buffers.
+const residentTiles=new Set();
+let buildLand,buildScenery,shadeMap,warmTiles=[],warmGrass=[];
+function tilesNear(x,z,r){
+  const tiles=[];
+  const low=v=>max(-tileRadius,floor((v-r)/tileWidth));
+  const high=v=>min(tileRadius-1,floor((v+r)/tileWidth));
+  const left=low(x),right=high(x),bottom=high(z);
+  for(let j=low(z);j<=bottom;j++)for(let i=left;i<=right;i++)
+    tiles.push(valleyTiles[(j+tileRadius)*tileRadius*2+i+tileRadius]);
+  return tiles;
+}
+function loadTile(tile){
+  if(tile.land)return;
+  tile.land=buildLand(tile);
+  buildScenery(tile);
+  tile.land.visible=false;
+  for(const batch of tile.scenery)batch.visible=false;
+  residentTiles.add(tile);
+}
+function growGrass(tile,deadline){
+  const job=tile.grassJob??=grassPatch(tile);
+  do{
+    const part=job.next();
+    if(part.done){
+      tile.grass=part.value;tile.grassJob=null;
+      return true;
+    }
+  }while(performance.now()<deadline);
+  return false;
+}
+function releaseGrass(tile){
+  tile.grassJob=null;
+  if(!tile.grass)return;
+  tile.grass.removeFromParent();
+  tile.grass.geometry.dispose();
+  tile.grass=null;
+}
+function releaseTile(tile){
+  releaseGrass(tile);
+  tile.land.removeFromParent();
+  tile.land.geometry.dispose();
+  tile.land=null;
+  // InstancedMesh owns its instance buffers. Geometry, maps and materials
+  // are shared by every batch using the same model.
+  for(const batch of tile.scenery){
+    batch.removeFromParent();
+    batch.dispose();
+  }
+  tile.scenery.length=0;
+  residentTiles.delete(tile);
+}
 function refreshValley(p){
   const key=floor(p.x/6)+','+floor(p.z/6);
-  if(lastTile===key)return;
+  if(lastTile===key){
+    if(warmGrass.length){
+      const tile=warmGrass.at(-1);
+      if(growGrass(tile,performance.now()+1.5)){
+        tile.grass.visible=false;warmGrass.pop();
+      }
+    }else if(warmTiles.length)loadTile(warmTiles.pop());
+    return;
+  }
   lastTile=key;
   campRoot.visible=campDistance(p.x,p.z)<165;
   for(const s of content.places.landmarks)if(s.root)s.root.visible=hypot(s.x-p.x,s.z-p.z)<145;
-  for(const s of content.places.sites)if(s.root)s.root.visible=hypot(s.x-p.x,s.z-p.z)<190;
+  for(const s of content.places.sites)if(s.root)showSite(s,p);
   const {distance:view,foliage}=graphics.settings;
   nearbyTrunks.length=0;
-  for(const tile of valleyTiles){
-    const distance=hypot(tile.x-p.x,tile.z-p.z);
+  warmTiles=[];warmGrass=[];
+  // Fill the view on jumps. Prefetch the next strip incrementally while
+  // walking, with a wider eviction boundary to avoid churn on turns.
+  const range=t=>hypot(t.x-p.x,t.z-p.z);
+  for(const tile of residentTiles)if(range(tile)>view+tileWidth)releaseTile(tile);
+  for(const tile of tilesNear(p.x,p.z,view+24)){
+    const d=range(tile);
+    if(d<view)loadTile(tile);
+    else if(d<view+24&&!tile.land)warmTiles.push(tile);
+  }
+  warmTiles.sort((a,b)=>range(b)-range(a));
+  for(const tile of residentTiles){
+    const distance=range(tile);
     tile.land.visible=distance<view;
     const close=distance<92;
-    tile.scenery.forEach(batch=>{
+    for(const batch of tile.scenery){
       const lod=batch.userData.lod;
       batch.visible=distance<view-26&&(!lod||lod===(close?1:2));
       batch.castShadow=close&&batch.visible;
-    });
-    if(distance<56)nearbyTrunks.push(...tile.trunks);
-    if(distance<foliage&&!tile.grass)tile.grass=grassPatch(tile);
-    if(distance>foliage+12&&tile.grass){
-      tile.grass.removeFromParent();tile.grass.geometry.dispose();tile.grass=null
     }
+    if(distance<56)nearbyTrunks.push(...tile.trunks);
+    if(distance<foliage){
+      if(!tile.grass)growGrass(tile,Infinity);
+      tile.grass.visible=true;
+    }else if(distance>foliage+24)releaseGrass(tile);
+    else if(!tile.grass)warmGrass.push(tile);
+    else if(distance>foliage+12)tile.grass.visible=false;
   }
+  warmGrass.sort((a,b)=>range(b)-range(a));
 }
 function travel(p){
   refreshValley(worldTools.free?worldTools.viewpoint:p);
@@ -1758,15 +1847,7 @@ function rootShade(){
    if(d<1)shade[k]=min(150,shade[k]+125*(1-d)**2);
   }
  }
- for(const tile of valleyTiles){
-  const {color,position}=tile.land.geometry.attributes;
-  for(let i=0;i<position.count;i++){
-   const k=halfGrid+position.getX(i)/cell+stride*(halfGrid+position.getZ(i)/cell);
-   if(!shade[k])continue;
-   const f=shade[k]/255;
-   color.setXYZ(i,color.getX(i)*(1-f),color.getY(i)*(1-.9*f),color.getZ(i)*(1-.78*f));
-  }
- }
+ return shade;
 }
 
 const campHomes=new Map();
@@ -3388,16 +3469,57 @@ function courtPosts(s,k){
 }
 
 // Shared construction for both custom and planned sites. Isolate decorative RNG.
+// Keep the large faces of the actual packed roofs, walls and streets.
+// The far mesh shares its source's vertex buffers, UVs and textures.
+function distantSite(root){
+ const far=group(world,root.position.x,root.position.y,root.position.z,root.rotation.y);
+ const a=V(),b=V(),c=V();
+ for(const part of root.children){
+  if(!part.isMesh||!part.material.vertexColors||!part.geometry.index)continue;
+  const src=part.geometry,idx=src.index.array,pos=src.attributes.position,faces=[];
+  for(let i=0;i<idx.length;i+=3){
+   a.fromBufferAttribute(pos,idx[i]);
+   b.fromBufferAttribute(pos,idx[i+1]).sub(a);
+   c.fromBufferAttribute(pos,idx[i+2]).sub(a);
+   if(b.cross(c).lengthSq()>.04)faces.push(idx[i],idx[i+1],idx[i+2]);
+  }
+  if(!faces.length)continue;
+  const geo=new T.BufferGeometry();
+  for(const [name,attr] of Object.entries(src.attributes))geo.setAttribute(name,attr);
+  geo.setIndex(faces);
+  const model=mesh(far,geo,part.material,0,0,0,false);
+  model.position.copy(part.position);model.quaternion.copy(part.quaternion);model.scale.copy(part.scale);
+ }
+ far.visible=false;
+ return far;
+}
+function showSite(s,p){
+ const distance=hypot(s.x-p.x,s.z-p.z);
+ // Switch beyond the outskirts, with hysteresis for camera movement.
+ const near=!s.distant||distance<s.r+(s.root.visible?82:72);
+ s.root.visible=near&&distance<190;
+ if(s.distant)s.distant.visible=!near&&distance<min(220,graphics.settings.distance-8);
+}
 function buildSite(s){
  const saved=seed;
  try{
   s.root=group(world,s.x,s.y,s.z,s.angle||0);
   s.root.userData.kit=buildingKit(s.root,s);
-  const first=solids.length;
+  const first=solids.length,start=animations.length;
   s.build(s.root,s);
   s.walls=solids.slice(first);
   pack(s.root);
-  s.root.visible=hypot(s.x,s.z)<190;
+  if(['city','town','village','farm','hamlet','castle'].includes(s.type))s.distant=distantSite(s.root);
+  showSite(s,campOrigin);
+  // Only decorative/dwelling callbacks registered by this builder. Always
+  // run once on exit so independent objects like livestock can hide.
+  const local=animations.splice(start);
+  let active=true;
+  if(local.length)animations.push((t,dt)=>{
+   if(!active&&!s.root.visible)return;
+   active=s.root.visible;
+   for(const animate of local)animate(t,dt);
+  });
  }finally{seed=saved}
 }
 
@@ -4011,8 +4133,37 @@ function character(kind,x,z,angle,role,dyed,name="",job=""){
   pack(hammer);rig.hammer=hammer;
  }
  if(!kind)makeGear(gear,wearable,rig,tailor);
- let step=0,pace=0;
+ // At street-block distances keep the outfit palette and walking silhouette.
+ // Create the lightweight rig only for people that actually enter this band.
+ function streetModel(){
+  const model=group(body),feet=[];
+  ball(model,color,0,1.18,0,.346,.465,.215,rough,false);
+  ball(model,skin,0,1.67,.02,.169,.207,.174,rough,false);
+  ball(model,role==='guard'?steel:hair,0,1.78,-.012,.186,.139,.191,rough,false);
+  box(model,leather,0,1,0,.54,.11,.375,false);
+  pack(model,false);
+  for(const sign of [-1,1]){
+   const limb=group(model,sign*.134,.9,0);
+   box(limb,legs,0,-.43,0,.182,.86,.206,false);
+   feet.push(limb);
+  }
+  return {model,feet};
+ }
+ let step=0,pace=0,simple,poseTime=0;
  function animate(t,dt,dist,speed,working=false){
+  if(rig.distant){
+   if(!simple)simple=streetModel();
+   base.visible=false;simple.model.visible=true;
+   step+=dist*TAU/1.59;poseTime+=dt;
+   if(poseTime>=.1){
+    const swing=.45*min(1,speed)*sin(step);
+    simple.feet[0].rotation.x=swing;simple.feet[1].rotation.x=-swing;
+    poseTime=0;
+   }
+   return;
+  }
+  if(simple){simple.model.visible=false;base.visible=true}
+
   const running=clamp((speed-2.57)/2.34,0,1),k=1-exp(-dt*13);
   pace=mix(pace,clamp(speed/1.49,0,1),k);let old=step;
   step+=dist*TAU/(1.59+.72*running);
@@ -4273,7 +4424,7 @@ function caveSkeleton(cave){
   }
  }
  const lair={x,z,r:23,obstacles:[]};
- for(const tile of valleyTiles)for(const b of tile.trunks){
+ for(const tile of tilesNear(x,z,59))for(const b of tile.trunks){
   if(hypot(b.x-x,b.z-z)<35)lair.obstacles.push({x:b.x,z:b.z,w:b.r,d:b.r,s:0,c:1});
  }
  const skeleton={name:cave.name+' Skeleton',type:'Skeleton',monster:true,body,animate,lair,home:body.position.clone(),
@@ -4545,17 +4696,36 @@ function segmentHits(b,x,z,u,v,margin){
  const l=(-w-a)/dx,r=(w-a)/dx,t=(-d-k)/dz,f=(d-k)/dz;
  return max(0,min(l,r),min(t,f))<=min(1,max(l,r),max(t,f));
 }
+// Only permanent districts share grids. Detours include moving obstacles
+// and are discarded after the request. Routes contain ordinary coordinates.
+const districtsInUse=new Map();
+let routePrev=new Int32Array(0),routeQueue=new Int32Array(0);
 function streets(area){
- if(area.grid)return area.grid;
+ const cached=districtsInUse.get(area);
+ if(cached){
+  districtsInUse.delete(area);districtsInUse.set(area,cached);
+  return cached;
+ }
  const size=4*area.r+1,count=size*size;
  const index=(x,z)=>round((x-area.x+area.r)*2)+size*round((z-area.z+area.r)*2);
  const coords=i=>[area.x-area.r+(i%size)*.5,area.z-area.r+floor(i/size)*.5];
  const walls=solids.filter(b=>abs(b.x-area.x)<area.r+max(9,b.w+b.d)&&abs(b.z-area.z)<area.r+max(9,b.w+b.d));
  if(area.obstacles)walls.push(...area.obstacles);
  const blocked=new Uint8Array(count);
- for(let i=0;i<count;i++){
-  const [x,z]=coords(i);
-  blocked[i]=i<size||i>=count-size||i%size===0||i%size===size-1||walls.some(b=>within(b,x,z,.37))||area.local&&elevation(x,z)<=waterLevel;
+ for(let i=0;i<size;i++){
+  blocked[i]=blocked[count-1-i]=blocked[i*size]=blocked[i*size+size-1]=1;
+ }
+ if(area.local)for(let i=0;i<count;i++)if(elevation(...coords(i))<=waterLevel)blocked[i]=1;
+ // Rasterise each rotated footprint only inside its bounding rectangle.
+ for(const b of walls){
+  const u=(b.x-area.x+area.r)*2,v=(b.z-area.z+area.r)*2;
+  const w=2*(b.w+.37),d=2*(b.d+.37);
+  const rx=w*abs(b.c)+d*abs(b.s),rz=w*abs(b.s)+d*abs(b.c);
+  const right=min(size-1,u+rx),bottom=min(size-1,v+rz);
+  for(let j=max(0,floor(v-rz));j<=bottom;j++)for(let i=max(0,floor(u-rx));i<=right;i++){
+   const k=j*size+i;
+   if(within(b,...coords(k),.37))blocked[k]=1;
+  }
  }
  function path(start,end){
   const clear=(a,b)=>!walls.some(w=>segmentHits(w,...a,...b,.31));
@@ -4568,13 +4738,18 @@ function streets(area){
   }
   const first=nearest(start),last=nearest(end);
   if(first<0||last<0)return [];
-  const prev=new Int32Array(count).fill(-1),q=[first];
+  // Searches are synchronous and never retain the scratch buffers.
+  if(routePrev.length<count){
+   routePrev=new Int32Array(count);routeQueue=new Int32Array(count);
+  }
+  const prev=routePrev.fill(-1,0,count),q=routeQueue;
+  let tail=1;q[0]=first;
   prev[first]=first;
-  for(let i=0;i<q.length&&prev[last]<0;i++){
+  for(let i=0;i<tail&&prev[last]<0;i++){
    const j=q[i];
    for(const next of [j+1,j-1,j+size,j-size]){
     if(blocked[next]||prev[next]!==-1||area.local&&!clear(coords(j),coords(next)))continue;
-    prev[next]=j;q.push(next);
+    prev[next]=j;q[tail++]=next;
    }
   }
   if(prev[last]===-1)return [];
@@ -4587,7 +4762,12 @@ function streets(area){
   }
   return route.reverse();
  }
- return area.grid={path,walls};
+ const grid={path,walls};
+ if(!area.local){
+  districtsInUse.set(area,grid);
+  if(districtsInUse.size>8)districtsInUse.delete(districtsInUse.keys().next().value);
+ }
+ return grid;
 }
 const shifts={
  camp:{stay:[7,16],stops:[3,6]},
@@ -4647,7 +4827,7 @@ function updateResident(a,dt){
    }
   }
  }
- if(a.body.visible)a.animate(time,dt,moved,moved/dt,a.role==='farmer'&&a.task==='work'&&a.state==='home'&&dist>1.38);
+ if(a.body.visible||worldTools.free&&p.distanceToSquared(worldTools.viewpoint)<70*70)a.animate(time,dt,moved,moved/dt,a.role==='farmer'&&a.task==='work'&&a.state==='home'&&dist>1.38);
  if(a.body.visible&&a.area.type==='castle'&&a.role==='shopkeeper'&&a.state==='home'&&dist>1.38)
   a.rig.parts[1].upper.rotation.x=-.8+.28*sin(time*4);
 }
@@ -4676,7 +4856,7 @@ function dailyIntent(a){
  const h=climate.hour,night=h>=22||h<6;
  if(a.role==='guard'){
   const p=a.body.position;
-  const threat=npcs.find(n=>n.monster&&n.body.visible&&vulnerable(n)&&!n.vitals.downUntil&&p.distanceTo(n.body.position)<13&&
+  const threat=monsters.find(n=>n.body.visible&&vulnerable(n)&&!n.vitals.downUntil&&p.distanceTo(n.body.position)<13&&
    !streets(a.area).walls.some(b=>b.h>1.3&&segmentHits(b,p.x,p.z,n.body.position.x,n.body.position.z,0)));
   a.threat=threat;
   if(threat){
@@ -4734,7 +4914,8 @@ function prepareResident(a){
  }
 }
 function dailyPose(a,dt){
- if(!a.body.visible||a.verge||a.detour)return;
+ if(a.rig.distant||a.verge||a.detour)return;
+ if(!a.body.visible&&(!worldTools.free||a.body.position.distanceToSquared(worldTools.viewpoint)>70*70))return;
  const {base,parts,chest,head}=a.rig,p=a.body.position;
  const t=time+(a.slot||0)*1.77;
  if(a.threat){
@@ -4854,13 +5035,34 @@ function marketMeal(){
  else content.meal();
 }
 
-// A shared sheet keeps each moving limb in one batch, with metal separate.
-function updateCrowd(dt){
+// Full simulation around the player and detached camera. Distant residents
+// still follow their schedule and street route, using elapsed game time.
+function residentStep(a,dt,index){
+ const p=a.body.position,d=p.distanceToSquared(hero.body.position);
+ const view=worldTools.free?p.distanceToSquared(worldTools.viewpoint):d;
+ const remote=min(view,d)>90*90&&!a.detour&&!a.verge&&!a.threat;
+ const elapsed=dt+(a.pendingTime||0);
+ if(remote&&!a.body.visible&&a.task){
+  if(elapsed<(a.nextStep??(.04+.035*(index%10)))){
+   a.pendingTime=elapsed;return 0;
+  }
+  a.nextStep=.4;
+ }
+ a.pendingTime=0;
+ return elapsed;
+}
+function updateCrowd(frameTime){
  openTrades();
- sensePlayer(dt);
- for(const a of npcs){
+ sensePlayer(frameTime);
+ for(const [index,a] of npcs.entries()){
   if(a.monster||a.carriage)continue;
-  if(a.role)prepareResident(a);
+  const dt=a.role?residentStep(a,frameTime,index):frameTime;
+  if(!dt)continue;
+  if(a.role){
+   prepareResident(a);
+   const p=a.body.position;
+   a.rig.distant=!a.sleeping&&!a.seated&&!a.threat&&p.distanceToSquared(worldTools.viewpoint)>42*42;
+  }
   if(a.visits&&!a.verge&&!a.detour&&visitorStop(a,dt))continue;
   if((a.role||a.traveler)&&!a.sleeping&&!a.seated&&pedestrianTraffic(a,dt))continue;
   if(a.role){updateResident(a,dt);dailyPose(a,dt);continue}
@@ -5251,7 +5453,7 @@ function horseFits(h,x,z,a,calling=false){
   if(calling&&wagons.some(w=>within(w.bounds,u,v,.75)))return false;
   if(nearbyTrunks.some(b=>hypot(u-b.x,v-b.z)<b.r+.58))return false;
   if(calling){
-   for(const tile of valleyTiles){
+   for(const tile of tilesNear(u,v,30)){
     if(abs(tile.x-u)>30||abs(tile.z-v)>30)continue;
     if(tile.stones.some(b=>hypot(u-b.x,v-b.z)<b.w+.62))return false;
    }
@@ -5537,7 +5739,7 @@ function landingPoint(x,z){
   if(y<waterLevel+.4||content.places.shelterAt({x:u,z:v})||solids.some(b=>within(b,u,v,.65)))continue;
   if(wagons.some(w=>within(w.bounds,u,v,.8))||horses.some(h=>h.parked&&within(h.bounds,u,v,.7))||
      npcs.some(n=>hypot(n.body.position.x-u,n.body.position.z-v)<1.5))continue;
-  if(valleyTiles.some(t=>abs(t.x-u)<32&&abs(t.z-v)<32&&
+  if(tilesNear(u,v,32).some(t=>abs(t.x-u)<32&&abs(t.z-v)<32&&
    (t.trunks.some(b=>hypot(u-b.x,v-b.z)<b.r+.7)||t.stones.some(b=>hypot(u-b.x,v-b.z)<b.w+.6))))continue;
   return [u,v];
  }
@@ -6631,7 +6833,7 @@ function placeResources(){
    const h=elevation(x+u,z+v);
    if(h<waterLevel+.05||abs(h-y)>(r>1?.21:.58))return false;
   }
-  for(const t of valleyTiles){
+  for(const t of tilesNear(x,z,30)){
    if(abs(t.x-x)>30||abs(t.z-z)>30)continue;
    if(t.originalTrees.some(b=>hypot(x-b.x,z-b.z)<b.r+r)||t.originalStones.some(b=>hypot(x-b.x,z-b.z)<b.w+r))return false;
   }
@@ -7262,7 +7464,7 @@ function bindKeys(){
 
 // Session memory only. Only bind() installs listeners and enables recording.
 const diagnostics=(()=>{
- const build='d27a802ac3a3',limit=2000;
+ const build='fd41b6eed62e',limit=2000;
  let enabled=false,verbose=false,events=[],cursor=0,overwritten=0,started;
  let retries=new WeakMap(),nextSample=0,nextDrop=0,blocked=0,slowest=0;
  const position=p=>p&&({x:p.x,y:p.y,z:p.z});
@@ -7307,7 +7509,7 @@ const diagnostics=(()=>{
    worldTools.withView(()=>{snapshot.nearby=nearby(worldTools.viewpoint)});
    snapshot.worldTools={freeCamera:worldTools.free,flying:worldTools.moving&&!worldTools.free,inspection:worldTools.describe()};
    snapshot.inventory={crowns,worn:{...worn},pack:backpack.slice(),counts:{...counts},potions:{...potions},grams:loadGrams(),carryLimit};
-   snapshot.render={settings:{...graphics.settings},width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
+   snapshot.render={tiles:residentTiles.size,totalTiles:valleyTiles.length,routeGrids:districtsInUse.size,settings:{...graphics.settings},width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
   }
   return snapshot;
  }
@@ -7356,7 +7558,7 @@ const diagnostics=(()=>{
    if(bug){
     // Redraw while paused, before WebGL discards the drawing buffer.
     try{
-     worldTools.withView(()=>renderer.render(world,cam));
+     worldTools.withView(()=>drawScene());
      data.screenshot=canvas.toDataURL('image/jpeg',.86);
      if(!data.screenshot.startsWith('data:image/'))throw Error('Missing image');
     }catch{data.screenshot=null}
@@ -7658,7 +7860,7 @@ const worldTools=(()=>{
   const box=nearby(p).find(b=>within(b,p.x,p.z,.11)&&p.y>=b.base-.12&&p.y<=b.base+b.h+.15);
   const hotspot=spots.find(a=>typeof a.label==='string'&&hypot(a.x-p.x,a.z-p.z)<1.1);
   const name=actor===hero?'Player':actor?.name||items[resource?.id]?.name||resource?.id||
-    (horse&&content.story.horseNames[horse.index])||hotspot?.label||site?.name||(chain.includes(campRoot)?settings.camp.name:valleyTiles.some(t=>t.land===hit.object)?'Terrain':hit.object.isInstancedMesh?'Scenery':'World mesh');
+    (horse&&content.story.horseNames[horse.index])||hotspot?.label||site?.name||(chain.includes(campRoot)?settings.camp.name:Array.from(residentTiles).some(t=>t.land===hit.object)?'Terrain':hit.object.isInstancedMesh?'Scenery':'World mesh');
   selection={name,point:p,actor,resource,box,id:hit.object.id,instance:hit.instanceId,geometry:hit.object.geometry.type,material:hit.object.material.type};
   diagnostics.record('inspect',{name,id:selection.id,position:p.toArray()});
  }
@@ -7865,7 +8067,7 @@ const opening=(()=>{
   for(const n of npcs)if(n.role&&!walkers.some(w=>w.n===n)&&n.body.position.distanceToSquared(cam.position)<45*45)n.animate(elapsed,dt,0,0);
   if(shot.walkers)market(shot,t,dt);
   for(const animate of animations)animate(elapsed,0);
-  frameN++;reflectWater();renderer.render(world,cam);sound.update();
+  frameN++;reflectWater();drawScene();sound.update();
   const length=portrait?1.05:.33;
   $('introFade').style.opacity=String(1-min(smooth(0,i===0?.85:.34,t),smooth(0,length,shot.seconds-t)));
   $('introPlace').style.opacity=String(smooth(.35,1,t)*(1-smooth(2.8,3.9,t)));
@@ -8104,6 +8306,7 @@ const saves=(()=>{
    const a=s.actors[i];place(n.body,a);
    for(const k of fields)n[k]=a[k];
    n.chat=n.detour=n.verge=n.threat=n.recoil=n.resume=null;
+   n.pendingTime=0;n.nextStep=null;
    n.delay=n.repath=n.windup=n.leap=n.stalled=n.blocked=0;
    if(n.monster){n.patrol=a.patrol;n.body.rotation.x=0;if(n.ring)n.ring.visible=false}
   });
@@ -8254,6 +8457,7 @@ function bindDeveloperTools(){
    (g?.climate||'temperate')+' · '+(g?.architecture||'medieval')+' · '+Number(info.dayMinutes.toFixed(2))+' min per day'];
   if(g)lines.push('Mountains '+g.mountains+' · Forests '+g.forestDensity+'× · Rocks '+g.rockDensity+'×',
    'Generated '+info.settlements.length+' of '+settings.outposts.length+' settlements and '+info.monsters+' of '+settings.wildMonsters+' lairs');
+  lines.push('Terrain '+residentTiles.size+' / '+valleyTiles.length+' tiles in memory · '+districtsInUse.size+' route grids');
   $('worldSummary').textContent=lines.join('\n');
   showPanel('developer','Developer tools');panel.scrollTop=0;
  };
@@ -8306,7 +8510,7 @@ function resize(){
 function render(){
  worldTools.draw();
  reflectWater();
- worldTools.withView(()=>{renderer.render(world,cam);npcView.draw()});
+ worldTools.withView(()=>{drawScene();npcView.draw()});
 }
 let fpsStart=0,framesRendered=0;
 function frame(now){
@@ -8551,7 +8755,8 @@ function roadDistance(x,z) {
    const [u,v]=estateLocal(x,z);
    ring=mix(52-v+2*sin(u/14),ring,smooth(30,120,max(abs(u),abs(v)-38)));
   }
-  return min(abs(z-eastRoad(x)),abs(x-northRoad(z)),abs(ring),tradeDistance(x,z));
+  const road=min(abs(z-eastRoad(x)),abs(x-northRoad(z)),abs(ring),tradeDistance(x,z));
+  return content?.branchRoad?min(road,content.branchRoad(x,z)):road;
 }
 function relief(x,z) {
   const radius = campDistance(x,z);
@@ -8794,7 +8999,7 @@ function board(){
  for(let j=0;j<6;j++)box(g,tim(j%2?0x814328:0x93552d),0,.863+j*.249,0,2.154,.244,.115);
  for(let s of [-1,1])box(g,tim(0x70381d),0,2.61,.21*s,2.83,.148,.625).rotation.x=.38*s;
  box(g,tim(0x4c2b21),0,2.72,0,2.95,.13,.142);
- const stamp=['At the stable','Keepsake','By the fire','Notice','Highvale'];
+ const stamp=['At the stable','Keepsake','By the fire','Notice',settings.name];
  const papers=stamp.map((title,i)=>texture(256,320,(c,w,h)=>{
   c.fillStyle=['#ffe9b6','#ffdb93','#f4e4cb','#f3c488','#ffe5bb'][i];c.fillRect(0,0,w,h);c.lineWidth=4;c.strokeStyle='#b98143';c.strokeRect(9,9,238,302);
   c.fillStyle='#57351d';c.font='bold 31px Georgia';c.textAlign='center';c.fillText(title,128,64);
@@ -8906,7 +9111,7 @@ function camp(){
   animations.push(()=>{stand.visible=flag.visible=campDistance(cam.position.x-x,cam.position.z-z)>1.16});
   pack(stand);solid(stand,0,0,.21,.21,4,false)
  }
- const gates = new Map([[0,'South Ridge'],[11,'Highvale Meadows'],[20,'Briar Glen'],[33,'Whispering Woods']]);
+ const gates = new Map(settings.camp.gates||[[0,'South Ridge'],[11,'Highvale Meadows'],[20,'Briar Glen'],[33,'Whispering Woods']]);
  for(let j=0;j<44;j++){
   let a=TAU*j/44,b=TAU*(j+1)/44;
   const p=t=>[17.45*sin(t),17.45*cos(t)],[x,z]=p(a),[u,v]=p(b);
@@ -9207,7 +9412,7 @@ function gateSign(x,z,angle,destination){
       ctx.strokeStyle='#d5a659';ctx.lineWidth=5;ctx.strokeRect(8,8,w-16,h-16);
       ctx.fillStyle='#ffecb6';ctx.font='600 74px Cinzel, Georgia, serif';
       ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillText(side>0?destination:'Highvale Camp',w/2,h/2+4,w-62);
+      ctx.fillText(side>0?destination:settings.camp.name,w/2,h/2+4,w-62);
     },false);
     const sign=shaped(gate,plane,new T.MeshBasicMaterial({map:lettering}),0,2.87,side*.13,3.16,.5,1,false);
     if(side<0)sign.rotation.y=PI;
@@ -10556,7 +10761,7 @@ const freight=new Set(['bowl','wood','candle','linen']);
 
 function placeFinds({coffer,addNode,safe}){
  coffer('ivyfall',-182.65,-22,35,['relic','candle']);
- for(const [key,u,v,id] of [['highvale',-92,416,'bread'],['woods',-280,-160,'relic'],['heights',0,-345,'frostleaf'],['meadows',0,310,'pie'],['lake',233,245,'bowl'],['falls',fallsX-22,fallsZ,'relic'],['river',riverX(-198)+13,-198,'linen'],['east',380,335,'relic'],['west',-418,122,'relic'],['ridge',348,-328,'relic']]){
+ for(const [key,u,v,id] of [['highvale',campOrigin.x+2,campOrigin.z-34,'bread'],['woods',-280,-160,'relic'],['heights',0,-345,'frostleaf'],['meadows',0,310,'pie'],['lake',233,245,'bowl'],['falls',fallsX-22,fallsZ,'relic'],['river',riverX(-198)+13,-198,'linen'],['east',380,335,'relic'],['west',-418,122,'relic'],['ridge',348,-328,'relic']]){
   for(let i=0;i<250;i++){
    const a=i*2.4,d=4+i*.095,x=u+d*cos(a),z=v+d*sin(a);
    if(safe(x,z,1.65)){coffer(key,x,z,floor(rand(14,32)),[id,'apple']);break}
@@ -10616,13 +10821,13 @@ const quests=[
 ];
 const questIndex=id=>quests.findIndex(q=>q[3]===id);
 const entriesById={
- 'quiet-stable':{place:'The stables',note:'Tova has asked me to meet the three horses at Highvale. I should greet each one before I set out.',
+ 'quiet-stable':{place:'The stables',note:'Tova has asked me to meet the three horses at '+settings.camp.name+'. I should greet each one before I set out.',
   objectives:()=>horseNames.map((name,i)=>['Greet '+name,met.has(i)]),
   art:'<path d="M37 18 Q24 49 40 65 Q60 85 80 65 Q96 49 83 18 L72 21 Q84 52 68 60 Q60 65 52 60 Q36 52 48 21 Z M34 17 L49 21 M71 21 L86 17"/><path stroke-width="4" stroke-dasharray="1 9" d="M39 32 Q31 70 60 70 Q89 70 81 32"/><path d="M60 14 L63 25 L72 28 L63 31 L60 42 L57 31 L48 28 L57 25 Z"/>'},
  keepsake:{place:'Your tent',note:'Venn left a keepsake among my supplies. I’ll find the chest inside my tent, beneath the teal compass banner.',
   objectives:()=>[['Open your supply chest',done.has(questIndex('keepsake'))]],
   art:'<path d="M22 39 Q20 25 33 23 L84 15 Q98 15 98 31 L98 61 L44 74 L22 64 Z M22 39 L44 47 L98 36 M44 74 V47 Q44 29 28 26 M54 27 L56 70 M85 20 L86 64 M22 58 L44 67 L97 55 M64 41 L75 39 L75 51 L64 53Z"/><circle cx="69" cy="46" r="2"/>'},
- fireside:{place:'Highvale Camp',note:'Orin, the warlock in purple, wanders between the tents and the fire. I should speak to him while he’s awake.',
+ fireside:{place:settings.camp.name,note:'Orin, the warlock in purple, wanders between the tents and the fire. I should speak to him while he’s awake.',
   objectives:()=>[['Speak to Orin',done.has(questIndex('fireside'))]],
   art:'<path d="M29 70 L91 56 L95 62 L32 77 Z M30 56 L92 71 L88 77 L26 62 Z M47 56 Q27 48 44 26 Q43 39 52 35 Q65 21 55 9 Q78 19 72 39 L81 29 Q90 47 72 56 Q77 45 63 36 Q66 47 56 50 L51 43 Z M33 28 L30 22 M82 15 L86 10 M95 38 L99 35"/>'}
 };
