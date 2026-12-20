@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Play Highvale, The Music Room and Emberfall in your browser.">
+  <meta name="description" content="Play Highvale, The Music Room, Harthwick and Blackthorn in your browser.">
   <title>Game Library</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/library.css">
@@ -11,40 +11,48 @@
 <body>
   <header class="masthead">
     <div class="brand"><span class="tiles" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>Game Library</h1></div>
+    <div class="controls" aria-label="Keyboard controls">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk</span>
+      <span><kbd>E</kbd> Interact</span>
+      <span><kbd>Shift</kbd> Run</span>
+    </div>
   </header>
   <main class="collection" aria-label="Available games">
-    <!-- Add another game by duplicating this article and updating its title, artwork, details and link. -->
-    <article class="game">
+    <article class="game highvale">
       <img class="cover" src="assets/dawnmere.webp" alt="A cloaked ranger overlooking a mountain valley and castle">
       <div class="details">
-        <p class="genre">Fantasy &amp; exploration</p>
+        <p class="genre">Open-world fantasy</p>
         <h2>Highvale</h2>
-        <p class="genre">dawnage-3d-engine</p>
-        <p class="description">Explore a sunny medieval camp, meet its travelers, visit your tent, and take on three quests.</p>
-        <a class="play" href="dawnmere/index.html" aria-label="Play Highvale"><span aria-hidden="true">▶</span> Play game</a>
+        <p class="description">Ride to Alderwick, follow the clues at Silverwater Lake and restore the clocks of Rosewatch Castle.</p>
+        <a class="play" href="dawnmere/index.html" aria-label="Play Highvale"><span aria-hidden="true">▶</span> Play</a>
       </div>
-      <footer class="controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk</span><span><kbd>E</kbd> Interact</span><span>Drag to look</span></footer>
     </article>
-    <article class="game">
-      <img class="cover" src="assets/music-room.jpg" width="1600" height="900" loading="lazy" alt="A grand piano and guitar in a sunlit music room">
+    <article class="game music">
+      <img class="cover" src="assets/music-room.jpg" width="1600" height="900" alt="A grand piano and guitar in a sunlit music room">
       <div class="details">
-        <p class="genre">Music &amp; exploration</p>
+        <p class="genre">Music &amp; performance</p>
         <h2>The Music Room</h2>
-        <p class="description">Pick up one of seven instruments, rehearse at your own pace, then take your seat onstage with a full orchestra.</p>
-        <a class="play" href="music-room/index.html" aria-label="Play The Music Room"><span aria-hidden="true">▶</span> Play game</a>
+        <p class="description">Try seven instruments, rehearse at your own pace, then take your seat onstage with a full orchestra.</p>
+        <a class="play" href="music-room/index.html" aria-label="Play The Music Room"><span aria-hidden="true">▶</span> Play</a>
       </div>
-      <footer class="controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk</span><span><kbd>E</kbd> Interact</span><span><kbd>Shift</kbd> Sprint</span></footer>
     </article>
-    <article class="game">
-      <img class="cover" src="assets/emberfall.jpg" width="1600" height="900" loading="lazy" alt="A traveller approaches the sun wheel above a sandstone arch at dusk">
+    <article class="game harthwick">
+      <img class="cover" src="assets/harthwick.jpg" width="1280" height="720" alt="Highbank Mill and its waterwheel seen from the timber quay">
       <div class="details">
-        <p class="genre">Illustrated fantasy &amp; exploration</p>
-        <h2>Emberfall</h2>
-        <p class="genre">dawnage-3d-engine</p>
-        <p class="description">Leave Lantern Camp and follow the Sun Road through the red bluffs to the markets of Coppercross.</p>
-        <a class="play" href="emberfall/index.html" aria-label="Play Emberfall"><span aria-hidden="true">▶</span> Play game</a>
+        <p class="genre">Market town &amp; countryside</p>
+        <h2>Harthwick</h2>
+        <p class="description">Carry flour across Eastbridge, ring the bell above town and settle in for the night at the Copper Spindle.</p>
+        <a class="play" href="harthwick/index.html" aria-label="Play Harthwick"><span aria-hidden="true">▶</span> Play</a>
       </div>
-      <footer class="controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk</span><span><kbd>E</kbd> Interact</span><span><kbd>M</kbd> Map</span></footer>
+    </article>
+    <article class="game blackthorn">
+      <img class="cover" src="assets/blackthorn.jpg" alt="A traveller approaches a lantern-lit inn under a full moon">
+      <div class="details">
+        <p class="genre">Gothic fantasy</p>
+        <h2>Blackthorn</h2>
+        <p class="description">Carry a flame from the Crooked Lantern to the crypt. Cross the High Viaduct to explore Blackthorn Castle.</p>
+        <a class="play" href="blackthorn/index.html" aria-label="Play Blackthorn"><span aria-hidden="true">▶</span> Play</a>
+      </div>
     </article>
   </main>
 </body>
