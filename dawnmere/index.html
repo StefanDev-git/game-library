@@ -148,25 +148,6 @@ h2{font-size:2.1em;font-weight:500;letter-spacing:.056em;margin:.32em 0 .72em}
 @media(max-aspect-ratio: 4/5){#vista{background-position:82% 50%}#toast{padding:.8em 2em}#hint{gap:.4em}}
 #fps{position:absolute;right:0;top:calc(100% + 6px);padding:3px 6px;border-radius:4px;background:#071919bc;color:#fff4d6;font:12px monospace;white-space:nowrap;pointer-events:none}
 #fps:empty,[data-scene=menu] #fps,[data-scene=menu] #returnCamp{display:none}
-#worldProfile{text-align:left;margin:.6em 0;color:var(--gilt)}
-#worldProfile summary{cursor:pointer}
-#worldSummary{white-space:pre-line;font:1em/1.6 Georgia,serif;color:#e3ddcb;margin:.45em 0}
-#developer select{font:inherit;color:#ffe4ad;background:#112629;border:1px solid #94734b;border-radius:4px;padding:.32em .62em;min-width:8em}
-#developer .row{cursor:pointer;border-bottom:1px solid #cfa97240}
-#fromDev{margin:.8em auto 0;font-size:1.04em}
-:is(#campSwitch,#coordinateSwitch,#teleportSwitch){appearance:none;flex:none;width:3.1em;height:1.65em;font-size:.95em;cursor:pointer;border-radius:1em;border:1px solid #c29f67;background:#081619;position:relative}
-:is(#campSwitch,#coordinateSwitch,#teleportSwitch)::before{content:'';position:absolute;inset:50% auto auto .22em;transform:translateY(-50%);width:1.12em;height:1.12em;border-radius:50%;background:#cbb995;transition:left .16s}
-:is(#campSwitch,#coordinateSwitch,#teleportSwitch):checked{background:#23706a;border-color:#ffdc91}
-:is(#campSwitch,#coordinateSwitch,#teleportSwitch):checked::before{left:1.64em;background:#ffe4a0}
-:is(#campSwitch,#coordinateSwitch,#teleportSwitch):focus-visible{outline:2px solid #ffe4a0;outline-offset:4px}
-#speedOptions{margin:1.2em 0 0;padding:0;border:0;text-align:left;font:1.09em Georgia,serif}
-#speedOptions legend{padding:0 .18em;color:#ffefcf}
-#speedOptions div{display:flex;gap:.45em;margin-top:.7em}
-#speedOptions label{flex:1;position:relative;cursor:pointer}
-#speedOptions input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-#speedOptions span{display:block;text-align:center;padding:.5em 0;color:#e7c487;background:#081619;border:1px solid #94734b;border-radius:4px}
-#speedOptions input:checked+span{background:#216462;border-color:#ffdc91;color:#fff4d5}
-#speedOptions input:focus-visible+span{outline:2px solid #ffe4a0;outline-offset:3px}
 #navigation{position:absolute;top:3.9%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.7em;background:linear-gradient(90deg,transparent,#081c21d9 16%,#081c21d9 84%,transparent);padding:.5em 2.4em;font:600 clamp(14px,1.22vw,22px) var(--display);letter-spacing:.08em}
 #campNeedle{color:#ffdc81}
 #coordinates,#endurance{position:absolute;left:2.6%;bottom:4%}
@@ -228,10 +209,6 @@ h2{font-size:2.1em;font-weight:500;letter-spacing:.056em;margin:.32em 0 .72em}
 #kitTools b{font:bold 1em Georgia,serif;position:absolute;bottom:1px;right:4px;text-shadow:0 1px 3px black}
 #kitTools .empty svg{filter:grayscale(1);opacity:.4}
 #hurt{pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse,transparent 55%,#c529258a)}
-#damageOptions{text-align:left;margin:1.3em 0 .25em}
-#damageOptions summary{cursor:pointer;color:#ffdf9f}
-#damageTypes{font:1.05em Georgia,serif;display:grid;grid-template-columns:repeat(2,1fr);gap:.65em;padding-top:.8em}
-#damageTypes input{accent-color:#d4ad67;vertical-align:middle;margin-right:.55em}
 /* Equipment panel */
 #panel:has(#inventory:not([hidden])){width:min(95vw,62em);font-size:clamp(12px,min(1.38vw,2.1vh),22px);background:radial-gradient(ellipse at 27% 0%,#293f40,#13292b 44%,#091718 88%);box-shadow:0 1.8em 6em #000a,inset 0 0 4em #0807069c}
 #panel:has(#inventory:not([hidden])) .herald{display:none}
@@ -344,20 +321,6 @@ h2{font-size:2.1em;font-weight:500;letter-spacing:.056em;margin:.32em 0 .72em}
 #inspectItem #itemWorth{color:#e2cb94;font-size:.98em}
 @media(max-width:590px){.offer{grid-template-columns:2.5em 1fr 6em;gap:.45em}#panel:has(#exchange:not([hidden])) .sheet{padding:1em}}
 
-#diagnosticTools{border:1px solid #aa915960;padding:.72em;background:#07181788;text-align:left}
-#diagnosticTools button{border:1px solid #b19661;background:#163534;color:#ffe7b3;font:600 .94em Georgia,serif;padding:.55em .75em}
-#diagnosticTools #bugReport{float:right;background:#e6c27e;color:#132627}
-#diagnosticTools button:hover{filter:brightness(1.2)}
-#diagnosticTools summary{cursor:pointer;line-height:2.2;color:#ffdc94}
-#diagnosticTools small{display:block;clear:both;font:.92em/1.3 Georgia,serif;padding-top:.45em;overflow-wrap:anywhere}
-#diagnosticTools details div{display:flex;flex-wrap:wrap;gap:.45em;margin-top:.7em}
-#copyFallback{width:100%;height:6em}
-#logStatus{color:#ebc77e}
-#panel:has(#developer:not([hidden])) .herald{display:none}
-
-#worldTools{text-align:left;margin:.7em 0}
-#worldTools summary{color:#ffdc94;cursor:pointer}
-#worldTools small{display:block;color:#ecd9b4;font:.94em/1.35 Georgia,serif;padding-top:.45em}
 #worldReadout{position:absolute;top:15%;left:2.6%;max-width:62vw;padding:.63em .86em;white-space:pre-wrap;background:#07191ee8;color:#fff4d3;border-left:3px solid #6bddc5;pointer-events:none;font:clamp(11px,1vw,16px)/1.5 monospace}
 #gameUI.devMoving :is(#transport,#coachPanel,#strike,#use,#kitTools,#hint,#enter,#blockState){display:none}
 
@@ -465,8 +428,6 @@ h2{font-size:2.1em;font-weight:500;letter-spacing:.056em;margin:.32em 0 .72em}
 #saves .bare{display:inline-flex;font-size:1em;margin:0 .6em}
 
 /* Audio inspection lives alongside the world tools, independent of player levels. */
-#openAudioTools{width:100%;margin:.34em 0;display:flex;align-items:center;gap:.55em;font-size:1.04em;color:var(--gilt);letter-spacing:.04em;border:1px solid #aa915970;background:#0b2528;padding:.64em .8em}
-#openAudioTools span:last-child{margin-left:auto}
 #panel:has(#audioTools:not([hidden])){width:min(94vw,57em);font-size:clamp(13px,min(1.38vw,2.1vh),22px)}
 #panel:has(#audioTools:not([hidden])) .herald{display:none}
 #panel:has(#audioTools:not([hidden])) h2{margin:.35em 1em .82em;font-size:1.85em}
@@ -484,7 +445,7 @@ h2{font-size:2.1em;font-weight:500;letter-spacing:.056em;margin:.32em 0 .72em}
 .cueButtons button:disabled{opacity:.55;cursor:default}
 #audioPlay{color:#122324;background:linear-gradient(#f8de9e,#c29a58)}
 #audioPlay span{font-size:.84em;margin-right:.45em}
-#openAudioTools:hover,.cueButtons button:enabled:hover{filter:brightness(1.16)}
+.cueButtons button:enabled:hover{filter:brightness(1.16)}
 .audioGrid small{display:block;color:#cecfba;font:.96em/1.36 Georgia,serif}
 #audioScene{font:1.15em/1.5 Georgia,serif;color:#ffdf98;padding:.19em 0 .45em}
 #audioScene small{font-size:.85em}
@@ -512,25 +473,6 @@ h2{font-size:2.1em;font-weight:500;letter-spacing:.056em;margin:.32em 0 .72em}
  #audioMonitor,#audioSoloHint{top:22%;max-width:56vw}
  #audioMonitor .audioLine:nth-child(n+4){display:none}
 }
-
-/* Build a practice group while the game stays paused. */
-#enemySpawner{text-align:left;margin:.7em 0;border:1px solid #aa915960;padding:.72em;background:#07181788;color:#ffdc94}
-#enemySpawner summary{cursor:pointer;line-height:1.55}
-#enemyTally{float:right;padding:.1em .6em;border-radius:1em;background:#204140;font:.9em/1.5 Georgia,serif;color:#f6dfa7}
-#enemySpawner .spawnFields,#enemySpawner .spawnActions{display:flex;gap:.55em;flex-wrap:wrap;margin-top:.7em;font:1em Georgia,serif;color:#ece3cd}
-#enemySpawner label:first-child{flex:1}
-#enemySpawner #enemyType,#enemySpawner .spawnCount{display:flex;width:100%;margin-top:.35em;height:2.38em}
-#enemySpawner #enemyType{min-width:9em}
-#enemySpawner button,#enemyCount{font:600 1em Georgia,serif;padding:.45em .65em;margin:0;color:#ffe7b3;background:#163534;border:1px solid #b19661;border-radius:4px;cursor:pointer}
-#enemySpawner .spawnCount button{font:1.2em/1 Georgia,serif;padding:.28em .62em}
-#enemySpawner #enemyCount{width:3.1em;background:#0b1c21;color:#fff4d5;text-align:center;border-radius:0;border-inline:none;cursor:text;appearance:textfield;-moz-appearance:textfield}
-#enemyCount::-webkit-inner-spin-button,#enemyCount::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#enemySpawner .spawnActions button{flex:1}
-#enemySpawner #spawnEnemies{background:#e6c27e;color:#132627}
-#enemySpawner button:enabled:hover{filter:brightness(1.2)}
-#enemySpawner button:disabled{opacity:.48;cursor:default}
-#enemySpawner small{display:block;color:#ecd9b4;font:.94em/1.35 Georgia,serif;margin-top:.65em}
-#enemySpawner small[data-error]{color:#ffb898}
 
 /* Two separate signals. The health bar follows the selected opponent.
    The pointer and filling line identify the next attack, even off camera. */
@@ -564,6 +506,142 @@ h2{font-size:2.1em;font-weight:500;letter-spacing:.056em;margin:.32em 0 .72em}
  #targetHealth{width:min(27em,92vw);font-size:13px}
  #attackCue{font-size:13px}
  #gameUI:has(#targetHealth:not([hidden])) #strike{bottom:16%}
+}
+
+/* Keep the title and actions in reach when a section expands. */
+#panel:has(#developer:not([hidden])){
+ width:min(96vw,62em);max-width:96vw;max-height:96vh;overflow:hidden;
+ font-size:clamp(14px,min(1.34vw,2.1vh),22px);
+ background:radial-gradient(ellipse at 50% 0%,#264747,#112a2e 46%,#07191d 100%);
+ box-shadow:0 1.6em 5em #000a,inset 0 0 2em #030d0fa1
+}
+#panel:has(#developer:not([hidden])) .sheet{
+ position:relative;display:flex;flex-direction:column;max-height:calc(96vh - .68em - 2px);padding:0 1.2em
+}
+#panel:has(#developer:not([hidden])) .herald{display:none}
+#panel:has(#developer:not([hidden])) #closePanel{top:.65em;right:.7em}
+#panel:has(#developer:not([hidden])) h2{
+ display:flex;align-items:center;justify-content:center;gap:.55em;flex:none;
+ height:2.08em;font-size:1.88em;margin:0;text-shadow:0 2px 6px #0009
+}
+#panel:has(#developer:not([hidden])) h2::before,#panel:has(#developer:not([hidden])) h2::after{
+ content:'';width:2.7em;height:.3em;background:linear-gradient(90deg,transparent,#e0bd79);
+ clip-path:polygon(0 46%,89% 42%,94% 0,100% 50%,94% 100%,89% 58%,0 54%)
+}
+#panel:has(#developer:not([hidden])) h2::after{transform:rotate(180deg)}
+#developer{display:flex;flex-direction:column;min-height:0;text-align:left;color:#f8edd3;--rule:1px solid #d4bc7c30}
+.devBrand{position:absolute;top:.58em;left:1.1em;display:flex;align-items:center;gap:.5em;color:var(--gilt)}
+.devBrand svg{width:2.7em;height:2.7em}
+.devBrand span{max-width:11em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.86em;letter-spacing:.065em;font-weight:600}
+#devScroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#b59b67 #0c2024;scrollbar-width:thin}
+.devGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;padding:.1em .12em .85em}
+.devColumn{display:flex;flex-direction:column;min-width:0;gap:.8em}
+.devGroup{font:1em/1.26 Georgia,serif;padding:0 1em .26em;background:linear-gradient(110deg,#10292c,#091c1fd9);border:1px solid #cfa97272;box-shadow:0 .2em .5em #0002}
+.devGroup:not([open]){padding-bottom:0}
+#developer summary{display:flex;align-items:center;gap:.62em;cursor:pointer;list-style:none;color:#f1d8a4;min-height:2.45em;padding:.3em .16em}
+#developer summary::-webkit-details-marker{display:none}
+#developer summary::after{content:'';flex:none;height:.45em;width:.45em;border:solid #d2b37a;border-width:0 .12em .12em 0;transform:rotate(45deg) translate(-12%,-12%);margin:0 .22em 0 auto}
+#developer details[open]>summary::after{transform:rotate(225deg) translate(-12%,-12%)}
+#developer .devGroup>summary{
+ font:600 1.12em/1.35 var(--display);letter-spacing:.065em;color:#ffdc95;
+ margin:0 -.89em;min-height:2.5em;padding:.46em .92em;background:linear-gradient(90deg,#30615d6b,#2a504e26)
+}
+#developer .devGroup[open]>summary{border-bottom:1px solid #d0ad6c63}
+#developer summary:hover,#developer .row:hover{background-color:#96ebcc0a;color:#fff4ce}
+#developer .devGroup>summary:hover{background-color:#36615e66}
+#developer .row,#speedOptions{
+ font:inherit;margin:0;padding:.24em .12em;min-height:2.46em;gap:.6em;
+ color:inherit;border:0;cursor:pointer
+}
+#developer .row + :is(.row,details),#speedOptions + .row,#enemySpawner + .row{border-top:var(--rule)}
+#developer input[role=switch]{
+ position:relative;appearance:none;flex:none;width:2.65em;height:1.36em;font:inherit;margin:0;cursor:pointer;
+ border:1px solid #ab946e;border-radius:1em;background:#071619;box-shadow:inset 0 1px 3px #0009
+}
+#developer input[role=switch]::before{
+ content:'';position:absolute;top:50%;left:.17em;transform:translateY(-50%);
+ width:.92em;height:.92em;border-radius:50%;background:#c9b894;transition:left .15s
+}
+#developer input[role=switch]:checked{border-color:#82dec5;background:#247f70}
+#developer input[role=switch]:checked::before{left:1.42em;background:#fff0c1;box-shadow:0 0 .45em #b8ffcf66}
+#developer input:disabled{opacity:.55;cursor:default}
+#developer select,#developer button,.spawnCount,#speedOptions div{
+ display:flex;align-items:center;justify-content:center;gap:.5em;
+ font:inherit;color:#f1d6a0;background:#0a1a1e;border:1px solid #a48a5c;border-radius:.2em;
+ min-width:0;height:2.02em;cursor:pointer
+}
+#developer select{display:block;color-scheme:dark;padding:0 .45em;color:#fff1cf}
+#developer .row select{width:46%;max-width:12.5em}
+#developer #environmentTools .row{padding-block:.4em}
+#developer button{padding:0 .7em;background:#1a3b3b;font-weight:600}
+#developer :is(#spawnEnemies,#resumeFight){color:#102429;background:linear-gradient(#f6d794,#d4ad6b);border-color:#f8dc9c}
+#developer button:disabled{opacity:.48;cursor:default}
+#developer button:enabled:hover,#developer select:hover{border-color:#ffe3a2;filter:brightness(1.2)}
+#developer :focus-visible,#speedOptions input:focus-visible+span{outline:2px solid #ffdc8a;outline-offset:2px}
+#developer .devGroup>summary:focus-visible{outline-offset:-3px}
+#developer small{display:block;font:.86em/1.4 Georgia,serif;color:#b9cfc5;overflow-wrap:anywhere}
+#developer .devHint{padding:.62em .15em .48em;border-top:var(--rule)}
+#enemyTally,#developer #logStatus{margin-left:auto;color:#b4dcd1;font:.84em/1.3 Georgia,serif;letter-spacing:normal;text-align:right}
+#developer :is(#enemySpawner,#diagnosticTools)>summary::after{margin-left:.24em}
+#enemySpawner{padding-bottom:.72em}
+#developer #enemySpawner summary{color:#f8edd3}
+#developer #logStatus{font-size:.77em;min-width:0;flex:1 1 10em}
+.spawnFields{display:grid;grid-template-columns:minmax(0,1fr) 6.4em auto auto;gap:.44em}
+.spawnCount{gap:0;cursor:default}
+#developer .spawnCount button{font:1.13em/1 Georgia,serif;border:0;background:transparent;padding:0;flex:1;height:100%}
+#enemyCount{appearance:textfield;min-width:0;width:2.1em;font:inherit;text-align:center;padding:0;color:#ffedc7;background:#173333;height:100%;border:0;border-inline:var(--rule)}
+#enemyCount::-webkit-inner-spin-button,#enemyCount::-webkit-outer-spin-button{appearance:none;margin:0}
+#developer #spawnStatus{margin-top:.62em}
+#developer #spawnStatus[data-error]{color:#ffb598}
+#damageTypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em;padding:.35em .1em .65em}
+#damageTypes label{cursor:pointer}
+#damageTypes input{accent-color:#e4ba70;vertical-align:middle;margin:0 .56em 0 0}
+#speedOptions{min-width:0;cursor:auto}
+#speedOptions legend{float:left;line-height:2.02em;padding:0}
+#speedOptions div{width:46%;margin-left:auto;gap:0;border-color:#85744f}
+#speedOptions label{flex:1;position:relative;cursor:pointer}
+#speedOptions input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#speedOptions span{display:block;text-align:center;line-height:1.9em;border-radius:.14em}
+#speedOptions input:checked+span{background:#215c55;box-shadow:0 0 0 1px #e6c686; color:#fff1c6}
+#speedOptions label:hover span{background-color:#35726a}
+#worldSummary,#copyFallback{padding:.7em .8em;margin:.2em 0 .5em;width:100%;white-space:pre-line;overflow-wrap:anywhere;background:#071619;color:#c5dcd5;user-select:text;font:.88em/1.5 Georgia,serif}
+#copyFallback{height:6em;resize:vertical}
+.logActions{display:flex;flex-wrap:wrap;gap:.42em;margin:.6em 0;font-size:.94em}
+.logActions button{flex:auto}
+.devFooter{display:flex;align-items:center;justify-content:center;flex:none;gap:.75em;border-top:1px solid #c5a86566;padding:.85em .12em}
+#developer .devFooter button{font:600 .99em var(--display);height:2.55em;padding:0 1em;letter-spacing:.032em}
+#developer #fromDev{margin-right:auto;background:transparent;border-color:transparent;padding-left:.2em}
+#developer #resumeFight{margin-left:auto;padding-inline:1.6em}
+#resumeFight .icon{fill:currentColor;width:.92em}
+@media (max-width:900px){
+ .devBrand span{display:none}
+ #developer .row select{width:52%}
+}
+@media (min-width:761px) and (max-width:900px), (max-width:560px){
+ .spawnFields{grid-template-columns:minmax(0,1fr) 8em;gap:.32em}
+ #developer .spawnFields>*{height:2.35em}
+}
+@media (max-width:760px){
+ .devGrid{grid-template-columns:minmax(0,1fr);gap:.8em}
+ #panel:has(#developer:not([hidden])) .sheet{padding:0 .6em}
+ #panel:has(#developer:not([hidden])) h2::before,#panel:has(#developer:not([hidden])) h2::after{display:none}
+ .devBrand{left:.55em}
+ .devFooter{gap:.42em}
+ #developer .devFooter button,#developer #resumeFight{padding:0 .6em;font-size:.91em}
+}
+@media (max-width:560px){
+ #panel:has(#developer:not([hidden])) h2{font-size:clamp(17px,5.7vw,24px);height:52px}
+ #panel:has(#developer:not([hidden])) #closePanel{right:.32em}
+ .devGroup{padding-inline:.76em}
+ #developer .devGroup>summary{margin-inline:-.68em;padding-inline:.7em}
+ #developer .row{min-height:2.85em}
+ .devFooter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:.5em .12em}
+ #developer .devFooter button,#developer #resumeFight,#developer #fromDev{margin:0;width:100%;padding:0 .2em}
+ #developer #fromDev{border-color:#a48a5c}
+ #developer #diagnosticTools>summary{display:grid;grid-template-columns:auto 1fr auto;row-gap:.2em}
+ #developer #diagnosticTools>summary::after{grid-column:3;grid-row:1}
+ #developer #logStatus{grid-column:2 / -1;margin:0;text-align:left}
+ #developer .row select{width:60%}
 }
 </style>
 </head>
@@ -812,75 +890,95 @@ h2{font-size:2.1em;font-weight:500;letter-spacing:.056em;margin:.32em 0 .72em}
    </div>
   </div>
   <div id="developer" hidden>
-   <details id="worldProfile"><summary>World generation</summary><div id="worldSummary"></div></details>
-   <div id="diagnosticTools">
-    <button id="bugReport">Report Bug</button>
-    <details><summary>Diagnostics</summary>
-     <label class="row">Enable logging<input type="checkbox" id="logSwitch" role="switch" autocomplete="off"></label>
-     <label class="row">Verbose logging<input type="checkbox" id="verboseSwitch" role="switch" autocomplete="off"></label>
-     <div><button id="exportLogs">Export logs</button><button id="copyLogs">Copy diagnostics</button><button id="clearLogs">Clear logs</button></div>
-     <textarea id="copyFallback" aria-label="Diagnostics to copy" readonly hidden></textarea>
-    </details>
-    <small>Report Bug saves a local JSON file with the game view, nearby objects and logs. Nothing is sent.</small>
-    <small id="logStatus" role="status"></small>
+   <div class="devBrand"><svg viewBox="-66 -66 132 132" aria-hidden="true"><use href="#rose"/></svg><span>Highvale</span></div>
+   <div id="devScroll">
+    <div class="devGrid">
+     <div class="devColumn">
+      <details class="devGroup" id="combatTools" open>
+       <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l4 1 11 12-2 2L4 7zM14 19l5-5m-2 3 4 4m-1 0 1-1M14 9l3-5 4-1-1 4-5 5M9 14l-3 2 2 2 3-3M5 14l5 5m-3-2-4 4m1 0-1-1"/></svg>Combat</summary>
+       <details id="enemySpawner" open>
+        <summary>Spawn enemies <span id="enemyTally"></span></summary>
+        <div class="spawnFields">
+         <select id="enemyType" aria-label="Enemy type" autocomplete="off"></select>
+         <span class="spawnCount">
+          <button id="enemyLess" aria-label="Decrease enemy count">−</button>
+          <input id="enemyCount" type="number" inputmode="numeric" min="1" max="8" step="1" value="1" autocomplete="off" aria-label="Enemy count">
+          <button id="enemyMore" aria-label="Increase enemy count">+</button>
+         </span>
+         <button id="spawnEnemies">Spawn</button>
+         <button id="clearEnemies" disabled>Clear</button>
+        </div>
+        <small id="spawnStatus" role="status"></small>
+       </details>
+       <label class="row">Unlimited health<input type="checkbox" id="unlimitedHealth" role="switch" autocomplete="off"></label>
+       <label class="row">Unlimited stamina<input type="checkbox" id="unlimitedStamina" role="switch" autocomplete="off"></label>
+       <details id="damageOptions"><summary>Disable monster combat</summary><div id="damageTypes"></div></details>
+      </details>
+      <details class="devGroup" id="travelTools" open>
+       <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Travel</summary>
+       <fieldset id="speedOptions">
+        <legend>Movement speed</legend>
+        <div>
+         <label><input type="radio" name="moveSpeed" autocomplete="off" value="1" checked><span>1×</span></label>
+         <label><input type="radio" name="moveSpeed" autocomplete="off" value="2"><span>2×</span></label>
+         <label><input type="radio" name="moveSpeed" autocomplete="off" value="4"><span>4×</span></label>
+         <label><input type="radio" name="moveSpeed" autocomplete="off" value="8"><span>8×</span></label>
+        </div>
+       </fieldset>
+       <label class="row" for="campSwitch">
+        <span>Show “Return to camp” button</span>
+        <input id="campSwitch" type="checkbox" role="switch" autocomplete="off">
+       </label>
+       <label class="row" for="teleportSwitch">
+        <span>Map teleports</span>
+        <input id="teleportSwitch" type="checkbox" role="switch" autocomplete="off">
+       </label>
+       <label class="row" for="coordinateSwitch">
+        <span>Coordinates (metres)</span>
+        <input id="coordinateSwitch" type="checkbox" role="switch" autocomplete="off">
+       </label>
+       <small class="devHint">Speed also applies to flight and free camera.</small>
+      </details>
+     </div>
+     <div class="devColumn">
+      <details class="devGroup" id="worldTools" open>
+       <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12Q12-3 23 12 12 27 1 12zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0z"/></svg>World tools</summary>
+       <label class="row">Free camera<input type="checkbox" id="freeCamera" role="switch" autocomplete="off"></label>
+       <label class="row">Fly character<input type="checkbox" id="flight" role="switch" autocomplete="off"></label>
+       <label class="row">Show collisions<input type="checkbox" id="collisions" role="switch" autocomplete="off"></label>
+       <label class="row">Inspect objects<input type="checkbox" id="inspectObjects" role="switch" autocomplete="off"></label>
+       <label class="row" for="npcViewSwitch"><span>NPC behaviour &amp; paths</span>
+        <input id="npcViewSwitch" type="checkbox" role="switch" autocomplete="off">
+       </label>
+       <small class="devHint">Enable Inspect objects, then right-click a surface.</small>
+      </details>
+      <details class="devGroup" id="environmentTools" open>
+       <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0zM12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.4 2.4m11.2 11.2L20 20M4 20l2.4-2.4M17.6 6.4 20 4"/></svg>Environment</summary>
+       <label class="row">Time of day<select id="dayOverride" autocomplete="off">
+         <option value="auto">Automatic</option><option value="6">Dawn</option><option value="8">Opening · 08:00</option><option value="12">Noon</option><option value="17">Homeward · 17:00</option><option value="18">Sunset</option><option value="19">Supper · 19:00</option><option value="22">Night watch · 22:00</option><option value="0">Midnight</option>
+        </select></label>
+       <label class="row">Weather<select id="weatherOverride" autocomplete="off">
+         <option value="auto">Automatic</option><option value="clear">Clear</option><option value="rain">Rain</option><option value="storm">Thunderstorm</option><option value="mist">Mist</option>
+        </select></label>
+       <details id="worldProfile"><summary>World generation</summary><div id="worldSummary"></div></details>
+      </details>
+      <details class="devGroup" id="diagnosticTools">
+       <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h5l4-9 4 18 4-9h5"/></svg>Diagnostics <small id="logStatus" role="status"></small></summary>
+       <label class="row">Enable logging<input type="checkbox" id="logSwitch" role="switch" autocomplete="off"></label>
+       <label class="row">Verbose logging<input type="checkbox" id="verboseSwitch" role="switch" autocomplete="off"></label>
+       <div class="logActions"><button id="exportLogs">Export logs</button><button id="copyLogs">Copy diagnostics</button><button id="clearLogs">Clear logs</button></div>
+       <textarea id="copyFallback" aria-label="Diagnostics to copy" readonly hidden></textarea>
+       <small class="devHint">Report Bug saves the game view, nearby objects and logs in a local file. Nothing is sent.</small>
+      </details>
+     </div>
+    </div>
    </div>
-   <details id="enemySpawner">
-    <summary>Spawn enemies <span id="enemyTally"></span></summary>
-    <div class="spawnFields">
-     <label>Enemy type<select id="enemyType" autocomplete="off"></select></label>
-     <label>Count<span class="spawnCount">
-      <button id="enemyLess" aria-label="Decrease enemy count">−</button>
-      <input id="enemyCount" type="number" inputmode="numeric" min="1" max="8" step="1" value="1" autocomplete="off" aria-label="Enemy count">
-      <button id="enemyMore" aria-label="Increase enemy count">+</button>
-     </span></label>
-    </div>
-    <div class="spawnActions">
-     <button id="spawnEnemies">Spawn</button>
-     <button id="clearEnemies" disabled>Clear</button>
-     <button id="resumeFight">Resume</button>
-    </div>
-    <small id="spawnStatus" role="status"></small>
-   </details>
-   <button id="openAudioTools"><svg class="icon"><use href="#audioOn"/></svg>Audio tools<span aria-hidden="true">›</span></button>
-   <details id="worldTools"><summary>World tools</summary>
-    <label class="row">Free camera<input type="checkbox" id="freeCamera" role="switch" autocomplete="off"></label>
-    <label class="row">Fly character<input type="checkbox" id="flight" role="switch" autocomplete="off"></label>
-    <label class="row">Show collisions<input type="checkbox" id="collisions" role="switch" autocomplete="off"></label>
-    <label class="row">Inspect objects<input type="checkbox" id="inspectObjects" role="switch" autocomplete="off"></label>
-    <small>Use movement keys and move the mouse in full screen or drag to look. Free camera leaves your character behind. Switch off flight to land. Right-click a visible surface to inspect it.</small>
-   </details>
-   <label class="row" for="npcViewSwitch"><span>NPC behaviour &amp; paths</span>
-    <input id="npcViewSwitch" type="checkbox" role="switch" autocomplete="off">
-   </label>
-   <label class="row" for="campSwitch">
-    <span>Show return-to-camp button</span>
-    <input id="campSwitch" type="checkbox" role="switch" autocomplete="off">
-   </label>
-   <label class="row" for="teleportSwitch">
-    <span>Enable map teleports</span>
-    <input id="teleportSwitch" type="checkbox" role="switch" autocomplete="off">
-   </label>
-   <label class="row" for="coordinateSwitch">
-    <span>Show coordinates (metres)</span>
-    <input id="coordinateSwitch" type="checkbox" role="switch" autocomplete="off">
-   </label>
-   <label class="row">Time of day<select id="dayOverride" autocomplete="off">
-    <option value="auto">Automatic</option><option value="6">Dawn</option><option value="8">Opening · 08:00</option><option value="12">Noon</option><option value="17">Homeward · 17:00</option><option value="18">Sunset</option><option value="19">Supper · 19:00</option><option value="22">Night watch · 22:00</option><option value="0">Midnight</option>
-   </select></label>
-   <label class="row">Weather<select id="weatherOverride" autocomplete="off">
-    <option value="auto">Automatic</option><option value="clear">Clear</option><option value="rain">Rain</option><option value="storm">Thunderstorm</option><option value="mist">Mist</option>
-   </select></label>
-   <fieldset id="speedOptions">
-    <legend>Movement speed</legend>
-    <div>
-     <label><input type="radio" name="moveSpeed" autocomplete="off" value="1" checked><span>1×</span></label>
-     <label><input type="radio" name="moveSpeed" autocomplete="off" value="2"><span>2×</span></label>
-     <label><input type="radio" name="moveSpeed" autocomplete="off" value="4"><span>4×</span></label>
-     <label><input type="radio" name="moveSpeed" autocomplete="off" value="8"><span>8×</span></label>
-    </div>
-   </fieldset>
-   <details id="damageOptions"><summary>Disable monster combat</summary><div id="damageTypes"></div></details>
-   <button id="fromDev" class="bare"><svg class="icon"><use href="#back"/></svg>Back</button>
+   <div class="devFooter">
+    <button id="fromDev"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Back</button>
+    <button id="openAudioTools"><svg class="icon" aria-hidden="true"><use href="#audioOn"/></svg>Audio tools</button>
+    <button id="bugReport" title="Save a local bug report with the current view and logs"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V5a3 3 0 0 1 6 0v2M6 13a6 6 0 1 1 12 0v2a6 6 0 0 1-12 0zM12 12v9M2 6l4.8 4M2 14h4M2 21l5-4m15-11-4.8 4M22 14h-4m4 7-5-4"/></svg>Report Bug</button>
+    <button id="resumeFight"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg>Resume</button>
+   </div>
   </div>
   <div id="saves" hidden>
    <div id="saveRows"></div>
@@ -8675,9 +8773,7 @@ function updateCarriage(dt,steering,throttle,fast,brake){
   yaw+=angle-w.cart.rotation.y;
   w.turn=(angle-w.cart.rotation.y)/dt;
   const galloping=fast&&ds>0&&w.speed>4;
-  stamina=clamp(stamina+dt*(galloping?-.052:.135),0,1);
-  if(!stamina)winded=true;
-  if(stamina>.35)winded=false;
+  changeStamina(dt*(galloping?-.052:.135));
  }else w.turn=w.speed=w.inputTurn=0;
  const tx=axle.x+3.24*sin(angle),tz=axle.z+3.24*cos(angle);
  const team=V(tx,roadHeight(tx,tz,axle.y),tz);
@@ -8692,8 +8788,7 @@ function updateTraffic(dt,x,z,fast){
   if(w===aboard&&!boarding&&!worldTools.moving){
    const diff=w.cart.rotation.y-prev;
    yaw+=atan2(sin(diff),cos(diff));
-   stamina=min(1,stamina+.135*dt);
-   if(stamina>.35)winded=false;
+   changeStamina(.135*dt);
   }
  }
  if(aboard&&!boarding)seatCoach(aboard,hero,!aboard.driver);
@@ -8976,6 +9071,11 @@ function frameTransfer(b){
 const horses = [];
 let mount = null, swimming = false, jumping = false, verticalSpeed = 0;
 let stamina = 1, winded = false;
+function changeStamina(delta){
+ stamina=unlimitedStamina.checked?1:clamp(stamina+delta,0,1);
+ if(!stamina)winded=true;
+ else if(stamina>.35)winded=false;
+}
 const discovered = new Set([playerStart.name]);
 let lastHorse=null;
 
@@ -9213,9 +9313,7 @@ function updateTravel(dt,dist,sprint){
   mount.shade.position.y=.018-min(1.7,max(0,p.y-floorHeight));
  }
  const exerting=sprint&&dist>.0001&&!swimming;
- stamina=clamp(stamina+dt*(exerting?(mount?-.052:-.075):time<hero.vitals.ready||guardHeld()?0:.135),0,1);
- if(stamina===0)winded=true;
- if(stamina>.35)winded=false;
+ changeStamina(dt*(exerting?(mount?-.052:-.075):time<hero.vitals.ready||guardHeld()?0:.135));
 
 }
 function updateNavigation(){
@@ -9620,8 +9718,7 @@ function beginManeuver(kind,angle,duration,cost,data={}){
  if(stamina+1e-9<cost){displayMessage('Not enough stamina','Catch your breath.',1.1);return}
  const body=hero.body;
  cancelDraw();queuedCut=combatMove=null;guardStart=-100;groundVelocity.set(0,0,0);
- stamina=max(0,stamina-cost);
- if(stamina===0)winded=true;
+ changeStamina(-cost);
  hero.vitals.ready=time+duration+(kind==='climb'?0:.16);
  maneuver={kind,angle,duration,from:body.position.clone(),progress:0,phase:0,...data};
  diagnostics.record('movement',{kind,stamina});
@@ -10963,7 +11060,8 @@ function damage(actor,amount,direction=null){
  if(actor===hero&&worldTools.moving)return 0;
  if(!vulnerable(actor)||hp.downUntil>time||!Number.isFinite(amount)||amount<=0)return 0;
  const armor=actor===hero?protection():0;
- const lost=min(hp.current,max(1,round(amount*(100-armor)/100)));
+ // Keep hit reactions and combat feedback available during health testing.
+ const lost=actor===hero&&unlimitedHealth.checked?0:min(hp.current,max(1,round(amount*(100-armor)/100)));
  hp.current-=lost;hp.hitAt=time;
  diagnostics.record('damage',{actor:actor.name||hp.type,lost,hp:hp.current,position:actor.body.position.toArray()});
  if(actor===hero)sound.clash();
@@ -11046,8 +11144,7 @@ function attack(source='keyboard',release=false,heavy=keys.has('ShiftLeft')||key
   else if(drawState)cancelDraw();
   hero.body.rotation.y=yaw+PI;
  }
- stamina=max(0,stamina-weapon.cost/100);
- if(!stamina)winded=true;
+ changeStamina(-weapon.cost/100);
  sound.swing(true);combatNoise(hero.body.position,5);
  const target=closestTarget();
  diagnostics.record('attack',{weapon:worn.weapon,target:target?.name,stamina});
@@ -11311,7 +11408,7 @@ function incomingHit(enemy,power,kind='normal',contactAt=time){
   const parry=contactAt>=guardStart&&contactAt-guardStart<=parryWindow+1e-8&&stamina>=.06&&!items[worn.weapon]?.ranged;
   if(parry){
    guardStart=-100;hero.vitals.parryAt=time;
-   stamina=max(0,stamina-.06);
+   changeStamina(-.06);
    stagger(enemy,.96,1.14);counterEnemy=enemy;
    sound.clash(true,'parry');duelFlash(enemy,'parry');combatNoise(hero.body.position,10);
    diagnostics.record('parry',{enemy:enemy.name});
@@ -11319,13 +11416,13 @@ function incomingHit(enemy,power,kind='normal',contactAt=time){
    return;
   }
   if(stamina+1e-8>=.16){
-   stamina=max(0,stamina-.16);
+   changeStamina(-.16);
    sound.clash(true);duelFlash(hero,'block');
    diagnostics.record('blocked',{enemy:enemy.name});
    battleNotice('Blocked','steel');
    return;
   }
-  stamina=0;winded=true;
+  changeStamina(-stamina);
   breakPlayer(.65);sound.clash(true,'break');duelFlash(hero,'break');
   battleNotice('Guard broken','danger');
  }else if(heavy){
@@ -11333,7 +11430,7 @@ function incomingHit(enemy,power,kind='normal',contactAt=time){
   battleNotice('Crushing blow','danger');
  }
  const lost=damage(hero,power);
- if(lost&&hero.vitals.hitAt===time){
+ if(hero.vitals.hitAt===time){
   duelFlash(hero,'hit');
   diagnostics.record('struck',{enemy:enemy.name,kind,lost});
  }
@@ -11431,8 +11528,7 @@ function commitBlow(weapon,heavy){
  playerStrike=target?combatMove:null;
  body.rotation.y=angle;
  hp.ready=combatMove.end;hp.swingAt=time;
- stamina=max(0,stamina-cost);
- if(stamina===0&&cost)winded=true;
+ changeStamina(-cost);
  guardStart=-100;
  sound.swing(false,kind);combatNoise(body.position,heavy?11:7);
  diagnostics.record('attack',{weapon:id,kind,combo,target:target?.name,stamina});
@@ -13698,7 +13794,7 @@ function bindKeys(){
 
 // Session memory only. The logging switch opts in to recording.
 const diagnostics=(()=>{
- const build='c034413f3069',limit=2000;
+ const build='6c01fc7b91ac',limit=2000;
  let enabled=false,verbose=false,events=[],cursor=0,overwritten=0,started;
  let retries=new WeakMap(),nextSample=0,nextDrop=0,blocked=0,slowest=0;
  let peakTick=0,peakDraw=0,peakCalls=0,peakTriangles=0;
@@ -13745,6 +13841,7 @@ const diagnostics=(()=>{
    fps:$('fps').textContent,frame:frameN,quality,weapon:worn.weapon};
   if(full){
    snapshot.combat={target:opponent?.name,lock:focusEnemy?.name,incoming:imminent?.name,guarding:guarding(),
+    unlimitedHealth:unlimitedHealth.checked,unlimitedStamina:unlimitedStamina.checked,
     counter:canCounter()?counterEnemy.name:null,maneuver:maneuver?.kind,action:combatMove?.kind,chain:combatMove?.combo,
     recovery:max(0,hero.vitals.ready-time),stunned:max(0,hero.vitals.stunUntil-time)};
    snapshot.generation=terrainSummary();
@@ -13800,7 +13897,7 @@ const diagnostics=(()=>{
   return {game:settings.name,engine:settings.engine,build,started,exported:clock(),enabled,verbose,overwritten,state:state(true),events:recent()};
  }
  function status(message=''){
-  $('logStatus').textContent=message||((enabled?'Recording':'Paused')+' · '+events.length+' / '+limit+' events');
+  $('logStatus').textContent=message||((enabled?'Recording':'Logging off')+' · '+events.length+' / '+limit+' events');
  }
  function download(bug){
   try{
@@ -13984,7 +14081,6 @@ const enemySpawner=(()=>{
   type.onchange=count.oninput=()=>status();
   $('spawnEnemies').onclick=spawn;
   $('clearEnemies').onclick=()=>{clear();updateVitals();render();status('Practice enemies cleared.')};
-  $('resumeFight').onclick=resumeGameplay;
   status();
  }
  function status(message,error=false){
@@ -14001,7 +14097,7 @@ const enemySpawner=(()=>{
    n>=limit?'Group full. Clear the group or defeat enemies to make room.':'';
   const label=$('spawnStatus');
   label.toggleAttribute('data-error',error||!message&&!!issue);
-  label.textContent=message||issue||'Spawn ahead of your character. Mix types before resuming. Practice enemies are never saved.';
+  label.textContent=message||issue||'Face open ground. Practice enemies are never saved.';
  }
  // Fan out from the character, not the orbit camera. Try the central lane
  // first, then wider arcs and alternate distances in confined places.
@@ -14756,7 +14852,7 @@ const saves=(()=>{
   next=time+30;lastResize=time;clearCombat();hintEnd=toastEnd=0;$('toast').hidden=true;
   climate.extraHours=s.extra;climate.wind=s.wind;wetness.value=s.wet;
   nextFlash=0;flashAt=-100;thunderAt=Infinity;
-  place(hero.body,s.player);Object.assign(hero.vitals,s.hp);
+  place(hero.body,s.player);Object.assign(hero.vitals,s.hp);applyDevVitals();
   resting=s.rest&&{...s.rest,item:s.rest.sleeping?home.beds.get(s.rest.item):publicSeats[s.rest.item].item,position:V().fromArray(s.rest.position)};
   if(resting?.sleeping)lieOnBed(resting.item);
   for(const k of Object.keys(counts))delete counts[k];
@@ -14939,12 +15035,25 @@ const localLaunch = location.protocol === 'file:' ||
   ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const environment = localLaunch && buildEnvironment !== 'production' ? 'development' : 'production';
 
+// These switches live only for this page, independently of the save slots.
+const unlimitedHealth=$('unlimitedHealth'),unlimitedStamina=$('unlimitedStamina');
+function applyDevVitals(){
+ if(unlimitedHealth.checked)hero.vitals.current=hero.vitals.max;
+ if(unlimitedStamina.checked){stamina=1;winded=false}
+}
 function bindDeveloperTools(){
  diagnostics.bind();npcView.bind();worldTools.bind();
  $('openDev').hidden = false;
  for(const id of ['campSwitch','coordinateSwitch','teleportSwitch'])$(id).checked=false;
  $('returnCamp').hidden=true;
  $('coordinates').hidden=true;
+ for(const input of [unlimitedHealth,unlimitedStamina]){
+  input.checked=false;
+  input.onchange=()=>{
+   applyDevVitals();updateVitals();
+   diagnostics.record('worldTool',{id:input.id,enabled:input.checked});
+  };
+ }
  bindDamageOptions();enemySpawner.bind();
  $('dayOverride').onchange=e=>climate.fixedHour=e.target.value;
  $('weatherOverride').onchange=e=>climate.weather=e.target.value;
@@ -14963,6 +15072,12 @@ function bindDeveloperTools(){
   showPanel('developer','Developer tools');panel.scrollTop=0;
  };
  $('fromDev').onclick = closeDialog;
+ $('resumeFight').onclick = resumeGameplay;
+ for(const group of $('developer').querySelectorAll('details')){
+  group.addEventListener('toggle',()=>{
+   if(group.open && !$('developer').hidden)group.scrollIntoView({block:'nearest'});
+  });
+ }
  $('speedOptions').onchange = event => {
   playerSpeedMultiplier = Number(event.target.value);
  };
