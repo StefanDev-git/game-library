@@ -1,0 +1,24 @@
+{
+  "name": "Game Library",
+  "short_name": "Game Library",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171316",
+  "theme_color": "#261e24",
+  "icons": [
+    {
+      "src": "assets/icon192-e0d4e701e74ee586.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon512-b4ec5703e48bc369.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

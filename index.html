@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Play Blackthorn, The Music Room, Harthwick, Highvale and Saltwind Cay in your browser.">
   <title>Game Library</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/library.css">
-  <script defer src="assets/library.js"></script>
+  <link rel="icon" href="assets/icon192-e0d4e701e74ee586.png"><link rel="apple-touch-icon" href="assets/icon192-e0d4e701e74ee586.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#261e24">
+  <link rel="stylesheet" href="assets/library-e06b18aa84d3448d.css">
+  <script defer src="assets/library-39eb3ac0d4d7da2a.js"></script>
 </head>
 <body>
   <header class="masthead">
@@ -17,10 +17,19 @@
       <span><kbd>E</kbd> Interact</span>
       <span><kbd>Shift</kbd> Run</span>
     </div>
+    <div class="libraryActions">
+      <button id="install" hidden>Install app</button>
+      <button id="manageDownloads" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        Offline games
+      </button>
+    </div>
   </header>
   <main class="collection" aria-label="Available games">
-    <article class="game blackthorn">
-      <img class="cover" src="assets/blackthorn.jpg" alt="A traveller approaches a lantern-lit inn under a full moon">
+    <article class="game blackthorn" data-game="blackthorn" data-size="2358568">
+      <img class="cover" src="assets/covers/blackthorn-480-52fa017620c899a5.webp" width="480" height="270" alt="A traveller approaches a lantern-lit inn under a full moon"
+        srcset="assets/covers/blackthorn-480-52fa017620c899a5.webp 480w, assets/covers/blackthorn-800-7ec714de2a971a40.webp 800w, assets/covers/blackthorn-1280-e5f5d28a19eef8fb.webp 1280w"
+        sizes="(max-width: 710px) 92vw, (max-width: 930px) 650px, (max-width: 1348px) 45vw, 606px">
       <video class="trailer" data-src="assets/trailers/blackthorn.mp4" muted playsinline preload="none" aria-hidden="true"></video>
       <div class="details">
         <p class="genre">Gothic fantasy</p>
@@ -31,8 +40,10 @@
         <a class="play" href="blackthorn/index.html" aria-label="Play Blackthorn"><span aria-hidden="true">▶</span> Play</a>
       </div>
     </article>
-    <article class="game music">
-      <img class="cover" src="assets/music-room.jpg" width="1600" height="900" alt="A grand piano and guitar in a sunlit music room">
+    <article class="game music" data-game="music-room" data-size="21347155">
+      <img class="cover" src="assets/covers/music-room-480-9c0a70f7d1788b1d.webp" width="480" height="270" alt="A grand piano and guitar in a sunlit music room"
+        srcset="assets/covers/music-room-480-9c0a70f7d1788b1d.webp 480w, assets/covers/music-room-800-dab1129295492848.webp 800w, assets/covers/music-room-1280-b15634e499129e01.webp 1280w"
+        sizes="(max-width: 710px) 92vw, (max-width: 930px) 650px, (max-width: 1348px) 45vw, 606px">
       <video class="trailer" data-src="assets/trailers/music-room.mp4" muted playsinline preload="none" aria-hidden="true"></video>
       <div class="details">
         <p class="genre">Music &amp; performance</p>
@@ -43,8 +54,10 @@
         <a class="play" href="music-room/index.html" aria-label="Play The Music Room"><span aria-hidden="true">▶</span> Play</a>
       </div>
     </article>
-    <article class="game harthwick">
-      <img class="cover" src="assets/harthwick.jpg" width="1280" height="720" alt="Highbank Mill and its waterwheel seen from the timber quay">
+    <article class="game harthwick" data-game="harthwick" data-size="2454057">
+      <img class="cover" src="assets/covers/harthwick-480-878ac48711e8efea.webp" width="480" height="270" alt="Highbank Mill and its waterwheel seen from the timber quay"
+        srcset="assets/covers/harthwick-480-878ac48711e8efea.webp 480w, assets/covers/harthwick-800-cdfda0ea485a9e8e.webp 800w, assets/covers/harthwick-1280-ba89e233afc220db.webp 1280w"
+        sizes="(max-width: 710px) 92vw, (max-width: 930px) 650px, (max-width: 1348px) 45vw, 606px">
       <video class="trailer" data-src="assets/trailers/harthwick.mp4" muted playsinline preload="none" aria-hidden="true"></video>
       <div class="details">
         <p class="genre">Market town &amp; countryside</p>
@@ -55,8 +68,10 @@
         <a class="play" href="harthwick/index.html" aria-label="Play Harthwick"><span aria-hidden="true">▶</span> Play</a>
       </div>
     </article>
-    <article class="game highvale">
-      <img class="cover" src="assets/dawnmere.webp" alt="A cloaked ranger overlooking a mountain valley and castle">
+    <article class="game highvale" data-game="dawnmere" data-size="2571404">
+      <img class="cover" src="assets/covers/dawnmere-480-eb9130a4c7377c5c.webp" width="480" height="270" alt="A cloaked ranger overlooking a mountain valley and castle"
+        srcset="assets/covers/dawnmere-480-eb9130a4c7377c5c.webp 480w, assets/covers/dawnmere-800-62b25306abe96145.webp 800w, assets/covers/dawnmere-1280-23b54969db966d54.webp 1280w"
+        sizes="(max-width: 710px) 92vw, (max-width: 930px) 650px, (max-width: 1348px) 45vw, 606px">
       <video class="trailer" data-src="assets/trailers/highvale.mp4" muted playsinline preload="none" aria-hidden="true"></video>
       <div class="details">
         <p class="genre">Open-world fantasy</p>
@@ -67,8 +82,10 @@
         <a class="play" href="dawnmere/index.html" aria-label="Play Highvale"><span aria-hidden="true">▶</span> Play</a>
       </div>
     </article>
-    <article class="game saltwind">
-      <img class="cover" src="assets/saltwind.jpg" width="1672" height="941" alt="A pirate captain overlooking a sailing ship in a tropical harbour">
+    <article class="game saltwind" data-game="saltwind" data-size="2425785">
+      <img class="cover" src="assets/covers/saltwind-480-23a0285281e2c0ec.webp" width="480" height="270" alt="A pirate captain overlooking a sailing ship in a tropical harbour"
+        srcset="assets/covers/saltwind-480-23a0285281e2c0ec.webp 480w, assets/covers/saltwind-800-ce1596980c902ac3.webp 800w, assets/covers/saltwind-1280-20985ee56ff28829.webp 1280w"
+        sizes="(max-width: 710px) 92vw, (max-width: 930px) 650px, (max-width: 1348px) 45vw, 606px">
       <video class="trailer" data-src="assets/trailers/saltwind.mp4" muted playsinline preload="none" aria-hidden="true"></video>
       <div class="details">
         <p class="genre">Pirate adventure</p>
@@ -80,5 +97,19 @@
       </div>
     </article>
   </main>
+  <dialog id="downloads" aria-labelledby="downloadTitle">
+    <div class="dialogHeader">
+      <h2 id="downloadTitle">Offline games</h2>
+      <form method="dialog"><button class="dismiss" aria-label="Close">×</button></form>
+    </div>
+    <p>Keep a game on this device to play without a connection. Removing a download keeps your saves.</p>
+    <div id="offlineStatus" role="status">Checking downloads…</div>
+    <div id="downloadRows"></div>
+    <p class="storageNote">Sizes include shared files. The browser may free storage when space is low. Export important saves from each game.</p>
+    <div id="installHelp">
+      <button id="dialogInstall" hidden>Install app</button>
+      <span>To install the library, use your browser’s install option or Add to Home Screen where available.</span>
+    </div>
+  </dialog>
 </body>
 </html>
