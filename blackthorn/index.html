@@ -80,6 +80,7 @@
   <button class="bare" id="manageSaves">Load / import</button>
  </section>
  <button id="watchIntro" hidden>▶ &nbsp; Start with intro</button>
+ <small id="gameBuild" data-build="3D550B7E">Build <b>3D550B7E</b></small>
  <div id="cinema" hidden>
   <div id="introPlace"></div><div id="introFade"></div>
   <button id="skipIntro">Skip intro &nbsp; <kbd>Esc</kbd></button>
@@ -431,7 +432,7 @@
   message.textContent='Couldn’t load the game. Check your connection or update the offline download in Game Library.';
   meter.hidden=true;retry.hidden=false;retry.focus();
  }finally{clearTimeout(timeout)}
-})("468ca195f413",{"id":"blackthorn-669833a5d426","engine":"dawnage-3d-engine","music":"gothic","name":"Blackthorn","seed":47104,"resourceSeed":3702,"limit":144,"moonlight":[0.072,0.352,-1],"waterLevel":0,"surfaces":"weathered","assetLibrary":"gothic","clock":{"start":22,"secondsPerHour":240},"lodging":{"name":"The Crooked Lantern","x":8.3,"z":11.7,"facing":155},"spawn":{"name":"Lantern Road","x":0,"z":26,"facing":180},"tradeHint":"You have a room at the Crooked Lantern.","awareness":{"Guard":{"enabled":true,"duel":true,"sight":14,"field":104,"detect":2,"decay":2,"forget":5,"weapon":"spear","power":9,"speed":3.35,"delay":0.55,"cooldown":1.75}},"generation":{"climate":"northern","architecture":"medieval","mountains":"north","mountainHeight":1,"forestDensity":0.65,"vegetationDensity":0.68,"rockDensity":1,"riverVariation":1,"settlementsPerKm2":0,"monstersPerKm2":0},"settlements":[],"wildMonsters":0,"outposts":[],"legacyStorage":false},{"styles":{"url":"../assets/world-styles-69c579e20315e7a3.css","bytes":218671,"integrity":"sha256-acV54gMV56PHkoC/+kUtEdyZGQSCObAISN4ChubzMm4="},"three":{"url":"../assets/three-004241c48adee0a6.js","bytes":669649,"integrity":"sha256-AEJBxIre4KZifbI7OqPTZESbY1pbGnYNcQD3DwBRnaw="},"foley":{"url":"../assets/foley-fd44baf0be7032b3.js","bytes":447751,"integrity":"sha256-/US68L5wMrMyx9HfiHThOenPy72hHt1BG3DDBH/Io64="},"engine":{"url":"../assets/engine-1fdf31eadb1b36f6.js","bytes":637569,"integrity":"sha256-H98x6tsbNva+AMBfKaecqcihLaS67Y9+LsGFX+uPNrc="},"world":{"url":"../blackthorn/world-5d8cfd5b9ffff8aa.js","bytes":212435,"integrity":"sha256-XYz9W5//+KrXeOXWeHh+wMHLANaAfy3hhgV0HqtZEMc="},"art":{"url":"../blackthorn/art-367274daa88143fc.webp","bytes":137862,"integrity":"sha256-NnJ02qiBQ/w8oKze7RWCyW+s58CupFRDXfWnJabvp0U="}});
+})("3d550b7ec954",{"id":"blackthorn-669833a5d426","engine":"dawnage-3d-engine","music":"gothic","name":"Blackthorn","seed":47104,"resourceSeed":3702,"limit":144,"moonlight":[0.072,0.352,-1],"waterLevel":0,"surfaces":"weathered","assetLibrary":"gothic","clock":{"start":22,"secondsPerHour":240},"lodging":{"name":"The Crooked Lantern","x":8.3,"z":11.7,"facing":155},"spawn":{"name":"Lantern Road","x":0,"z":26,"facing":180},"tradeHint":"You have a room at the Crooked Lantern.","awareness":{"Guard":{"enabled":true,"duel":true,"sight":14,"field":104,"detect":2,"decay":2,"forget":5,"weapon":"spear","power":9,"speed":3.35,"delay":0.55,"cooldown":1.75}},"generation":{"climate":"northern","architecture":"medieval","mountains":"north","mountainHeight":1,"forestDensity":0.65,"vegetationDensity":0.68,"rockDensity":1,"riverVariation":1,"settlementsPerKm2":0,"monstersPerKm2":0},"settlements":[],"wildMonsters":0,"outposts":[],"legacyStorage":false},{"styles":{"url":"../assets/world-styles-50125fb14c66cbf7.css","bytes":219057,"integrity":"sha256-UBJfsUxmy/dKg+aoFS2+sIbI2a3AOYvXR6NJMjzKntc="},"three":{"url":"../assets/three-004241c48adee0a6.js","bytes":669649,"integrity":"sha256-AEJBxIre4KZifbI7OqPTZESbY1pbGnYNcQD3DwBRnaw="},"foley":{"url":"../assets/foley-fd44baf0be7032b3.js","bytes":447751,"integrity":"sha256-/US68L5wMrMyx9HfiHThOenPy72hHt1BG3DDBH/Io64="},"engine":{"url":"../assets/engine-1fdf31eadb1b36f6.js","bytes":637569,"integrity":"sha256-H98x6tsbNva+AMBfKaecqcihLaS67Y9+LsGFX+uPNrc="},"world":{"url":"../blackthorn/world-5d8cfd5b9ffff8aa.js","bytes":212435,"integrity":"sha256-XYz9W5//+KrXeOXWeHh+wMHLANaAfy3hhgV0HqtZEMc="},"art":{"url":"../blackthorn/art-367274daa88143fc.webp","bytes":137862,"integrity":"sha256-NnJ02qiBQ/w8oKze7RWCyW+s58CupFRDXfWnJabvp0U="}});
 </script>
 
 <!--
@@ -570,5 +571,30 @@ Stone combines concrete and boot sounds. Dirt combines softer boots with grass. 
 
 
 -->
-</body>
+<script data-game="blackthorn">// Keep the menu's embedded build intact, even when the library has moved on.
+(() => {
+  if (location.protocol === 'file:' || !('serviceWorker' in navigator)) return;
+  const id = document.currentScript.dataset.game;
+  const label = document.getElementById('gameBuild');
+  const update = document.createElement('a');
+  update.href = '../index.html#downloads';
+  update.textContent = 'Update available';
+  update.style.cssText = 'display:block;color:#ffda8b;text-align:right;margin-bottom:4px;text-underline-offset:2px';
+  function check() {
+    const worker = navigator.serviceWorker.controller;
+    if (!worker) return;
+    const {port1, port2} = new MessageChannel();
+    port1.onmessage = ({data}) => {
+      port1.close();
+      if (worker !== navigator.serviceWorker.controller) return;
+      const game = data.games?.find(entry => entry.id === id);
+      if (game?.update) label.prepend(update);
+      else update.remove();
+    };
+    worker.postMessage({type: 'status'}, [port2]);
+  }
+  navigator.serviceWorker.addEventListener('controllerchange', check);
+  window.addEventListener('pageshow', check);
+})();
+</script></body>
 </html>

@@ -80,6 +80,7 @@
   <button class="bare" id="manageSaves">Load / import</button>
  </section>
  <button id="watchIntro" hidden>▶ &nbsp; Start with intro</button>
+ <small id="gameBuild" data-build="C2E2140C">Build <b>C2E2140C</b></small>
  <div id="cinema" hidden>
   <div id="introPlace"></div><div id="introFade"></div>
   <button id="skipIntro">Skip intro &nbsp; <kbd>Esc</kbd></button>
@@ -431,7 +432,7 @@
   message.textContent='Couldn’t load the game. Check your connection or update the offline download in Game Library.';
   meter.hidden=true;retry.hidden=false;retry.focus();
  }finally{clearTimeout(timeout)}
-})("87f7f6e8228d",{"id":"saltwind-5e9172e96cd1","name":"Saltwind Cay","engine":"dawnage-3d-engine","music":"frontier","assetLibrary":"maritime","surfaces":"weathered","daylight":true,"seed":17150729,"resourceSeed":21535,"limit":198,"waterLevel":0,"moonlight":[-0.65,0.62,0.49],"clock":{"start":9.15,"secondsPerHour":160},"lodging":{"name":"The Broken Oar","x":-6.3,"z":8,"facing":-90},"spawn":{"name":"Puerto Brisa","x":0,"z":13.6,"facing":180},"tradeHint":"Trade with Inés at the market or with Kit in the Broken Oar.","generation":{"climate":"temperate","architecture":"medieval","mountains":"north","mountainHeight":1,"forestDensity":1.55,"vegetationDensity":0.92,"rockDensity":1.28,"riverVariation":1,"settlementsPerKm2":0,"monstersPerKm2":0},"awareness":{"Guard":{"enabled":true,"sight":11,"field":94,"detect":2.4,"decay":1.6,"forget":4,"power":0}},"settlements":[],"wildMonsters":0,"outposts":[],"legacyStorage":false},{"styles":{"url":"../assets/world-styles-69c579e20315e7a3.css","bytes":218671,"integrity":"sha256-acV54gMV56PHkoC/+kUtEdyZGQSCObAISN4ChubzMm4="},"three":{"url":"../assets/three-004241c48adee0a6.js","bytes":669649,"integrity":"sha256-AEJBxIre4KZifbI7OqPTZESbY1pbGnYNcQD3DwBRnaw="},"foley":{"url":"../assets/foley-fd44baf0be7032b3.js","bytes":447751,"integrity":"sha256-/US68L5wMrMyx9HfiHThOenPy72hHt1BG3DDBH/Io64="},"engine":{"url":"../assets/engine-1fdf31eadb1b36f6.js","bytes":637569,"integrity":"sha256-H98x6tsbNva+AMBfKaecqcihLaS67Y9+LsGFX+uPNrc="},"world":{"url":"../saltwind/world-1f3dea83ee74377b.js","bytes":126576,"integrity":"sha256-Hz3qg+50N3vBrwEi6989aM33P699PoNxxvKsdmvJgwc="},"art":{"url":"../saltwind/art-c0ca0cab1d3f1432.webp","bytes":285872,"integrity":"sha256-wMoMqx0/FDIRgGBkNgGUgKcmMyL1xkeHuz1BJzM0DKI="}});
+})("c2e2140c5089",{"id":"saltwind-5e9172e96cd1","name":"Saltwind Cay","engine":"dawnage-3d-engine","music":"frontier","assetLibrary":"maritime","surfaces":"weathered","daylight":true,"seed":17150729,"resourceSeed":21535,"limit":198,"waterLevel":0,"moonlight":[-0.65,0.62,0.49],"clock":{"start":9.15,"secondsPerHour":160},"lodging":{"name":"The Broken Oar","x":-6.3,"z":8,"facing":-90},"spawn":{"name":"Puerto Brisa","x":0,"z":13.6,"facing":180},"tradeHint":"Trade with Inés at the market or with Kit in the Broken Oar.","generation":{"climate":"temperate","architecture":"medieval","mountains":"north","mountainHeight":1,"forestDensity":1.55,"vegetationDensity":0.92,"rockDensity":1.28,"riverVariation":1,"settlementsPerKm2":0,"monstersPerKm2":0},"awareness":{"Guard":{"enabled":true,"sight":11,"field":94,"detect":2.4,"decay":1.6,"forget":4,"power":0}},"settlements":[],"wildMonsters":0,"outposts":[],"legacyStorage":false},{"styles":{"url":"../assets/world-styles-50125fb14c66cbf7.css","bytes":219057,"integrity":"sha256-UBJfsUxmy/dKg+aoFS2+sIbI2a3AOYvXR6NJMjzKntc="},"three":{"url":"../assets/three-004241c48adee0a6.js","bytes":669649,"integrity":"sha256-AEJBxIre4KZifbI7OqPTZESbY1pbGnYNcQD3DwBRnaw="},"foley":{"url":"../assets/foley-fd44baf0be7032b3.js","bytes":447751,"integrity":"sha256-/US68L5wMrMyx9HfiHThOenPy72hHt1BG3DDBH/Io64="},"engine":{"url":"../assets/engine-1fdf31eadb1b36f6.js","bytes":637569,"integrity":"sha256-H98x6tsbNva+AMBfKaecqcihLaS67Y9+LsGFX+uPNrc="},"world":{"url":"../saltwind/world-1f3dea83ee74377b.js","bytes":126576,"integrity":"sha256-Hz3qg+50N3vBrwEi6989aM33P699PoNxxvKsdmvJgwc="},"art":{"url":"../saltwind/art-c0ca0cab1d3f1432.webp","bytes":285872,"integrity":"sha256-wMoMqx0/FDIRgGBkNgGUgKcmMyL1xkeHuz1BJzM0DKI="}});
 </script>
 
 <!--
@@ -570,5 +571,30 @@ Stone combines concrete and boot sounds. Dirt combines softer boots with grass. 
 
 
 -->
-</body>
+<script data-game="saltwind">// Keep the menu's embedded build intact, even when the library has moved on.
+(() => {
+  if (location.protocol === 'file:' || !('serviceWorker' in navigator)) return;
+  const id = document.currentScript.dataset.game;
+  const label = document.getElementById('gameBuild');
+  const update = document.createElement('a');
+  update.href = '../index.html#downloads';
+  update.textContent = 'Update available';
+  update.style.cssText = 'display:block;color:#ffda8b;text-align:right;margin-bottom:4px;text-underline-offset:2px';
+  function check() {
+    const worker = navigator.serviceWorker.controller;
+    if (!worker) return;
+    const {port1, port2} = new MessageChannel();
+    port1.onmessage = ({data}) => {
+      port1.close();
+      if (worker !== navigator.serviceWorker.controller) return;
+      const game = data.games?.find(entry => entry.id === id);
+      if (game?.update) label.prepend(update);
+      else update.remove();
+    };
+    worker.postMessage({type: 'status'}, [port2]);
+  }
+  navigator.serviceWorker.addEventListener('controllerchange', check);
+  window.addEventListener('pageshow', check);
+})();
+</script></body>
 </html>

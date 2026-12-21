@@ -36,6 +36,9 @@ svg{display:block;width:1.26em;height:1.26em;flex-shrink:0}
 .choice.main:hover{filter:brightness(1.11);box-shadow:0 0 30px #ffcf7854}
 .choice+.choice{margin-top:1.66vh}
 #headphones{position:absolute;bottom:var(--pad);left:var(--pad);display:flex;gap:.65em;align-items:center;color:#ffedc8ba;font-weight:500;letter-spacing:.03em;font-size:clamp(12px,1vw,15px)}
+#gameBuild{position:absolute;right:max(var(--pad),env(safe-area-inset-right));bottom:max(var(--pad),env(safe-area-inset-bottom));padding:6px 9px;border-radius:4px;background:#1a0d09ae;color:#ecd3a4;font:500 clamp(11px,1vw,14px)/1.3 system-ui,sans-serif;letter-spacing:.04em}
+#gameBuild b{font:600 1em/1.3 ui-monospace,Menlo,monospace;color:var(--cream)}
+@media(max-width:420px){#headphones{max-width:calc(100% - 165px)}}
 #flecks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #flecks i{position:absolute;border-radius:100%;background:#ffdf8d;box-shadow:0 0 6px 1px #ffb64f;animation:float linear infinite}
 @keyframes float{0%,100%{opacity:0}32%,72%{opacity:.83}100%{transform:translate(5vw,-23vh)}}
@@ -236,6 +239,7 @@ kbd{padding:0 6px;min-width:24px;height:25px;border:1px solid #f6e2bd59;backgrou
 <button id="start" class="main choice" disabled>Loading…</button>
 <button id="exit" class="choice">Exit</button></div>
 <div id="headphones">Headphones recommended</div>
+<small id="gameBuild" data-build="74BD48A9">Build <b>74BD48A9</b></small>
 </main>
 <section id="dialog" class="fill shade" hidden>
 <h2 id="heading"></h2><p id="message"></p><button id="resume" class="choice main"></button><button id="return" class="choice">Main menu</button>
@@ -255,4 +259,29 @@ kbd{padding:0 6px;min-width:24px;height:25px;border:1px solid #f6e2bd59;backgrou
 <button id="transferMenu" class="choice" hidden>Main menu</button>
 </dialog>
 <img hidden alt="" src="assets/title.9b568f42db4db93d.webp" onerror="if(!document.getElementById('menu').hidden) document.getElementById('transfer').showModal()">
-<script src="assets/music-room.b15184ecfa9c3d82.js" integrity="sha256-sVGE7PqcPYLKD1tSDZfdRA3ii0jALq7FHkpz5w9cVTo=" onerror="document.getElementById('transfer').showModal()"></script></body></html>
+<script src="assets/music-room.b15184ecfa9c3d82.js" integrity="sha256-sVGE7PqcPYLKD1tSDZfdRA3ii0jALq7FHkpz5w9cVTo=" onerror="document.getElementById('transfer').showModal()"></script><script data-game="music-room">// Keep the menu's embedded build intact, even when the library has moved on.
+(() => {
+  if (location.protocol === 'file:' || !('serviceWorker' in navigator)) return;
+  const id = document.currentScript.dataset.game;
+  const label = document.getElementById('gameBuild');
+  const update = document.createElement('a');
+  update.href = '../index.html#downloads';
+  update.textContent = 'Update available';
+  update.style.cssText = 'display:block;color:#ffda8b;text-align:right;margin-bottom:4px;text-underline-offset:2px';
+  function check() {
+    const worker = navigator.serviceWorker.controller;
+    if (!worker) return;
+    const {port1, port2} = new MessageChannel();
+    port1.onmessage = ({data}) => {
+      port1.close();
+      if (worker !== navigator.serviceWorker.controller) return;
+      const game = data.games?.find(entry => entry.id === id);
+      if (game?.update) label.prepend(update);
+      else update.remove();
+    };
+    worker.postMessage({type: 'status'}, [port2]);
+  }
+  navigator.serviceWorker.addEventListener('controllerchange', check);
+  window.addEventListener('pageshow', check);
+})();
+</script></body></html>
