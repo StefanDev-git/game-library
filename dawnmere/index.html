@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#071719">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='11' fill='%230e2c32'/%3E%3Ccircle cx='32' cy='32' r='21' stroke='%23ecca85' stroke-width='2' fill='none'/%3E%3Cpath d='M32 0L37 27L63 32L37 37L32 64L27 37L1 32L27 27Z' fill='%23ffdb90'/%3E%3C/svg%3E">
-<title>Highvale - dawnage-3d-engine</title>
+<title>Greenhollow - dawnage-3d-engine</title>
 <style>body{margin:0;background:#07171d}#stage:not(.ready){display:none}</style>
 </head>
 <body>
@@ -62,12 +62,12 @@
 </defs>
 </svg>
 <main id="stage" data-scene="menu">
- <a class="shelfLink" href="../index.html">← Game Library</a><div id="vista"></div><div id="sparks"></div><canvas id="world" aria-label="Highvale game world"></canvas>
+ <a class="shelfLink" href="../index.html">← Game Library</a><div id="vista"></div><div id="sparks"></div><canvas id="world" aria-label="Greenhollow game world"></canvas>
  <div id="shade"></div>
  <section id="mainMenu" aria-label="Main menu">
   <div id="titleBox">
    <svg class="herald" viewBox="-250 -65 500 130" aria-hidden="true"><use href="#crest"/></svg>
-   <h1 id="worldName" style="font-size:7.00em">Highvale</h1>
+   <h1 id="worldName" style="font-size:5.09em">Greenhollow</h1>
    <div class="rule"><i></i></div>
    <div class="engineName">dawnage-3d-engine</div>
   </div>
@@ -80,7 +80,7 @@
   <button class="bare" id="manageSaves">Load / import</button>
  </section>
  <button id="watchIntro" hidden>▶ &nbsp; Start with intro</button>
- <small id="gameBuild" data-build="C56A3023">Build <b>C56A3023</b></small>
+ <small id="gameBuild" data-build="525ACA80">Build <b>525ACA80</b></small>
  <div id="cinema" hidden>
   <div id="introPlace"></div><div id="introFade"></div>
   <button id="skipIntro">Skip intro &nbsp; <kbd>Esc</kbd></button>
@@ -90,7 +90,7 @@
   <div id="audioMonitor" hidden></div>
   <div id="audioSoloHint" hidden></div>
   <canvas id="npcView" hidden aria-hidden="true" style="pointer-events:none"></canvas>
-  <button id="navigation" title="Map (M) · Gold arrow points to camp" aria-label="Open map"><span id="campNeedle" hidden>▲</span><span id="bearing">N</span></button>
+  <button id="navigation" title="Map (M) · Gold arrow points to home" aria-label="Open map"><span id="campNeedle" hidden>▲</span><span id="bearing">N</span></button>
   <div id="inspectPoint" hidden></div>
   <div id="worldReadout" hidden></div>
   <div id="coordinates" hidden></div>
@@ -122,8 +122,8 @@
    <strong id="coachName"></strong> <span id="coachSpeed"></span>
    <span id="coachHelp"><kbd data-action="KeyA">A</kbd> <kbd data-action="KeyD">D</kbd> Steer &nbsp; <kbd data-action="Space">Space</kbd> Brake</span>
   </div>
-  <div id="area" role="status"><svg viewBox="-65 -65 130 130"><use href="#rose"/></svg><span>Highvale Camp</span></div>
-  <div class="sign" id="enter"><svg class="icon"><use href="#tent"/></svg>Your tent</div>
+  <div id="area" role="status"><svg viewBox="-65 -65 130 130"><use href="#rose"/></svg><span>Your Home</span></div>
+  <div class="sign" id="enter"><svg class="icon"><use href="#house"/></svg>Your home</div>
   <div id="hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Walk <i>◆</i> <span class="lookHint">Drag to look</span> <i>◆</i> <kbd>E</kbd> Interact</div>
   <svg id="bowSight" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v7m0 8v7M1 12h7m8 0h7" stroke="#ffdf32" stroke-width="2"/><circle cx="12" cy="12" r="1.5" fill="#ffdf32"/></svg><div id="blockState" hidden>Blocking</div><button id="strike" hidden class="sign"><kbd>X</kbd><span id="mouseStrike">or <kbd>LMB</kbd></span><span></span></button>
   <button id="use" hidden class="sign"><kbd>E</kbd><span></span></button>
@@ -132,7 +132,7 @@
  </div>
  <nav id="actions" aria-label="Game options">
   <span id="fps"></span>
-  <button class="round" id="returnCamp" title="Return to Highvale Camp" aria-label="Return to Highvale Camp" hidden><svg class="icon"><use href="#tent"/></svg></button>
+  <button class="round" id="returnCamp" title="Return to Your Home" aria-label="Return to Your Home" hidden><svg class="icon"><use href="#house"/></svg></button>
   <button class="round" id="sound" title="Mute sound (V)" aria-label="Mute sound"><svg class="icon"><use href="#audioOn"/></svg></button>
   <button class="round" id="full" title="Full screen (F)" aria-label="Full screen"><svg class="icon"><use href="#expand"/></svg></button>
   <button class="round" id="pause" title="Pause (Esc)" aria-label="Pause" hidden><svg class="icon"><use href="#pauseArt"/></svg></button>
@@ -212,7 +212,7 @@
    <p>Click or press <kbd data-action="KeyX">X</kbd> for a quick cut. Link three hits to stagger light foes. Hold <kbd data-action="ShiftLeft">Shift</kbd> while attacking to break a guard with a heavy blow.</p>
    <p>Face a blow and hold right mouse or <kbd data-action="KeyB">B</kbd> to block. Raise your guard when the line turns gold to parry, then use a quick attack to riposte. Dodge red warnings. Roll through a ground slam or leave the circle. A bow can block with the key but cannot parry.</p>
    <p>Use <kbd data-action="KeyL">L</kbd> to lock on or release and <kbd data-action="KeyN">N</kbd> to switch enemies. Strafe with movement keys. A well-timed short dodge creates an opening.</p>
-   <p>Interact on foot to gather plants, mine crystals, search coffers or trade with shopkeepers from 08:00 to 19:00. Visit Alderwick’s loom and forge for upgrades.</p>
+   <p>Interact on foot to gather plants, mine crystals, search coffers or trade with shopkeepers from 08:00 to 19:00. Your room is upstairs at the Gilded Sheaf. Ask the cowherd about the silent bell.</p>
    <p>In full screen, move the mouse to look around. Hold Alt or Option to use the cursor.</p>
    <p>In open country, call your horse with <kbd data-action="KeyC">C</kbd> or your carriage with <kbd data-action="KeyK">K</kbd>. Press <kbd data-action="KeyE">E</kbd> nearby to mount or board. Press it again to get off. You can also board a passing trader’s carriage as a passenger.</p>
    <p>Drive with <kbd data-action="KeyW">W</kbd>, reverse with <kbd data-action="KeyS">S</kbd>, and steer with <kbd data-action="KeyA">A</kbd> and <kbd data-action="KeyD">D</kbd>. Hold <kbd data-action="ShiftLeft">Shift</kbd> for speed or <kbd data-action="Space">Space</kbd> to brake.</p>
@@ -223,12 +223,12 @@
    <button id="fromHelp" class="bare"><svg class="icon"><use href="#back"/></svg>Back</button>
   </div>
   <div id="atlas" hidden>
-   <div class="atlasSheet"><canvas id="mapCanvas" width="1000" height="1000" aria-label="Highvale map with player location"></canvas><div id="mapPins"></div></div>
+   <div class="atlasSheet"><canvas id="mapCanvas" width="1000" height="1000" aria-label="Greenhollow map with player location"></canvas><div id="mapPins"></div></div>
    <p><span id="mapHome"></span>Red arrow · You <span hidden id="pinHint"> · Select a ring to teleport</span> &nbsp; ◆ &nbsp; <span id="mapKey">M</span> or Esc · Close</p>
   </div>
   <div id="quests" hidden></div>
   <div id="journal" hidden>
-   <section><small>Highvale Camp</small><h3>Favours</h3><div id="journalTotal"></div><div id="questList" aria-label="All quests"></div></section>
+   <section><small>Your Home</small><h3>Favours</h3><div id="journalTotal"></div><div id="questList" aria-label="All quests"></div></section>
    <section id="questPage" aria-live="polite"></section>
   </div>
   <div id="audioTools" hidden>
@@ -263,7 +263,7 @@
    </div>
   </div>
   <div id="developer" hidden>
-   <div class="devBrand"><svg viewBox="-66 -66 132 132" aria-hidden="true"><use href="#rose"/></svg><span>Highvale</span></div>
+   <div class="devBrand"><svg viewBox="-66 -66 132 132" aria-hidden="true"><use href="#rose"/></svg><span>Greenhollow</span></div>
    <div id="devScroll">
     <div class="devGrid">
      <div class="devColumn">
@@ -299,7 +299,7 @@
         </div>
        </fieldset>
        <label class="row" for="campSwitch">
-        <span>Show “Return to camp” button</span>
+        <span>Show “Return to home” button</span>
         <input id="campSwitch" type="checkbox" role="switch" autocomplete="off">
        </label>
        <label class="row" for="teleportSwitch">
@@ -370,11 +370,11 @@
   </div>
  </div>
 </dialog>
-<noscript>Highvale needs JavaScript enabled in your browser.</noscript>
+<noscript>Greenhollow needs JavaScript enabled in your browser.</noscript>
 <div id="webLoader" role="status" aria-live="polite">
   <div>
     <svg viewBox="-66 -66 132 132" aria-hidden="true"><use href="#rose"/></svg>
-    <h1>Highvale</h1>
+    <h1>Greenhollow</h1>
     <progress id="webProgress" aria-label="Game files"></progress>
     <p id="webMessage">Loading game files…</p>
     <button id="webRetry" hidden>Try again</button>
@@ -432,7 +432,7 @@
   message.textContent='Couldn’t load the game. Check your connection or update the offline download in Game Library.';
   meter.hidden=true;retry.hidden=false;retry.focus();
  }finally{clearTimeout(timeout)}
-})("c56a3023965f",{"id":"highvale","engine":"dawnage-3d-engine","music":"pastoral","atmosphere":"alpine","name":"Highvale","seed":1442,"resourceSeed":9120,"limit":500,"waterLevel":-2,"clock":{"start":10,"secondsPerHour":40},"camp":{"name":"Highvale Camp","x":-94,"z":450},"spawn":{"x":-0.96,"z":9.85,"facing":180},"pet":"Luzia","tradeHint":"Visit Alderwick’s loom and forge for upgrades.","generation":null,"outpostNames":["Birch Hollow","Westmere Farm","Larkstead","Oakfen","Ashby Farm","Rowan Green","Eastfold","Bracken Farm","Elmwatch","Harefield"],"locals":["Aster","Ivar","Calla","Hugo","Maren","Wulf","Greta","Finn","Alys","Borin","Viggo","Yrsa"],"settlements":[],"daylight":true,"wildMonsters":0,"outposts":[],"legacyStorage":true},{"styles":{"url":"../fantasy/engine/world-styles-50125fb14c66cbf7.css","bytes":219057,"integrity":"sha256-UBJfsUxmy/dKg+aoFS2+sIbI2a3AOYvXR6NJMjzKntc="},"three":{"url":"../fantasy/engine/three-004241c48adee0a6.js","bytes":669649,"integrity":"sha256-AEJBxIre4KZifbI7OqPTZESbY1pbGnYNcQD3DwBRnaw="},"foley":{"url":"../fantasy/engine/foley-fd44baf0be7032b3.js","bytes":447751,"integrity":"sha256-/US68L5wMrMyx9HfiHThOenPy72hHt1BG3DDBH/Io64="},"engine":{"url":"../fantasy/engine/engine-fbcb4ee77489ccf4.js","bytes":656582,"integrity":"sha256-+8tO53SJzPST4iL8ehz7r15N4gBm7TTcsphpSm+Ybmg="},"world":{"url":"../fantasy/worlds/dawnmere/world-bf39d4229fa27781.js","bytes":193215,"integrity":"sha256-vznUIp+id4GiNYMF/uhKU46gyI8SttaxJ85ABKQ75sU="},"art":{"url":"../fantasy/worlds/dawnmere/art-5ce74a738170ca40.webp","bytes":365210,"integrity":"sha256-XOdKc4FwykAOO0Iduz56tdIMCGKiLC8ItnQqKRYcC24="}});
+})("525aca80e9f2",{"id":"greenhollow-b0737c5b0aef","engine":"dawnage-3d-engine","name":"Greenhollow","seed":39017,"resourceSeed":5403,"music":"pastoral","atmosphere":"highland","survey":true,"maxElevation":350,"altitudes":{"snow":211,"trees":197},"limit":80,"waterLevel":0,"clock":{"start":10.1,"secondsPerHour":220},"moonlight":[0.87,0.44,-0.36],"surfaces":"weathered","daylight":true,"lodging":{"name":"The Gilded Sheaf","x":-10.6,"z":-5.1,"facing":202},"spawn":{"name":"Greenhollow","x":0,"z":0,"facing":141},"tradeHint":"Your room is upstairs at the Gilded Sheaf. Ask the cowherd about the silent bell.","generation":{"climate":"temperate","architecture":"medieval","mountains":"north","mountainHeight":1,"forestDensity":0.84,"vegetationDensity":0.82,"rockDensity":0.67,"riverVariation":1,"settlementsPerKm2":0,"monstersPerKm2":0},"settlements":[],"wildMonsters":0,"outposts":[],"legacyStorage":false},{"styles":{"url":"../fantasy/engine/world-styles-c1fcf448c59aeab1.css","bytes":219435,"integrity":"sha256-wfz0SMWa6rHkPmmU8trzYAtsegTW0IMwCFZ4Jtsxwkc="},"three":{"url":"../fantasy/engine/three-004241c48adee0a6.js","bytes":669649,"integrity":"sha256-AEJBxIre4KZifbI7OqPTZESbY1pbGnYNcQD3DwBRnaw="},"foley":{"url":"../fantasy/engine/foley-fd44baf0be7032b3.js","bytes":447751,"integrity":"sha256-/US68L5wMrMyx9HfiHThOenPy72hHt1BG3DDBH/Io64="},"engine":{"url":"../fantasy/engine/engine-24be6914574d840e.js","bytes":658600,"integrity":"sha256-JL5pFFdNhA4yGzrpHNsB0Bz+eIngshX+ARTQDVF9WiM="},"world":{"url":"../fantasy/worlds/dawnmere/world-894b675a439b38c9.js","bytes":424439,"integrity":"sha256-iUtnWkObOMlM3T4ckYEWqhxgAh8O/24oqG97FYS5g6g="},"art":{"url":"../fantasy/worlds/dawnmere/art-c3fce618f108187f.webp","bytes":237526,"integrity":"sha256-w/zmGPEIGH9eygWbiw4bnEJV30Z6cKyS2sY15aVQpJY="}});
 </script>
 
 <!--
