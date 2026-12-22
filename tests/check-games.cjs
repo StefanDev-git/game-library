@@ -13,10 +13,9 @@ const library = read('index.html');
 const sha = data => createHash('sha256').update(data).digest('hex');
 assert.equal(sha(library), shell.find(f => f.url === 'index.html').sha256, 'Library checksum');
 assert.deepEqual(games.map(game => game.id).sort(),
-  ['blackthorn', 'dawnmere', 'harthwick', 'music-room', 'saltwind']);
-const village = games.find(game => game.id === 'dawnmere');
-assert.equal(village.name, 'Greenhollow');
-assert.equal(village.world, 'greenhollow');
+  ['blackthorn', 'harthwick', 'music-room', 'saltwind']);
+assert(!library.includes('data-game="dawnmere"'), 'Retired village on shelf');
+assert(!catalog[1].includes('dawnmere/'), 'Retired package in offline catalog');
 
 for (const {id, build, version, files} of games) {
   assert.equal(sha(JSON.stringify(files)).slice(0, 16), version, 'Download version for ' + id);
@@ -71,12 +70,7 @@ for (const {id, build, version, files} of games) {
     const boot = html.match(/^\}\)\((".*)\);$/m);
     assert(boot, 'Missing world bootstrap in ' + index);
     const [, settings, inputs] = JSON.parse('[' + boot[1] + ']');
-    if (id === 'dawnmere') {
-      assert.equal(settings.name, village.name);
-      assert.equal(settings.spawn.name, village.name);
-      assert.match(settings.id, /^greenhollow-/);
-      assert.equal(settings.limit, 80);
-    }
+    assert.equal(settings.name, games.find(game => game.id === id).name);
     assert.deepEqual(Object.keys(inputs).sort(), ['art', 'engine', 'foley', 'styles', 'three', 'world']);
     for (const name of Object.keys(inputs)) {
       const {url, bytes, integrity} = inputs[name];

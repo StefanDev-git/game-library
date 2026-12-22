@@ -7,9 +7,9 @@ This repository contains the playable GitHub Pages builds. The two games have in
 | Game | Engine and game files | Play |
 | --- | --- | --- |
 | The Music Room | [Music Room](music-room/) bundles its own engine and Three.js in `assets/music-room.*.js` alongside its recordings and artwork. | [The Music Room](https://stefandev-git.github.io/game-library/music-room/) |
-| 3D fantasy | [Dawnage](fantasy/engine/) powers the four [world packages](fantasy/worlds/). Each world has its own scripts, artwork and save slots. | [Blackthorn](https://stefandev-git.github.io/game-library/blackthorn/), [Harthwick](https://stefandev-git.github.io/game-library/harthwick/), [Greenhollow](https://stefandev-git.github.io/game-library/dawnmere/), [Saltwind Cay](https://stefandev-git.github.io/game-library/saltwind/) |
+| 3D fantasy | [Dawnage](fantasy/engine/) powers the three [world packages](fantasy/worlds/). Each world has its own scripts, artwork and save slots. | [Blackthorn](https://stefandev-git.github.io/game-library/blackthorn/), [Harthwick](https://stefandev-git.github.io/game-library/harthwick/), [Saltwind Cay](https://stefandev-git.github.io/game-library/saltwind/) |
 
-The existing world URLs open their launchers. The library provides navigation, previews and offline downloads. The service worker records each package's files and version separately. Greenhollow is a standalone village prototype. If you previously downloaded Highvale, open the library online and download Greenhollow for offline play.
+The existing world URLs open their launchers. The library provides navigation, previews and offline downloads. The service worker records each package's files and version separately.
 
 ## Checking a release
 
