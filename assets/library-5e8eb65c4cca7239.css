@@ -1,0 +1,213 @@
+:root {
+  color-scheme: dark;
+  --cream: #fff3da;
+  --amber: #ffce83;
+  color: var(--cream);
+  background: #171316;
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 68% 0%, #51352a62, transparent 66%),
+              linear-gradient(125deg, #261e24, #171316 72%);
+}
+.masthead, .collection { width: min(1240px, 92%); margin-inline: auto; }
+.masthead { display: flex; align-items: center; justify-content: space-between; padding-block: clamp(24px, 4vh, 48px) 21px; border-bottom: 1px solid #695141; }
+.brand { display: flex; align-items: center; gap: 20px; }
+h1, h2 { font-family: Baskerville, "Iowan Old Style", Georgia, serif; font-weight: 500; margin: 0; }
+h1 { font-size: clamp(33px, 3.2vw, 48px); letter-spacing: -.042em; }
+.tiles { width: 23px; height: 23px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; transform: rotate(45deg); margin-left: 6px; }
+.tiles i { border: 1px solid var(--amber); border-radius: 2px; }
+.tiles i:first-child, .tiles i:last-child { background: var(--amber); }
+.controls, .controls span { display: flex; align-items: center; }
+.controls { flex-wrap: wrap; gap: 8px 24px; color: #decdb7; }
+.controls span { gap: 4px; font-size: 13px; }
+kbd { font-weight: 600; font-family: inherit; font-size: 11px; line-height: 1.1; padding: 5px 6px; border: 1px solid #94735a; border-bottom-width: 2px; border-radius: 4px; }
+kbd:last-child { margin-right: 4px; }
+.collection { --gap: clamp(17px, 2vw, 28px); padding-block: 26px 48px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap); }
+@media (min-width: 931px) {
+  .game:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - var(--gap)) / 2); }
+}
+.game {
+  --ink: 12, 24, 24;
+  --inset: clamp(21px, 2.25vw, 32px);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: flex-end;
+  border: 1px solid #785f49; border-radius: 13px;
+  background: rgb(var(--ink)); box-shadow: 0 15px 44px #0803054d;
+}
+.music { --ink: 34, 17, 15; }
+.build {
+  position: absolute; top: 14px; left: 14px; padding: 6px 9px;
+  background: #100e12c9; border-radius: 5px; color: #ecd3b1;
+  font-size: 12px; line-height: 1.3; letter-spacing: .04em;
+}
+.build b { font: 600 1em/1.3 ui-monospace, Menlo, monospace; color: var(--cream); }
+.harthwick { --ink: 21, 28, 22; }
+.eldemere { --ink: 36, 27, 18; }
+@media (min-width: 511px) {
+  .eldemere .cover { height: 100%; object-position: center; }
+}
+.blackthorn { --ink: 13, 19, 32; }
+.saltwind { --ink: 6, 30, 34; }
+.saltwind .cover { object-position: 90% 30%; }
+.cover { position: absolute; inset: 0; z-index: -2; width: 100%; height: 93%; object-fit: cover; object-position: 63% 28%; }
+.game::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(0deg, rgb(var(--ink)) 6%, rgba(var(--ink),.93) 25%, rgba(var(--ink),.53) 48%, transparent 76%),
+              linear-gradient(60deg, rgba(var(--ink),.65), transparent 58%);
+}
+.details { width: 100%; padding: clamp(156px, 14vw, 203px) var(--inset) 24px; }
+.genre { display: flex; align-items: center; gap: 10px; margin: 0 0 9px; font-size: 10px; font-weight: 700; letter-spacing: .16em; color: var(--amber); text-transform: uppercase; text-shadow: 0 1px 5px #000; }
+.genre::before { content: ''; width: 6px; height: 6px; transform: rotate(45deg); background: currentColor; }
+h2 { font-size: clamp(36px, 3.85vw, 56px); letter-spacing: -.039em; line-height: 1; text-shadow: 0 2px 6px #0006; }
+.description { font-size: 14px; color: #eee3d2; line-height: 1.52; margin: 13px 0 0; max-width: 46ch; padding-right: 0; width: calc(100% - 104px); }
+.play {
+  display: inline-flex; gap: 9px; align-items: center; justify-content: center;
+  min-height: 43px; padding: 0 21px; border-radius: 7px;
+  background: var(--amber); color: #301f17;
+  font-size: 15px; font-weight: 700; text-decoration: none; position: absolute;
+  right: var(--inset); bottom: 26px;
+}
+.play span { font-size: 11px; }
+.play:hover { background: #ffdda6; }
+.play:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+.game:focus-within { border-color: var(--amber); }
+@media (max-width: 930px) {
+  .collection { width: min(650px,92%); grid-template-columns: minmax(0,1fr); }
+  .masthead { width: min(650px,92%); }
+  .controls { gap: 12px; }
+  .details { padding-top: clamp(148px,32vw,230px); }
+  h2 { font-size: clamp(35px,8vw,52px); }
+}
+@media (max-width: 710px) {
+  .masthead { flex-direction: column; align-items: flex-start; gap: 14px; padding-block: 22px 18px; }
+  .controls { gap: 7px 16px; }
+  .collection { padding-top: 20px; }
+}
+@media (max-width: 510px) {
+  .description { width: 100%; }
+  .play { position: static; margin-top: 18px; }
+  .details { padding-top: 42vw; }
+  .cover { height: 70%; }
+  .game::before { background: linear-gradient(0deg, rgb(var(--ink)) 32%, rgba(var(--ink),.79) 51%, transparent 80%); }
+}
+
+/* Trailers share the cover's frame. The Play link stays in the same spot. */
+.trailer {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: -2; pointer-events: none; opacity: 0;
+}
+.game::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0;
+  background: linear-gradient(0deg, rgba(var(--ink),.96), rgba(var(--ink),.6) 15%, transparent 36%);
+}
+.game::before, .game::after, .cover, .trailer, .genre, .description {
+  transition: opacity .22s ease;
+}
+.summary, h2 { transition: transform .26s ease; }
+h2 { transform-origin: left top; }
+.previewing .trailer, .previewing::after { opacity: 1; }
+.previewing::before, .previewing .genre { opacity: 0; }
+
+.preview-toggle {
+  position: absolute; top: 14px; right: 14px; z-index: 1;
+  background: #100e12db; color: var(--cream); border: 1px solid #ffce8370;
+  border-radius: 6px; padding: 9px 13px; font: inherit; font-size: 13px; font-weight: 600;
+  opacity: 0; pointer-events: none; cursor: pointer;
+}
+.preview-toggle::before { content: '▶'; font-size: .85em; margin-right: 7px; color: var(--amber); }
+.preview-toggle[aria-pressed="true"]::before { content: '■'; }
+.preview-toggle.manual, .preview-toggle:focus-visible { opacity: 1; pointer-events: auto; }
+.preview-toggle:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+@media (any-pointer: coarse), (hover: none), (prefers-reduced-motion: reduce) {
+  .preview-toggle { opacity: 1; pointer-events: auto; }
+}
+@media (min-width: 511px) {
+  .previewing .summary { transform: translateY(calc(100% - 43px)); }
+  .previewing h2 { transform: scale(.7); }
+  .previewing .description { opacity: 0; }
+}
+@media (max-width: 510px) {
+  .trailer {
+    height: auto; aspect-ratio: 16 / 9;
+    mask-image: linear-gradient(black 80%, transparent 100%);
+  }
+  .previewing .cover { opacity: 0; }
+  .game::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game::before, .game::after, .cover, .trailer, .genre, .summary, h2, .description { transition: none; }
+}
+
+/* Web-only library controls */
+[hidden], .libraryActions:has(#manageDownloads[hidden]) { display:none !important; }
+.libraryActions { display:flex; align-items:center; gap:9px; }
+.libraryActions button, #downloads button {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-height:40px; padding:9px 15px; border:1px solid #aa865c; border-radius:8px;
+  line-height:1.25; font-family:inherit; font-size:14px; font-weight:600;
+  color:var(--cream); background:#352822; cursor:pointer;
+}
+.libraryActions button:hover, #downloads button:enabled:hover { filter:brightness(1.23); }
+.libraryActions button:focus-visible, #downloads button:focus-visible { outline:2px solid #fff4d8; outline-offset:3px; }
+.libraryActions svg { width:18px; height:18px; fill:none; stroke:var(--amber); stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; }
+#install, #downloads [data-download], #dialogInstall { background:var(--amber); color:#301f17; border-color:var(--amber); }
+#manageDownloads.receiving::after { content:''; width:7px; height:7px; border-radius:50%; background:#8fe4bf; }
+#downloads {
+  color:var(--cream); background:linear-gradient(145deg,#32252a,#1b1719 75%);
+  width:min(580px,94vw); max-height:90vh; max-height:90dvh; padding:clamp(17px,3vw,32px);
+  border:1px solid #866449; border-radius:17px; box-shadow:0 20px 90px #070506a8;
+  overscroll-behavior:contain; scrollbar-color:#997454 transparent;
+}
+#downloads::backdrop { background:#0f090cbd; backdrop-filter:blur(8px); }
+.dialogHeader { display:flex; align-items:center; justify-content:space-between; }
+.dialogHeader h2 { font-size:clamp(31px,5vw,41px); }
+#downloads .dismiss { font:400 28px/1 Georgia,serif; padding:0; width:40px; border:0; background:transparent; color:var(--amber); }
+#downloads p, #installHelp { margin:12px 0 16px; color:#e4d7c8; font-size:14px; line-height:1.5; }
+#offlineStatus:not(:empty) { padding:11px 13px; margin:.8em 0; border-left:2px solid var(--amber); background:#f6cb8310; color:var(--amber); font-size:14px; }
+#downloadRows { border-block:1px solid #705442; }
+.downloadRow { display:flex; align-items:center; gap:8px; padding:13px 0; }
+.downloadRow + .downloadRow { border-top:1px solid #e4be9230; }
+.downloadRow>div { flex:1; min-width:0; }
+.downloadRow strong { display:block; font:500 22px/1.16 Baskerville,Georgia,serif; }
+.downloadRow span { font-size:13px; color:#d5c4b4; }
+.downloadRow .stored span { color:#a0e1c0; }
+.downloadRow progress { display:block; height:6px; width:100%; margin-top:5px; accent-color:var(--amber); }
+#downloads button:disabled { opacity:.58; cursor:default; }
+#downloads .storageNote { color:#c8b7ac; margin-bottom:0; font-size:13px; }
+#installHelp { margin:12px 0 0; }
+.game.savedOffline:not(.previewing) .genre::after { content:'Saved offline'; color:#b3f1cd; letter-spacing:.08em; }
+.game.hasUpdate:not(.previewing) .genre::after { content:'Update available'; color:var(--amber); letter-spacing:.08em; }
+.game.needsNetwork .play { background:#d1beb0; }
+.game.needsNetwork .genre::after { content:'Online only'; color:#e4dbce; letter-spacing:.08em; }
+@media(max-width:1100px){
+  .masthead { flex-wrap:wrap; gap:14px 18px; }
+  .controls { order:3; width:100%; }
+  .libraryActions { margin-left:auto; }
+}
+@media(max-width:710px){
+  .masthead { flex-direction:row; align-items:center; }
+  .libraryActions button { min-height:36px; font-size:13px; padding:8px 11px; }
+  .controls { gap:8px 13px; }
+  .brand { gap:14px; }
+  .brand h1 { font-size:29px; }
+}
+@media(max-width:520px){
+  .libraryActions { margin-left:0; }
+  .libraryActions #install { display:none; }
+  .controls { display:none; }
+  #downloads .downloadRow button { font-size:13px; padding:8px 10px; }
+  .downloadRow { flex-wrap:wrap; }
+  .downloadRow > div { min-width:124px; }
+  .downloadRow strong { font-size:20px; }
+  .genre { flex-wrap:wrap; }
+}
+@media(max-width:380px){
+  .libraryActions button { font-size:12px; padding:7px; gap:5px; }
+  .brand h1 { font-size:25px; }
+  .tiles { width:18px; height:18px; }
+  .masthead { gap:10px; }
+}

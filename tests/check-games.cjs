@@ -13,7 +13,7 @@ const library = read('index.html');
 const sha = data => createHash('sha256').update(data).digest('hex');
 assert.equal(sha(library), shell.find(f => f.url === 'index.html').sha256, 'Library checksum');
 assert.deepEqual(games.map(game => game.id).sort(),
-  ['blackthorn', 'harthwick', 'music-room', 'saltwind']);
+  ['blackthorn', 'eldemere', 'harthwick', 'music-room', 'saltwind']);
 assert(!library.includes('data-game="dawnmere"'), 'Retired village on shelf');
 assert(!catalog[1].includes('dawnmere/'), 'Retired package in offline catalog');
 

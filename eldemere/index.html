@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(location.protocol==="file:")location.replace("./offline.html"+location.search+location.hash)</script>
+<link rel="icon" href="../assets/icon192-e0d4e701e74ee586.png"><link rel="apple-touch-icon" href="../assets/icon192-e0d4e701e74ee586.png"><link rel="manifest" href="../manifest.webmanifest">
+<style>.shelfLink{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:5;font:500 14px Georgia,serif;text-decoration:none;color:#fff4d7;background:#130f11ab;padding:9px 13px;border:1px solid #e8c58580;border-radius:6px}.shelfLink:hover{background:#241c1c}#stage:not([data-scene=menu]) .shelfLink,body:has(#veil.cover) .shelfLink{display:none}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#071719">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='11' fill='%230e2c32'/%3E%3Ccircle cx='32' cy='32' r='21' stroke='%23ecca85' stroke-width='2' fill='none'/%3E%3Cpath d='M32 0L37 27L63 32L37 37L32 64L27 37L1 32L27 27Z' fill='%23ffdb90'/%3E%3C/svg%3E">
+<title>Eldemere - dawnage-3d-engine</title>
+<style>body{margin:0;background:#07171d}#stage:not(.ready){display:none}</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5c3"/><stop offset=".36" stop-color="#e7bc70"/><stop offset=".55" stop-color="#fff1b2"/><stop offset=".82" stop-color="#bc8440"/><stop offset="1" stop-color="#ffe2a0"/></linearGradient>
+ <linearGradient id="jade" x2="0" y2="1"><stop stop-color="#256367"/><stop offset=".42" stop-color="#13454b"/><stop offset=".54" stop-color="#113f45"/><stop offset="1" stop-color="#06252a"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#855128"/><stop offset=".14" stop-color="#ffecb3"/><stop offset=".4" stop-color="#bd8740"/><stop offset=".57" stop-color="#fff2b0"/><stop offset="1" stop-color="#bd8540"/></linearGradient>
+ <g id="point"><path fill="url(#gold)" d="M0 -64 L8 -9 L0 0 L-8 -9 Z"/><path fill="#8a5929" d="M0 -62 L7 -9 L0 0Z"/></g>
+ <g id="rose">
+  <circle r="41" fill="none" stroke="url(#gold)" stroke-width="2.2"/>
+  <circle r="36" fill="none" stroke="#f8cb7a" stroke-width=".7"/>
+  <circle r="46" fill="none" stroke="#f4cd8a" stroke-width="2.5" stroke-dasharray=".8 5.22"/>
+  <g transform="rotate(45) scale(.71)"><use href="#point"/><use href="#point" transform="rotate(90)"/><use href="#point" transform="rotate(180)"/><use href="#point" transform="rotate(270)"/></g>
+  <use href="#point"/><use href="#point" transform="rotate(90)"/><use href="#point" transform="rotate(180)"/><use href="#point" transform="rotate(270)"/>
+  <path fill="#fff5ce" d="M0 -9 3 -3 9 0 3 3 0 9 -3 3 -9 0 -3 -3Z"/>
+ </g>
+ <g id="wing">
+  <path fill="url(#edge)" d="M72 0 139 -1.1 244 0 139 1.1Z M58 0 76 -3 82 0 76 3Z M93 0 97 -3 101 0 97 3Z M157 0 163 -4 169 0 163 4Z"/>
+  <path fill="none" stroke="url(#gold)" stroke-width="1" d="M51 -10Q59 -4 94 -5Q113 -5 134 0Q113 5 94 5Q59 4 51 10"/>
+  <circle r="1.6" cx="184" fill="#ffe2a8"/>
+ </g>
+ <g id="crest"><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/><use href="#rose"/></g>
+ <g id="buttonEnd">
+  <path d="M2 40L14 40 33 12 72 8 38 16 24 40 38 64 72 72 33 68 14 40Z" fill="url(#gold)"/>
+  <path d="M7 40L23 24 40 40 23 56Z" fill="#0d282b" stroke="#cc994b"/>
+  <path d="M12 40L23 29 34 40 23 51Z M39 40L45 37 51 40 45 43Z" fill="url(#gold)"/>
+  <path d="M15 40L23 33 31 40 23 47Z" fill="#16484b"/>
+  <path d="M19 40L23 36 27 40 23 44Z" fill="#ffedb9"/>
+  <path d="M41 15Q43 24 58 22Q47 27 41 15M41 65Q43 56 58 58Q47 53 41 65" fill="#deb775"/>
+ </g>
+ <symbol id="trim" viewBox="0 0 400 80">
+  <path d="M6 40 34 5 366 5 394 40 366 75 34 75Z" fill="#071517" stroke="url(#gold)" stroke-width="2"/>
+  <path d="M16 40 36 9 364 9 384 40 364 71 36 71Z" fill="url(#jade)" stroke="url(#edge)" stroke-width="2"/>
+  <path d="M24 40 40 14 360 14 376 40 360 66 40 66Z" fill="none" stroke="#f9d690" stroke-opacity=".55" stroke-width=".8"/>
+  <path d="M89 5H162L188 3 194 5 200 1 206 5 212 3 238 5H311M89 75H162L188 77 194 75 200 79 206 75 212 77 238 75H311" fill="url(#gold)"/>
+  <use href="#buttonEnd"/><use href="#buttonEnd" transform="translate(400 0) scale(-1 1)"/>
+ </symbol>
+ <symbol id="audioOn" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM15.5 8.5Q19 12 15.5 15.5M18.5 5.5Q25 12 18.5 18.5"/></symbol>
+ <symbol id="audioOff" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></symbol>
+ <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4V9H4M20 9H15V4M15 20V15H20M4 15H9V20"/></symbol>
+ <symbol id="pauseArt" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="3.5" stroke-linecap="butt"/></symbol>
+ <symbol id="display" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10M4 14l5-6 4 5 2-2 4 3"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4V19Q7 17.5 12 20Q17 17.5 22 19V4Q16 3 12 6V20M5 8Q7 7.5 9 8.5M15 8.5Q17 7.5 19 8M5 12Q7 11.5 9 12.5M15 12.5Q17 11.5 19 12"/></symbol>
+ <symbol id="house" viewBox="0 0 24 24"><path d="M2 11L12 3L22 11M5 9V21H10V14H14V21H19V9"/></symbol>
+ <symbol id="tent" viewBox="0 0 24 24"><path d="M3 20L13.5 3M10.5 3L21 20M1 20H23M8 20L12 12 16 20"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M10 5 3 12 10 19M3 12H21"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></symbol>
+</defs>
+</svg>
+<main id="stage" data-scene="menu">
+ <a class="shelfLink" href="../index.html">← Game Library</a><div id="vista"></div><div id="sparks"></div><canvas id="world" aria-label="Eldemere game world"></canvas>
+ <div id="shade"></div>
+ <section id="mainMenu" aria-label="Main menu">
+  <div id="titleBox">
+   <svg class="herald" viewBox="-250 -65 500 130" aria-hidden="true"><use href="#crest"/></svg>
+   <h1 id="worldName" style="font-size:7.00em">Eldemere</h1>
+   <div class="rule"><i></i></div>
+   <div class="engineName">dawnage-3d-engine</div>
+  </div>
+  <button class="primary" id="start" disabled><svg aria-hidden="true"><use href="#trim"/></svg><span>Start</span></button>
+  <div id="menuLinks">
+  <button class="bare" id="showControls"><svg class="icon"><use href="#book"/></svg>Controls</button>
+  <button class="bare" id="showOptions"><svg class="icon"><use href="#audioOn"/></svg>Sound</button>
+  <button class="bare" id="showGraphics"><svg class="icon"><use href="#display"/></svg>Graphics</button>
+  </div>
+  <button class="bare" id="manageSaves">Load / import</button>
+ </section>
+ <button id="watchIntro" hidden>▶ &nbsp; Start with intro</button>
+ <small id="gameBuild" data-build="CFAAA8E5">Build <b>CFAAA8E5</b></small>
+ <div id="cinema" hidden>
+  <div id="introPlace"></div><div id="introFade"></div>
+  <button id="skipIntro">Skip intro &nbsp; <kbd>Esc</kbd></button>
+ </div>
+ <div id="gameUI" hidden>
+  <canvas id="audioView" hidden aria-hidden="true"></canvas>
+  <div id="audioMonitor" hidden></div>
+  <div id="audioSoloHint" hidden></div>
+  <canvas id="npcView" hidden aria-hidden="true" style="pointer-events:none"></canvas>
+  <button id="navigation" title="Map (M) · Gold arrow points to home" aria-label="Open map"><span id="campNeedle" hidden>▲</span><span id="bearing">N</span></button>
+  <div id="inspectPoint" hidden></div>
+  <div id="worldReadout" hidden></div>
+  <div id="coordinates" hidden></div>
+  <div id="hurt" hidden></div>
+  <div id="vitals">
+   <div class="hpLine"><span aria-hidden="true">♥</span><meter id="hpBar" min="0" max="100" value="100" aria-label="Health"></meter><b id="hpText">100 / 100</b></div>
+   <progress id="endurance" max="1" value="1" aria-label="Stamina"></progress>
+  </div>
+  <div id="kitTools">
+   <button id="swapWeapon" title="Swap weapons (Z)" aria-label="Swap weapons"><span id="spareArt"></span><kbd>Z</kbd></button>
+   <button id="quickDrink" title="Drink potion (Q)"><span id="flask"></span><b id="dose"></b><kbd>Q</kbd></button>
+   <button id="openJournal" title="Quest journal (J)" aria-label="Quest journal"><svg class="icon"><use href="#book"/></svg><kbd data-action="KeyJ">J</kbd></button>
+   <button id="openInventory" aria-label="Inventory (I)" title="Inventory (I)"><span id="bagArt"></span><kbd>I</kbd></button>
+  </div>
+  <div id="awareness" hidden>
+   <svg viewBox="0 0 32 22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 11Q16-7 31 11Q16 29 1 11Z"/><circle cx="16" cy="11" r="5.6"/><path d="m16 7 2.4 4-2.4 4-2.4-4Z" fill="currentColor" stroke="none"/></svg>
+   <span></span><progress max="1" value="0" aria-label="Detection"></progress>
+  </div>
+  <div id="attackCue" hidden><span></span><i></i></div>
+  <div id="combatNotice" hidden role="status"></div>
+  <div id="lockMark" aria-hidden="true" hidden></div>
+  <div id="threatAngle" aria-hidden="true" hidden></div>
+  <div id="targetHealth" hidden><span></span><progress max="1" aria-label="Target health"></progress></div>
+  <div id="transport">
+   <button id="callHorse" class="sign" hidden title="Call your horse in the open countryside"><kbd data-action="KeyC">C</kbd> Call horse</button>
+   <button id="callCoach" class="sign" hidden title="Call your carriage in the open countryside"><kbd data-action="KeyK">K</kbd> Call carriage</button>
+  </div>
+  <div id="coachPanel" hidden>
+   <strong id="coachName"></strong> <span id="coachSpeed"></span>
+   <span id="coachHelp"><kbd data-action="KeyA">A</kbd> <kbd data-action="KeyD">D</kbd> Steer &nbsp; <kbd data-action="Space">Space</kbd> Brake</span>
+  </div>
+  <div id="area" role="status"><svg viewBox="-65 -65 130 130"><use href="#rose"/></svg><span>Your Home</span></div>
+  <div class="sign" id="enter"><svg class="icon"><use href="#house"/></svg>Your home</div>
+  <div id="hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Walk <i>◆</i> <span class="lookHint">Drag to look</span> <i>◆</i> <kbd>E</kbd> Interact</div>
+  <svg id="bowSight" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v7m0 8v7M1 12h7m8 0h7" stroke="#ffdf32" stroke-width="2"/><circle cx="12" cy="12" r="1.5" fill="#ffdf32"/></svg><div id="blockState" hidden>Blocking</div><button id="strike" hidden class="sign"><kbd>X</kbd><span id="mouseStrike">or <kbd>LMB</kbd></span><span></span></button>
+  <button id="use" hidden class="sign"><kbd>E</kbd><span></span></button>
+  <div id="toast" hidden role="status"></div>
+  <div id="task" hidden></div>
+ </div>
+ <nav id="actions" aria-label="Game options">
+  <span id="fps"></span>
+  <button class="round" id="returnCamp" title="Return to Your Home" aria-label="Return to Your Home" hidden><svg class="icon"><use href="#house"/></svg></button>
+  <button class="round" id="sound" title="Mute sound (V)" aria-label="Mute sound"><svg class="icon"><use href="#audioOn"/></svg></button>
+  <button class="round" id="full" title="Full screen (F)" aria-label="Full screen"><svg class="icon"><use href="#expand"/></svg></button>
+  <button class="round" id="pause" title="Pause (Esc)" aria-label="Pause" hidden><svg class="icon"><use href="#pauseArt"/></svg></button>
+ </nav>
+ <div id="veil"><div class="worldLoading">
+  <span id="loading"></span>
+  <progress id="worldProgress" value="0" max="6" aria-labelledby="loading loadPhase"></progress>
+  <div id="loadPhase" role="status"></div>
+  <button id="reloadWorld" hidden>Reload game</button>
+ </div></div>
+</main>
+<dialog id="panel" aria-labelledby="heading">
+ <div class="sheet">
+  <button id="closePanel" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
+  <svg class="herald" viewBox="-250 -65 500 130"><use href="#crest"/></svg>
+  <h2 id="heading">Controls</h2>
+  <div id="exchange" hidden>
+   <div id="trader"></div><div class="wallet" id="purse"></div>
+   <div id="tradeTabs"><button id="shopBuy">Buy</button><button id="shopSell">Sell</button><button id="shopExtra" hidden></button></div>
+   <p id="demand"></p><div id="stock"></div>
+   <p id="tradeNote" role="status"></p><small id="tradeHint"></small>
+  </div>
+  <div id="inventory" hidden>
+   <div class="wallet" id="funds"></div>
+   <div class="kitStats"><span id="statLife"></span><span id="statEnergy"></span><span id="statArmor"></span><span id="statPower"></span></div>
+   <div class="kitBody">
+    <div class="kitGrid">
+     <h3>Equipped<span class="kitClock" title="In-game time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 5v7l5 3"/></svg><time id="inventoryClock"></time></span></h3><div id="worn"></div>
+     <h3>Backpack <small id="capacity"></small></h3><div id="packGrid"></div>
+    </div>
+    <div id="inspectItem">
+     <div id="largeIcon"></div><small id="itemType"></small><h3 id="itemName"></h3>
+     <p id="itemEffect"></p><p id="itemWorth"></p><p id="itemInfo"></p>
+     <div id="kitCommands"><button id="equipItem"></button><button id="otherWeapon">Secondary</button><button id="useItem">Drink</button><button id="discardOne" hidden>Discard 1</button></div>
+     <div id="kitNote" role="status"></div>
+    </div>
+   </div>
+   <div class="kitFoot">I · Close &nbsp; ◆ &nbsp; Q · Drink &nbsp; ◆ &nbsp; X · Strike</div>
+  </div>
+  <div id="graphics" hidden>
+   <div id="graphicsPresets" role="group" aria-label="Quality presets"></div>
+   <div id="graphicsStatus" role="status"></div>
+   <div class="graphicsColumns">
+    <fieldset><legend>Performance</legend>
+     <label class="row">Frame limit<select id="gfx-cap"></select></label>
+     <label class="row">Render scale<output id="gfxScale" for="gfx-scale"></output><input id="gfx-scale" type="range" min="60" max="120" step="10"></label>
+     <label class="row">Adaptive resolution<input type="checkbox" id="gfx-adaptive" role="switch"></label>
+     <label class="row">Show FPS<input type="checkbox" id="gfx-fps" role="switch"></label>
+    </fieldset>
+    <fieldset><legend>World detail</legend>
+     <label class="row">Sun shadows<select id="gfx-shadows"></select></label>
+     <label class="row">Water reflections<select id="gfx-reflections"></select></label>
+     <label class="row">View distance<select id="gfx-distance"></select></label>
+     <label class="row">Ground cover<select id="gfx-foliage"></select></label>
+    </fieldset>
+   </div>
+   <p>Adaptive resolution lowers the render scale during demanding scenes. Changes take effect immediately and save on this device.</p>
+   <div class="mixActions"><button class="bare" id="fromGraphics"><svg class="icon"><use href="#back"/></svg>Back</button><button class="bare" id="resetGraphics">Reset graphics</button></div>
+  </div>
+  <div id="options" hidden>
+   <div id="mixLevels">
+    <fieldset id="mixAction"><legend>Characters &amp; actions</legend></fieldset>
+    <fieldset id="mixWorld"><legend>Surroundings</legend></fieldset>
+   </div>
+   <div class="mixActions">
+    <button class="bare" id="fromOptions"><svg class="icon"><use href="#back"/></svg>Back</button>
+    <button class="bare" id="muteMix">Mute</button>
+    <button class="bare" id="resetMix">Reset audio</button>
+   </div>
+  </div>
+  <div id="how">
+   <div class="mouseGuide">
+    <div><i aria-hidden="true"></i><span><b>Left click</b>Quick attack or shoot</span></div>
+    <div><i aria-hidden="true"></i><span><b>Hold right button</b>Block or aim a bow</span></div>
+   </div>
+   <p id="keyNote" role="status"></p><div id="bindingList"></div>
+   <p>Click or press <kbd data-action="KeyX">X</kbd> for a quick cut. Link three hits to stagger light foes. Hold <kbd data-action="ShiftLeft">Shift</kbd> while attacking to break a guard with a heavy blow.</p>
+   <p>Face a blow and hold right mouse or <kbd data-action="KeyB">B</kbd> to block. Raise your guard when the line turns gold to parry, then use a quick attack to riposte. Dodge red warnings. Roll through a ground slam or leave the circle. A bow can block with the key but cannot parry.</p>
+   <p>Use <kbd data-action="KeyL">L</kbd> to lock on or release and <kbd data-action="KeyN">N</kbd> to switch enemies. Strafe with movement keys. A well-timed short dodge creates an opening.</p>
+   <p>Interact on foot to gather plants, mine crystals, search coffers or trade with shopkeepers from 08:00 to 19:00. Your room is upstairs at the Gilded Sheaf. Ask the cowherd about the silent bell.</p>
+   <p>In full screen, move the mouse to look around. Hold Alt or Option to use the cursor.</p>
+   <p>In open country, call your horse with <kbd data-action="KeyC">C</kbd> or your carriage with <kbd data-action="KeyK">K</kbd>. Press <kbd data-action="KeyE">E</kbd> nearby to mount or board. Press it again to get off. You can also board a passing trader’s carriage as a passenger.</p>
+   <p>Drive with <kbd data-action="KeyW">W</kbd>, reverse with <kbd data-action="KeyS">S</kbd>, and steer with <kbd data-action="KeyA">A</kbd> and <kbd data-action="KeyD">D</kbd>. Hold <kbd data-action="ShiftLeft">Shift</kbd> for speed or <kbd data-action="Space">Space</kbd> to brake.</p>
+   <p>Face a low fence and press <kbd data-action="Space">Space</kbd> to vault. Use <kbd data-action="KeyE">E</kbd> at either end of a ladder to climb.</p>
+   <p>Hold a direction and press <kbd data-action="KeyG">G</kbd> to dodge or <kbd data-action="KeyT">T</kbd> to roll. With no direction, step or roll away from an opponent. Outside combat a roll carries you forward.</p>
+   <p>Middle-drag to look · Scroll to zoom · Esc closes menus</p>
+   <button id="resetKeys" class="bare">Reset keys</button>
+   <button id="fromHelp" class="bare"><svg class="icon"><use href="#back"/></svg>Back</button>
+  </div>
+  <div id="atlas" hidden>
+   <div class="atlasSheet"><canvas id="mapCanvas" width="1000" height="1000" aria-label="Eldemere map with player location"></canvas><div id="mapPins"></div></div>
+   <p><span id="mapHome"></span>Red arrow · You <span hidden id="pinHint"> · Select a ring to teleport</span> &nbsp; ◆ &nbsp; <span id="mapKey">M</span> or Esc · Close</p>
+  </div>
+  <div id="quests" hidden></div>
+  <div id="journal" hidden>
+   <section><small>Your Home</small><h3>Favours</h3><div id="journalTotal"></div><div id="questList" aria-label="All quests"></div></section>
+   <section id="questPage" aria-live="polite"></section>
+  </div>
+  <div id="audioTools" hidden>
+   <div class="audioGrid">
+    <div>
+     <fieldset><legend>In the world</legend>
+      <label class="row">Sources &amp; hearing radii<input id="audioSources" type="checkbox" role="switch" autocomplete="off"></label>
+      <label class="row">Live mixer &amp; performance<input id="audioStats" type="checkbox" role="switch" autocomplete="off"></label>
+      <label class="row">Solo channel<select id="audioSolo" autocomplete="off"><option value="">Full mix</option></select></label>
+      <small>Solo lasts until reset or reload. Your saved levels stay the same.</small>
+     </fieldset>
+     <fieldset><legend>Sound preview</legend>
+      <select id="audioCue" aria-label="Sound to preview" autocomplete="off"></select>
+      <div class="cueButtons">
+       <button id="audioPlay"><span aria-hidden="true">▶</span> Play</button>
+       <button id="audioStop" disabled>Stop</button>
+      </div>
+      <small role="status" id="audioHint">Previews use the volume set in Sound.</small>
+     </fieldset>
+    </div>
+    <fieldset id="pausedMixer"><legend>At pause</legend>
+     <div id="audioScene"></div>
+     <small id="audioLegend"></small>
+     <div id="audioList" role="region" tabindex="0" aria-label="Active sounds"></div>
+     <small id="audioLoad"></small>
+    </fieldset>
+   </div>
+   <div class="mixActions">
+    <button class="bare" id="fromAudioTools"><svg class="icon"><use href="#back"/></svg>Back</button>
+    <button class="bare" id="audioReset">Reset tools</button>
+    <button class="bare" id="audioResume">Resume</button>
+   </div>
+  </div>
+  <div id="developer" hidden>
+   <div class="devBrand"><svg viewBox="-66 -66 132 132" aria-hidden="true"><use href="#rose"/></svg><span>Eldemere</span></div>
+   <div id="devScroll">
+    <div class="devGrid">
+     <div class="devColumn">
+      <details class="devGroup" id="combatTools" open>
+       <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l4 1 11 12-2 2L4 7zM14 19l5-5m-2 3 4 4m-1 0 1-1M14 9l3-5 4-1-1 4-5 5M9 14l-3 2 2 2 3-3M5 14l5 5m-3-2-4 4m1 0-1-1"/></svg>Combat</summary>
+       <details id="enemySpawner" open>
+        <summary>Spawn enemies <span id="enemyTally"></span></summary>
+        <div class="spawnFields">
+         <select id="enemyType" aria-label="Enemy type" autocomplete="off"></select>
+         <span class="spawnCount">
+          <button id="enemyLess" aria-label="Decrease enemy count">−</button>
+          <input id="enemyCount" type="number" inputmode="numeric" min="1" max="8" step="1" value="1" autocomplete="off" aria-label="Enemy count">
+          <button id="enemyMore" aria-label="Increase enemy count">+</button>
+         </span>
+         <button id="spawnEnemies">Spawn</button>
+         <button id="clearEnemies" disabled>Clear</button>
+        </div>
+        <small id="spawnStatus" role="status"></small>
+       </details>
+       <label class="row">Unlimited health<input type="checkbox" id="unlimitedHealth" role="switch" autocomplete="off"></label>
+       <label class="row">Unlimited stamina<input type="checkbox" id="unlimitedStamina" role="switch" autocomplete="off"></label>
+       <details id="damageOptions"><summary>Disable monster combat</summary><div id="damageTypes"></div></details>
+      </details>
+      <details class="devGroup" id="travelTools" open>
+       <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Travel</summary>
+       <fieldset id="speedOptions">
+        <legend>Movement speed</legend>
+        <div>
+         <label><input type="radio" name="moveSpeed" autocomplete="off" value="1" checked><span>1×</span></label>
+         <label><input type="radio" name="moveSpeed" autocomplete="off" value="2"><span>2×</span></label>
+         <label><input type="radio" name="moveSpeed" autocomplete="off" value="4"><span>4×</span></label>
+         <label><input type="radio" name="moveSpeed" autocomplete="off" value="8"><span>8×</span></label>
+        </div>
+       </fieldset>
+       <label class="row" for="campSwitch">
+        <span>Show “Return to home” button</span>
+        <input id="campSwitch" type="checkbox" role="switch" autocomplete="off">
+       </label>
+       <label class="row" for="teleportSwitch">
+        <span>Map teleports</span>
+        <input id="teleportSwitch" type="checkbox" role="switch" autocomplete="off">
+       </label>
+       <label class="row" for="coordinateSwitch">
+        <span>Coordinates (metres)</span>
+        <input id="coordinateSwitch" type="checkbox" role="switch" autocomplete="off">
+       </label>
+       <small class="devHint">Speed also applies to flight and free camera.</small>
+      </details>
+     </div>
+     <div class="devColumn">
+      <details class="devGroup" id="worldTools" open>
+       <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12Q12-3 23 12 12 27 1 12zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0z"/></svg>World tools</summary>
+       <label class="row">Free camera<input type="checkbox" id="freeCamera" role="switch" autocomplete="off"></label>
+       <label class="row">Fly character<input type="checkbox" id="flight" role="switch" autocomplete="off"></label>
+       <label class="row">Show collisions<input type="checkbox" id="collisions" role="switch" autocomplete="off"></label>
+       <label class="row">Inspect objects<input type="checkbox" id="inspectObjects" role="switch" autocomplete="off"></label>
+       <label class="row" for="npcViewSwitch"><span>NPC behaviour &amp; paths</span>
+        <input id="npcViewSwitch" type="checkbox" role="switch" autocomplete="off">
+       </label>
+       <small class="devHint">Enable Inspect objects, then right-click a surface.</small>
+      </details>
+      <details class="devGroup" id="environmentTools" open>
+       <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0zM12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.4 2.4m11.2 11.2L20 20M4 20l2.4-2.4M17.6 6.4 20 4"/></svg>Environment</summary>
+       <label class="row">Time of day<select id="dayOverride" autocomplete="off">
+         <option value="auto">Automatic</option><option value="6">Dawn</option><option value="8">Opening · 08:00</option><option value="12">Noon</option><option value="17">Homeward · 17:00</option><option value="18">Sunset</option><option value="19">Supper · 19:00</option><option value="22">Night watch · 22:00</option><option value="0">Midnight</option>
+        </select></label>
+       <label class="row">Weather<select id="weatherOverride" autocomplete="off">
+         <option value="auto">Automatic</option><option value="clear">Clear</option><option value="overcast">Overcast</option><option value="rain">Rain</option><option value="storm">Thunderstorm</option><option value="mist">Mist</option>
+        </select></label>
+       <details id="worldProfile"><summary>World generation</summary><div id="worldSummary"></div></details>
+      </details>
+      <details class="devGroup" id="diagnosticTools">
+       <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h5l4-9 4 18 4-9h5"/></svg>Diagnostics <small id="logStatus" role="status"></small></summary>
+       <label class="row">Enable logging<input type="checkbox" id="logSwitch" role="switch" autocomplete="off"></label>
+       <label class="row">Verbose logging<input type="checkbox" id="verboseSwitch" role="switch" autocomplete="off"></label>
+       <div class="logActions"><button id="exportLogs">Export logs</button><button id="copyLogs">Copy diagnostics</button><button id="clearLogs">Clear logs</button></div>
+       <textarea id="copyFallback" aria-label="Diagnostics to copy" readonly hidden></textarea>
+       <small class="devHint">Report Bug saves the game view, nearby objects and logs in a local file. Nothing is sent.</small>
+      </details>
+     </div>
+    </div>
+   </div>
+   <div class="devFooter">
+    <button id="fromDev"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Back</button>
+    <button id="openAudioTools"><svg class="icon" aria-hidden="true"><use href="#audioOn"/></svg>Audio tools</button>
+    <button id="bugReport" title="Save a local bug report with the current view and logs"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V5a3 3 0 0 1 6 0v2M6 13a6 6 0 1 1 12 0v2a6 6 0 0 1-12 0zM12 12v9M2 6l4.8 4M2 14h4M2 21l5-4m15-11-4.8 4M22 14h-4m4 7-5-4"/></svg>Report Bug</button>
+    <button id="resumeFight"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg>Resume</button>
+   </div>
+  </div>
+  <div id="saves" hidden>
+   <div id="saveRows"></div>
+   <p id="saveStatus" role="status"></p>
+   <button class="bare" id="newJourney">New game</button>
+   <button class="bare" id="fromSaves">Back</button>
+  </div>
+  <div id="paused" hidden>
+   <button class="primary" id="resume"><svg aria-hidden="true"><use href="#trim"/></svg><span>Resume</span></button>
+   <button class="bare" id="pauseSaves">Save &amp; load</button>
+   <button class="bare" id="pauseGraphics">Graphics &amp; performance</button>
+   <button class="bare" id="pauseOptions">Sound options</button>
+   <button class="bare" id="pauseHelp">Controls</button>
+   <button class="bare" id="openDev" hidden>Dev</button>
+   <button class="bare" id="home">Main menu</button>
+  </div>
+ </div>
+</dialog>
+<noscript>Eldemere needs JavaScript enabled in your browser.</noscript>
+<div id="webLoader" role="status" aria-live="polite">
+  <div>
+    <svg viewBox="-66 -66 132 132" aria-hidden="true"><use href="#rose"/></svg>
+    <h1>Eldemere</h1>
+    <progress id="webProgress" aria-label="Game files"></progress>
+    <p id="webMessage">Loading game files…</p>
+    <button id="webRetry" hidden>Try again</button>
+    <a href="../index.html">Game Library</a>
+  </div>
+</div>
+<style>
+#webLoader{position:fixed;inset:0;display:grid;place-items:center;z-index:500;overflow:auto;background:radial-gradient(ellipse at 50% 32%,#1d3d40,#07171d 72%);text-align:center;color:#fff4d2;font:17px/1.5 Georgia,serif}
+#webLoader>div{width:min(410px,84vw);padding-block:26px}
+#webLoader svg{width:85px;height:85px}
+#webLoader h1{font:normal clamp(30px,5vw,47px) Georgia,serif;margin:12px auto 24px;letter-spacing:.02em}
+#webProgress{display:block;width:100%;height:8px;accent-color:#edc47a}
+#webMessage{margin:14px auto 25px;color:#e9dfc5}
+#webLoader button{color:#152326;border:0;border-radius:4px;background:#ffe0a6;padding:10px 24px;cursor:pointer;font:600 16px Georgia,serif;margin:0 auto 15px}
+#webLoader a{display:block;font:15px Georgia,serif;color:#e7c68e;text-underline-offset:4px}
+</style>
+<script>
+(async function openWorld(releaseId,settings,files){
+ const meter=document.getElementById('webProgress'),message=document.getElementById('webMessage');
+ const retry=document.getElementById('webRetry');
+ if(location.protocol==='file:')return;
+ retry.onclick=()=>location.reload();
+ const abort=new AbortController();
+ const timeout=setTimeout(()=>abort.abort(),90000);
+ let loaded=0;
+ const total=Object.values(files).reduce((sum,file)=>sum+file.bytes,0);
+ meter.max=total;meter.value=0;
+ try{
+  // Static, same-origin inputs are checked against the build's digest before
+  // execution. Rejoin the private scope used by the standalone game.
+  const source={};
+  await Promise.all(Object.entries(files).map(async([name,file])=>{
+   const response=await fetch(file.url,{integrity:file.integrity,signal:abort.signal});
+   if(!response.ok)throw Error('Missing '+name);
+   const data=await response.arrayBuffer();
+   if(data.byteLength!==file.bytes)throw Error('Incomplete '+name);
+   source[name]=name==='art'?new Blob([data],{type:'image/webp'}):new TextDecoder().decode(data);
+   meter.value=loaded+=data.byteLength;
+   message.textContent='Loading game files · '+Math.floor(loaded*100/total)+'%';
+  }));
+  message.textContent='Preparing the menu…';
+  document.documentElement.style.setProperty('--world-art','url("'+URL.createObjectURL(source.art)+'")');
+  const css=document.createElement('style');css.textContent=source.styles;document.head.append(css);
+  const script=document.createElement('script');
+  script.textContent=[source.three,';\n(()=>{\n"use strict";',
+    'const settings='+JSON.stringify(settings)+',releaseId='+JSON.stringify(releaseId)+';',
+    source.foley,source.engine,source.world,'})();'].join('\n');
+  document.body.append(script);
+  script.remove();
+  if(!document.getElementById('stage').classList.contains('ready'))throw Error('Unable to initialise the game');
+  document.getElementById('webLoader').remove();
+ }catch(error){
+  abort.abort();
+  console.error(error);
+  message.textContent='Couldn’t load the game. Check your connection or update the offline download in Game Library.';
+  meter.hidden=true;retry.hidden=false;retry.focus();
+ }finally{clearTimeout(timeout)}
+})("cfaaa8e5040b",{"id":"eldemere-e074c9a749dc","engine":"dawnage-3d-engine","name":"Eldemere","seed":39017,"resourceSeed":5403,"pet":"Luzia","music":"pastoral","atmosphere":"highland","survey":true,"maxElevation":350,"altitudes":{"snow":211,"trees":197},"limit":1000,"waterLevel":48,"clock":{"start":10.1,"secondsPerHour":220},"moonlight":[0.87,0.44,-0.36],"surfaces":"weathered","daylight":true,"lodging":{"name":"The Gilded Sheaf","x":-160.6,"z":694.9,"facing":202},"spawn":{"name":"Greenhollow","x":-152,"z":702.85,"facing":141},"tradeHint":"Your room is upstairs at the Gilded Sheaf. Ask the cowherd about the silent bell.","awareness":{"Bandit":{"enabled":true,"duel":true,"sight":6.2,"field":93,"detect":1.85,"decay":1.45,"forget":4,"weapon":"spear","power":6,"speed":2.65,"delay":0.68,"cooldown":2.1},"Outlaw":{"enabled":true,"duel":true,"sight":5.6,"field":103,"detect":1.8,"decay":1.5,"forget":5,"weapon":"sword","power":8,"speed":2.95,"delay":0.59,"cooldown":1.8}},"generation":{"climate":"temperate","architecture":"medieval","mountains":"north","mountainHeight":1,"forestDensity":0.84,"vegetationDensity":0.82,"rockDensity":0.67,"riverVariation":1,"settlementsPerKm2":0,"monstersPerKm2":0},"settlements":[],"wildMonsters":0,"outposts":[],"legacyStorage":false},{"styles":{"url":"../fantasy/engine/world-styles-c1fcf448c59aeab1.css","bytes":219435,"integrity":"sha256-wfz0SMWa6rHkPmmU8trzYAtsegTW0IMwCFZ4Jtsxwkc="},"three":{"url":"../fantasy/engine/three-004241c48adee0a6.js","bytes":669649,"integrity":"sha256-AEJBxIre4KZifbI7OqPTZESbY1pbGnYNcQD3DwBRnaw="},"foley":{"url":"../fantasy/engine/foley-fd44baf0be7032b3.js","bytes":447751,"integrity":"sha256-/US68L5wMrMyx9HfiHThOenPy72hHt1BG3DDBH/Io64="},"engine":{"url":"../fantasy/engine/engine-90ce95baeaa166ed.js","bytes":715841,"integrity":"sha256-kM6VuuqhZu3nvcabsNDhRxDkjL0vauRctbEDB/ZQjaQ="},"world":{"url":"../fantasy/worlds/eldemere/world-f0e3409fe4aa2db2.js","bytes":1021104,"integrity":"sha256-8ONAn+SqLbLSTbbnkVpgE3JtkTvzDEVUDrNmfl+GBjU="},"art":{"url":"../fantasy/worlds/eldemere/art-e3e277740f343d10.webp","bytes":222174,"integrity":"sha256-4+J3dA80PRDkgk3SzyfiJR9E7z2kcQbh8uGjDa1typE="}});
+</script>
+
+<!--
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Cinzel typeface
+Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+—
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Original title illustration from the local Dawnmere project.
+# Shared foley
+
+Each file is a mono 24 kHz, 16-bit PCM WAV. The suffix selects a take. The engine bundles the files in the HTML for offline playback. There are three takes for each footstep surface and one for each prop or action.
+
+The source sounds are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), obtained through the [CC0 Sounds mirror](https://cc0-sounds.exi.software/). These edits trim silence, filter low rumble, shape transients, adjust pitch, blend layers and level-match the clips with a peak ceiling of 0.8.
+
+| Author and original collection | Source files used |
+|—|—|
+| Kenney · [Impact Sounds](https://kenney.nl/assets/impact-sounds) | `footstep_concrete_000–002`, `footstep_grass_001–003`, `footstep_snow_000–001, 003`, `footstep_wood_000–002`, `impactGlass_light_000` |
+| Kenney · [RPG Audio](https://kenney.nl/assets/rpg-audio) | `footstep00–02, 04–05`, `cloth2–3`, `creak3`, `doorOpen_1`, `drawKnife1`, `handleCoins2`, `handleSmallLeather`, `metalLatch` |
+| rubberduck · [25 CC0 mud SFX](https://opengameart.org/content/25-cc0-mud-sfx) | `mud_06`, `mud_24`, `mud_25` |
+| rubberduck · [40 CC0 water, splash and slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | `splash_02`, `splash_03`, `splash_06` |
+
+Stone combines concrete and boot sounds. Dirt combines softer boots with grass. Grass uses grass, snow and a little cloth rustle. Wood combines planks and a muted boot. Wet ground and wading layer the respective mud and splash sounds over footfalls.
+
+
+-->
+<script data-game="eldemere">// Keep the menu's embedded build intact, even when the library has moved on.
+(() => {
+  if (location.protocol === 'file:' || !('serviceWorker' in navigator)) return;
+  const id = document.currentScript.dataset.game;
+  const label = document.getElementById('gameBuild');
+  const update = document.createElement('a');
+  update.href = '../index.html#downloads';
+  update.textContent = 'Update available';
+  update.style.cssText = 'display:block;color:#ffda8b;text-align:right;margin-bottom:4px;text-underline-offset:2px';
+  function check() {
+    const worker = navigator.serviceWorker.controller;
+    if (!worker) return;
+    const {port1, port2} = new MessageChannel();
+    port1.onmessage = ({data}) => {
+      port1.close();
+      if (worker !== navigator.serviceWorker.controller) return;
+      const game = data.games?.find(entry => entry.id === id);
+      if (game?.update) label.prepend(update);
+      else update.remove();
+    };
+    worker.postMessage({type: 'status'}, [port2]);
+  }
+  navigator.serviceWorker.addEventListener('controllerchange', check);
+  window.addEventListener('pageshow', check);
+})();
+</script></body>
+</html>
